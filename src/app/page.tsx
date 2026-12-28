@@ -4,6 +4,7 @@ import { readCatalog, type CatalogGame } from "@/catalog/supabase-catalog";
 import { catalogCopy as copy } from "@/i18n/catalog";
 import { defaultLocale } from "@/i18n/messages.mts";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
+import { publicEventPath, registrationPath } from "@/events/public-links.mts";
 import { CatalogViewTracker } from "./catalog-view-tracker";
 import { FilterSelect } from "./catalog-filter-select";
 import { ArcadeHeader, VsPoster } from "./arcade-brand";
@@ -128,7 +129,7 @@ async function CatalogResults({ filters }: { filters: CatalogFilters }) {
                 <article className={styles.card} data-event-id={event.id} data-view-token={token}>
                   <header className={styles.cardHeader}>
                     <p className={styles.game}>{gameNames.get(event.game_id)}</p>
-                    <h2>{event.title}</h2>
+                    <h2><Link href={publicEventPath(event.id)} prefetch={false}>{event.title}</Link></h2>
                   </header>
                   <p className={styles.schedule}>
                     <time dateTime={event.starts_at}>{formatStart(event.starts_at, event.time_zone)}</time>
@@ -141,10 +142,8 @@ async function CatalogResults({ filters }: { filters: CatalogFilters }) {
                   </ul>
                   <p className={styles.description}>{event.description}</p>
                   <footer className={styles.cardFooter}>
-                    <a className={styles.registration} href={`/go/${event.id}?${new URLSearchParams({
-                      src: "catalog",
-                      ...(token ? { t: token } : {}),
-                    })}`} referrerPolicy="no-referrer" aria-label={copy.registerFor(event.title)}>
+                    <a className={styles.registration} href={registrationPath(event.id, "catalog", token)}
+                      referrerPolicy="no-referrer" aria-label={copy.registerFor(event.title)}>
                       {copy.register}<span aria-hidden="true">↗</span>
                     </a>
                   </footer>

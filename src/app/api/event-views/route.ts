@@ -42,9 +42,9 @@ export async function POST(request: Request) {
 
   const parsed = batch.safeParse(await boundedBody(request));
   if (!parsed.success) return new Response(null, { status: 400 });
-  const samples = parsed.data.flatMap(({ eventId, token }) => {
+  const samples = parsed.data.flatMap(({ eventId, token, source }) => {
     const visitorHash = trackingHash(eventId, token, secret);
-    return visitorHash ? [{ event_id: eventId, visitor_hash: visitorHash, src: "catalog" }] : [];
+    return visitorHash ? [{ event_id: eventId, visitor_hash: visitorHash, src: source ?? "catalog" }] : [];
   });
   if (samples.length) {
     after(() => recordMetrics("view", samples).catch(() => console.warn("View tracking unavailable.")));

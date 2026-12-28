@@ -4,6 +4,7 @@ import { z } from "zod";
 export const metricSample = z.object({
   eventId: z.uuid(),
   token: z.string().regex(/^[A-Za-z0-9_-]{22}\.\d{10}\.\d{1,2}\.[A-Za-z0-9_-]{43}$/),
+  source: z.enum(["catalog", "direct"]).optional(),
 });
 
 const lifetimeSeconds = 30 * 60;

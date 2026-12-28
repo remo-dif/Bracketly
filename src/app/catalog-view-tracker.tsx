@@ -12,7 +12,7 @@ export function CatalogViewTracker() {
         if (!isIntersecting || intersectionRatio < 0.5 || !(target instanceof HTMLElement)
           || !remaining.delete(target)) return [];
         observer.unobserve(target);
-        return [{ eventId: target.dataset.eventId, token: target.dataset.viewToken }];
+        return [{ eventId: target.dataset.eventId, token: target.dataset.viewToken, source: target.dataset.viewSource }];
       });
       if (observed.length) {
         void fetch("/api/event-views", {

@@ -61,3 +61,11 @@ export async function readCatalog(filters: CatalogFilters) {
   if (games.error || events.error) throw new Error("Catalog query failed.");
   return { games: games.data, events: events.data.slice(0, pageSize), hasNext: events.data.length > pageSize };
 }
+
+export async function readPublicEvent(id: string) {
+  const { data, error } = await publicCatalogClient().from("events")
+    .select("id,title,game_id,starts_at,time_zone,country_code,format,capacity,description,games!inner(name)")
+    .eq("id", id).maybeSingle().overrideTypes<(CatalogEvent & { games: { name: string } }) | null, { merge: false }>();
+  if (error) throw new Error("Event lookup failed.");
+  return data;
+}

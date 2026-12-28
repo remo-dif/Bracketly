@@ -1,7 +1,10 @@
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 
 export function appOrigin() {
-  const value = process.env.APP_ORIGIN;
+  const previewHost = process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_URL : undefined;
+  const generatedOrigin = previewHost && /^[a-z0-9-]+\.vercel\.app$/.test(previewHost)
+    ? `https://${previewHost}` : undefined;
+  const value = process.env.APP_ORIGIN || generatedOrigin;
   if (!value) return null;
 
   try {

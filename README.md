@@ -87,6 +87,12 @@ The page reads a bounded result set using the anonymous Supabase role. Filter pa
 
 The catalog layout is scoped to its CSS Module and uses the shared arcade palette and locally served Inter, Barlow Condensed and IBM Plex Mono. At 360 px, review the single-column cards and verify that the filter links wrap without horizontal scrolling. At desktop width, check the two-column layout and the placement of the signup action. Card capacity is the organizer's declared total. **Iscriviti** remains the primary action and uses the existing tracked redirect.
 
+### Public event links
+
+Select an upcoming event's title to open its public page at `/events/[eventId]`. The page uses the anonymous database role, so missing and expired events are unavailable to visitors. Check the game, local start time and timezone, country, format, declared capacity and description. Use **Copia link** to copy the stable page URL. The read-only field provides a manual fallback. The page URL contains no tracking token and can be opened in a private window.
+
+Use **Iscriviti** on the event page to check that the browser goes through `/go/[eventId]` before reaching the configured HTTPS registration destination. When tracking is configured, the event detail view and its registration click use the `direct` source. The catalog continues to use `catalog`. Each render has its own token. Dashboard view counts include both catalog exposures and eligible event-page exposures, so they are not counts of unique visitors.
+
 ## Event views and signup clicks
 
 1. Apply the tracking migration to the database selected by `SUPABASE_URL`. Use `npx supabase migration up` for the local stack. For a hosted environment, verify the linked project with `npx supabase db push --remote --dry-run` before applying the pending migration there.
@@ -115,6 +121,8 @@ The dashboard fetches up to 20 events and one lookahead in a single aggregate RP
 
 The organizer dashboard uses a compact Figma-inspired VS banner with **Nuovo evento** as its primary action. At desktop width, event identity, metrics and actions align in rows. On narrow screens, the same content stacks without horizontal scrolling. The list header shows how many events and outstanding reports are on the current page. Use that summary to locate reports ready for submission. The figures never imply live seat occupancy or registration availability.
 
+The results summary totals views, outbound registration clicks and declared registrations for events on the current dashboard page. Report coverage shows how many of those events have a declaration. With no reports the summary displays **Nessun report**. An explicit declaration of zero contributes a numeric zero. Imports and historical before/after comparisons are outside this iteration.
+
 With PostHog explicitly enabled, the server sends `registration_report_submitted` on first submission and `second_event_published` on an organizer's second manual publication. Existing milestones are not backfilled. The payload omits report notes and Discord profile data. Delivery is best effort. Review external retention and the treatment of organizer declarations before launch.
 
 Run `npm test` and `npx supabase test db` for validation, account isolation and date-boundary coverage. After `npm run build`, run `npm run test:e2e` for the synthetic organizer flow at 360 px, including a zero-count report and its correction.
@@ -122,5 +130,7 @@ Run `npm test` and `npx supabase test db` for validation, account isolation and 
 ## Performance baseline
 
 Run `npm run build` and set `CATALOG_BENCHMARK=1` for `npm run test:e2e -- e2e/catalog-performance.spec.ts`. In PowerShell, set the variable with `$env:CATALOG_BENCHMARK = '1'`.
+
+See the [Vercel Preview runbook](docs/preview.md) for deployment configuration, security headers and the preview smoke test.
 
 The initial catalog baseline used the Step 5 workspace build on Windows, Chromium 161.0.8219.4, a 360 × 800 viewport, seven fresh browser contexts, a warm local application process, synthetic fixture data and no CPU or network throttling. Initial card readiness had a median of 95 ms (range 88–145 ms). Filter submission to visible matching cards had a median of 87 ms (86–92 ms). Observed initial LCP had a median of 52 ms (48–84 ms) and no layout shifts were observed during the initial measurement window. These are local laboratory observations. Production and field measurements remain separate.

@@ -17,6 +17,8 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   await expect(page.getByRole("link", { name: "Nuovo evento" })).toBeInViewport();
   await expect(page.getByText("2 eventi in questa pagina")).toBeVisible();
   await expect(page.getByText("1 report da compilare")).toBeVisible();
+  const summary = page.getByRole("region", { name: "Risultati degli eventi in questa pagina" });
+  await expect(summary).toContainText("Nessun report");
   const completed = page.getByRole("article").filter({ hasText: "Evento concluso" });
   await expect(completed).toContainText("Visualizzazioni14");
   await expect(completed).toContainText("Click di iscrizione6");
@@ -32,6 +34,8 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   await page.getByRole("button", { name: "Salva report" }).click();
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   await expect(completed).toContainText("Iscritti dichiarati0");
+  await expect(summary).toContainText("Iscritti attribuiti a Bracketly0");
+  await expect(summary).toContainText("Report ricevuti: 1 su 2");
 
   await completed.getByRole("link", { name: "Modifica report: Evento concluso" }).click();
   await expect(page.getByLabel("Nota (facoltativa)")).toHaveValue("Verifica sintetica");

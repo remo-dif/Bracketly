@@ -1,5 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test("HTML responses enforce the preview security baseline", async ({ request }) => {
+  const response = await request.get("/login");
+  expect(response.ok()).toBe(true);
+  const headers = response.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-powered-by"]).toBeUndefined();
+});
+
 test("the organizer area redirects guests to the Discord sign-in screen", async ({ page }) => {
   await page.goto("/organizer");
   await expect(page).toHaveURL(/\/login$/);

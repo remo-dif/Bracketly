@@ -76,6 +76,52 @@
   margin-block-start: 1.25rem;
 }
 
+.impact {
+  margin-block-start: 1rem;
+}
+
+.impact h2 {
+  font: 800 2rem / 1.05 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.impact > p {
+  margin-block: 0.35rem 0.75rem;
+}
+
+.impactMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.6rem;
+}
+
+.impactMetrics > div {
+  min-inline-size: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.impactMetrics dt, .impactMetrics .coverage {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.impactMetrics dd {
+  font: 900 2.25rem / 1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.impactMetrics .coverage {
+  font: 500 0.85rem / 1.4 var(--arcade-mono);
+}
+
+.impactMetrics .impactReported {
+  border-inline-start: 0.22rem solid var(--primary);
+}
+
 .sectionHeader {
   justify-content: space-between;
   padding-block: 0.5rem 0.8rem;

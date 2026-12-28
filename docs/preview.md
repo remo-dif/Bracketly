@@ -1,0 +1,47 @@
+# Vercel Preview
+
+## Release checks
+
+Run these checks against the working tree you plan to deploy:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npx supabase test db
+npm run build
+npm run test:e2e
+```
+
+The database suite targets a local Supabase stack with all migrations applied. The browser suite uses synthetic data and starts the production build locally. Run package advisories with `npm audit` separately.
+
+## Configure the Preview environment
+
+Use the intended Vercel team and Bracketly project with an explicit **Preview** target. Verify the target before submitting a deploy. A plain first CLI deployment can target Production. See [Deploying from Vercel CLI](https://vercel.com/docs/cli/deploying-from-cli).
+
+| Variable | Preview setting |
+| --- | --- |
+| `SUPABASE_URL` | HTTPS URL of the Supabase project approved for preview use. |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key for the same project. |
+| `APP_ORIGIN` | Exact HTTPS preview origin without a trailing slash. If omitted on Vercel Preview, the app uses the generated deployment URL from `VERCEL_URL`. |
+| `SUPABASE_SECRET_KEY`, `TRACKING_SECRET` | Optional server-only settings. Configure both for a preview that is approved to write tracking data. Omit both for UI-only smoke tests. |
+| `POSTHOG_PROJECT_KEY`, `POSTHOG_REGION` | Optional. Enable only after deciding how to separate preview analytics and reviewing privacy settings. |
+
+`DATABASE_URL` is used by the local Drizzle connectivity check. The Vercel app uses Supabase's HTTPS API. Keep local environment files out of the deployment artifact and store approved credentials in Vercel's Preview environment.
+
+In Supabase Auth, add the exact preview origin followed by `/auth/callback` to **Redirect URLs**. Keep the existing Discord application callback pointed at Supabase. Use the same preview hostname in the browser as the one configured for the callback. With `VERCEL_URL`, add the callback after getting the deployment URL and repeat when the deployment URL changes. See the [Supabase redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls).
+
+## Smoke test the Preview
+
+1. Open the Vercel deployment URL and confirm the deployment environment is **Preview**.
+2. Open the catalog, apply a filter, open an upcoming event and check its share URL and **Iscriviti** destination.
+3. Check that a guest opening `/organizer` is redirected to login. Use Discord consent with a test organizer account and confirm that the callback returns to the organizer area.
+4. With an approved test dataset, verify a report for an eligible event. If preview tracking is enabled, verify its view and click in the intended test data.
+5. Check browser console errors and Vercel runtime logs. Confirm that security headers are present on HTML responses. If deployment protection is enabled, use your authorized Vercel session to open the preview.
+
+## Security and launch decisions
+
+The preview CSP limits resources to the app origin, blocks embedding and plug-ins, and allows Next.js inline bootstrap code and styles. Production builds omit `unsafe-eval`. The app adds clickjacking, MIME-sniffing, referrer and permissions headers. Preview responses carry a no-index directive, which is not an access control.
+
+Approval of a preview does not authorize public launch. Resolve the 18+ terms, privacy notice, analytics data retention, external data deletion procedures and provider terms before production. Keep start.gg imports outside the current scope.

@@ -24,6 +24,12 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const parsed = dashboardRows.safeParse(result.data);
   const events = parsed.success ? parsed.data.slice(0, dashboardPageSize) : [];
   const pendingReports = events.filter((event) => event.report_open && event.declared_count === null).length;
+  const totals = events.reduce((sum, event) => ({
+    views: sum.views + event.views,
+    clicks: sum.clicks + event.clicks,
+    declared: sum.declared + (event.declared_count ?? 0),
+    reports: sum.reports + Number(event.declared_count !== null),
+  }), { views: 0, clicks: 0, declared: 0, reports: 0 });
   const hasNext = parsed.success && parsed.data.length > dashboardPageSize && currentPage < dashboardMaxPage;
   const dateTimes = new Map<string, Intl.DateTimeFormat>();
   function displayStart(start: string, zone: string) {
@@ -55,6 +61,21 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
       {status === "published" && <p role="status">{eventCopy.published}</p>}
       {status === "saved" && <p role="status">{eventCopy.saved}</p>}
       {status === "report-saved" && <p role="status">{reportCopy.saved}</p>}
+      {events.length > 0 && (
+        <section className={styles.impact} aria-labelledby="reach-summary">
+          <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
+          <p className={styles.muted}>{reportCopy.reachHelp}</p>
+          <dl className={styles.impactMetrics}>
+            <div><dt>{reportCopy.views}</dt><dd>{number.format(totals.views)}</dd></div>
+            <div><dt>{reportCopy.clicks}</dt><dd>{number.format(totals.clicks)}</dd></div>
+            <div className={styles.impactReported}>
+              <dt>{reportCopy.attributed}</dt>
+              <dd>{totals.reports ? number.format(totals.declared) : reportCopy.noDeclarations}</dd>
+              <dd className={styles.coverage}>{reportCopy.reportedEvents(totals.reports, events.length)}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       <section className={styles.section} aria-labelledby="own-events">
         <div className={styles.sectionHeader}>
           <h2 id="own-events">{eventCopy.list}</h2>

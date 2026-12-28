@@ -24,6 +24,11 @@ export const reportCopy = {
   next: "Pagina successiva",
   pagination: "Pagine degli eventi",
   noPage: "Non ci sono eventi in questa pagina.",
+  reachSummary: "Risultati degli eventi in questa pagina",
+  reachHelp: "Le visualizzazioni e i clic misurano il traffico. Solo gli iscritti dichiarati sono attribuiti a Bracketly.",
+  attributed: "Iscritti attribuiti a Bracketly",
+  noDeclarations: "Nessun report",
+  reportedEvents: (count: number, total: number) => `Report ricevuti: ${count} su ${total}`,
   pageEventCount: (count: number) => count === 1 ? "1 evento in questa pagina" : `${count} eventi in questa pagina`,
   pagePendingReports: (count: number) => count === 1 ? "1 report da compilare" : `${count} report da compilare`,
 };

@@ -1,0 +1,147 @@
+.page {
+  max-inline-size: 82rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.back, .register, .copy {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  font-weight: 700;
+}
+
+.back {
+  margin-block-end: 0.6rem;
+  text-decoration: underline;
+}
+
+.hero, .panel {
+  min-inline-size: 0;
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border-inline-start: 0.25rem solid var(--primary);
+  background: #1b1613;
+}
+
+.heading {
+  min-inline-size: 0;
+}
+
+.game {
+  color: var(--primary);
+  font: 500 0.875rem / 1.4 var(--arcade-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.page h1, .panel h2 {
+  font: 900 clamp(2.5rem, 7vw, 5.5rem) / 0.95 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.hero h1 {
+  margin-block: 0.35rem 0.7rem;
+}
+
+.schedule, .panel > p, .facts dt, .share p {
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.poster {
+  display: none;
+}
+
+.content {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.panel h2 {
+  margin-block-end: 0.5rem;
+  font-size: 2rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-block: 0.8rem;
+}
+
+.facts dd {
+  font-weight: 700;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.register {
+  inline-size: 100%;
+  justify-content: space-between;
+  margin-block-start: 0.75rem;
+  padding-inline: 0.85rem;
+  border-radius: 0.25rem;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.register:hover {
+  background: #ffa371;
+}
+
+.share {
+  display: grid;
+  gap: 0.45rem;
+  margin-block-start: 1rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--arcade-edge);
+}
+
+.share input {
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding-inline: 0.6rem;
+  border: 1px solid #968173;
+  border-radius: 0.25rem;
+  background: var(--background);
+}
+
+.copy {
+  justify-self: start;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  }
+
+  .poster {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 12rem;
+    pointer-events: none;
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  }
+}

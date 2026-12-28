@@ -8,6 +8,7 @@ const events = Array.from({ length: 28 }, (_, index) => ({
   id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
   title: index === 0 ? "Torneo di prova a Roma" : `Torneo di prova ${index + 1}`,
   game_id: index < 14 ? "1" : "2",
+  games: { name: games[index < 14 ? 0 : 1].name },
   starts_at: index === 0 ? "2035-02-02T23:30:00Z" : "2035-02-05T19:00:00Z",
   local_date: index === 0 ? "2035-02-03" : "2035-02-05",
   time_zone: index < 14 ? "Europe/Rome" : "Europe/Paris",
