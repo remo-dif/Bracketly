@@ -2,6 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authClient } from "./auth/client";
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/")) {
+    const headers = new Headers(request.headers);
+    headers.set("x-bracketly-locale", "en");
+    return NextResponse.next({ request: { headers } });
+  }
+
   let response = NextResponse.next({ request });
   const auth = authClient({
     getAll: () => request.cookies.getAll(),
@@ -19,4 +25,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/organizer/:path*"] };
+export const config = { matcher: ["/organizer/:path*", "/en/:path*"] };

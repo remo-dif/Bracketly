@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { colorScheme: "dark" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang={defaultLocale}><body>{children}</body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = (await headers()).get("x-bracketly-locale") === "en" ? "en" : defaultLocale;
+  return <html lang={locale}><body>{children}</body></html>;
 }

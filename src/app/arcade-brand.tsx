@@ -1,15 +1,17 @@
 import { useId } from "react";
 import Link from "next/link";
 import { authMessages } from "@/i18n/auth.mts";
-import { catalogCopy } from "@/i18n/catalog";
+import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import styles from "./arcade-brand.module.css";
 
-export function ArcadeHeader({ area }: { area: "catalog" | "login" | "organizer" }) {
+export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "catalog" | "login" | "organizer"; locale?: CatalogLocale; alternateHref?: string }) {
+  const catalogCopy = getCatalogCopy(locale);
+  const home = localizedCatalogPath(locale, "/");
   const accountHref = area === "organizer" ? "/organizer" : "/login";
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link className={styles.brand} href="/" prefetch={false}>
+        <Link className={styles.brand} href={home} prefetch={false}>
           <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
             <path fill="var(--primary)" d="M1 1h30v30H1z" />
             <path fill="#171513" d="M8 7h6v5H8zm0 13h6v5H8zm11-6h6v5h-6z" />
@@ -18,10 +20,14 @@ export function ArcadeHeader({ area }: { area: "catalog" | "login" | "organizer"
           <span>Bracketly<span className={styles.dot} aria-hidden="true">.</span></span>
         </Link>
         <nav className={styles.nav} aria-label={catalogCopy.navigation}>
-          <Link href="/" prefetch={false} aria-current={area === "catalog" ? "page" : undefined}>{catalogCopy.navTournaments}</Link>
+          <Link href={home} prefetch={false} aria-current={area === "catalog" ? "page" : undefined}>{catalogCopy.navTournaments}</Link>
           <Link href={accountHref} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
-            {area === "catalog" ? authMessages.login : authMessages.organizer}
+            {area === "catalog" ? (locale === "en" ? "Sign in" : authMessages.login) : authMessages.organizer}
           </Link>
+          {alternateHref && (
+            <a className={styles.language} href={alternateHref} hrefLang={locale === "it" ? "en" : "it"}
+              lang={locale === "it" ? "en" : "it"}>{locale === "it" ? "English" : "Italiano"}</a>
+          )}
         </nav>
       </div>
     </header>

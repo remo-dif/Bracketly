@@ -161,3 +161,19 @@ Run `npm run build` and set `CATALOG_BENCHMARK=1` for `npm run test:e2e -- e2e/c
 See the [Vercel Preview runbook](docs/preview.md) for deployment configuration, security headers and the preview smoke test.
 
 The initial catalog baseline used the Step 5 workspace build on Windows, Chromium 161.0.8219.4, a 360 × 800 viewport, seven fresh browser contexts, a warm local application process, synthetic fixture data and no CPU or network throttling. Initial card readiness had a median of 95 ms (range 88–145 ms). Filter submission to visible matching cards had a median of 87 ms (86–92 ms). Observed initial LCP had a median of 52 ms (48–84 ms) and no layout shifts were observed during the initial measurement window. These are local laboratory observations. Production and field measurements remain separate.
+
+## Catalog languages
+
+Italian is the default at `/` and `/events/<event-id>`. English is available at
+`/en` and `/en/events/<event-id>`. The language link preserves valid catalog
+filters and pagination, or opens the current event in the other language.
+Event titles and descriptions stay in the language supplied by the organizer.
+Login and organizer screens are currently in Italian.
+
+Catalog copy is rendered on the server. The copy-link control receives only
+the labels it uses. Registration continues through `/go/<event-id>`.
+
+Run `npm run build` and then
+`npm run test:e2e -- e2e/catalog-language.spec.ts e2e/public-event.spec.ts`.
+To verify manually, set a country filter, switch to English, open an event,
+check its share link and switch back to Italian.

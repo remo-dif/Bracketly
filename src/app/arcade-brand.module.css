@@ -57,3 +57,7 @@
 .nav a:hover {
   color: var(--primary);
 }
+
+.language {
+  white-space: nowrap;
+}

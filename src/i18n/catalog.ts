@@ -39,3 +39,36 @@ export const catalogCopy = {
   in_person: "Dal vivo",
   capacity: (count: number) => count === 1 ? "1 posto" : `${count.toLocaleString("it")} posti`,
 };
+
+export type CatalogLocale = "it" | "en";
+
+const englishCopy: typeof catalogCopy = {
+  titleAccent: "tournaments", titleLead: "Upcoming",
+  navigation: "Main navigation", navTournaments: "Tournaments",
+  activeFilters: "Active filters",
+  removeFilter: (filter, value) => `Remove filter ${filter}: ${value}`,
+  registerFor: (title) => `Register: ${title}`,
+  filters: "Filter tournaments", game: "Game", country: "Country",
+  format: "Format", date: "Event date", all: "All",
+  apply: "Apply filters", reset: "Reset filters",
+  unavailable: "The catalog is currently unavailable.", retry: "Try again",
+  empty: "No upcoming tournaments yet.", noMatches: "No tournaments match your filters.",
+  noPage: "There are no tournaments on this page.",
+  back: "Previous page", next: "Next page", first: "First page", pagination: "Tournament pages",
+  online: "Online", in_person: "In person", register: "Register",
+  backToCatalog: "Back to tournaments", eventNotFound: "Event unavailable",
+  eventUnavailable: "The event could not be loaded.", eventDetails: "Tournament details",
+  eventCapacity: "Capacity", join: "Join",
+  externalRegistration: "Registration is completed on an external website.",
+  eventLink: "Event link", copy: "Copy link", copied: "Link copied.",
+  copyFailed: "You can copy the link from the field above.",
+  capacity: (count) => count === 1 ? "1 spot" : `${count.toLocaleString("en")} spots`,
+};
+
+export function getCatalogCopy(locale: CatalogLocale) {
+  return locale === "en" ? englishCopy : catalogCopy;
+}
+
+export function localizedCatalogPath(locale: CatalogLocale, path: string) {
+  return locale === "en" ? `/en${path.replace(/^\/(?=\?|$)/, "")}` : path;
+}
