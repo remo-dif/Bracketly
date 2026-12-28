@@ -5,8 +5,9 @@ import { eventCopy } from "@/i18n/events";
 import { reportCopy } from "@/i18n/reports";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
 import { defaultLocale } from "@/i18n/messages.mts";
+import { VsPoster } from "../arcade-brand";
 import { signOut } from "../login/actions";
-import styles from "./reports.module.css";
+import styles from "./dashboard.module.css";
 
 const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeZone: "UTC" });
 const number = new Intl.NumberFormat(defaultLocale);
@@ -22,6 +23,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const result = await auth.rpc("organizer_dashboard", { page_offset: (currentPage - 1) * dashboardPageSize });
   const parsed = dashboardRows.safeParse(result.data);
   const events = parsed.success ? parsed.data.slice(0, dashboardPageSize) : [];
+  const pendingReports = events.filter((event) => event.report_open && event.declared_count === null).length;
   const hasNext = parsed.success && parsed.data.length > dashboardPageSize && currentPage < dashboardMaxPage;
   const dateTimes = new Map<string, Intl.DateTimeFormat>();
   function displayStart(start: string, zone: string) {
@@ -35,30 +37,45 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>{authMessages.organizer}</h1>
-        <form action={signOut}>
-          <button className="auth-button" type="submit">{authMessages.logout}</button>
-        </form>
+      <header className={styles.hero}>
+        <div className={styles.heroContent}>
+          <h1>{authMessages.organizer}</h1>
+          <div className={styles.heroActions}>
+            <Link className={styles.create} href="/organizer/events/new">
+              <span aria-hidden="true">+</span> {eventCopy.create}
+            </Link>
+            <form action={signOut}>
+              <button className={styles.logout} type="submit">{authMessages.logout}</button>
+            </form>
+          </div>
+        </div>
+        <VsPoster className={styles.poster} />
       </header>
       {status === "logout-failed" && <p role="alert">{authMessages.logoutFailed}</p>}
       {status === "published" && <p role="status">{eventCopy.published}</p>}
       {status === "saved" && <p role="status">{eventCopy.saved}</p>}
       {status === "report-saved" && <p role="status">{reportCopy.saved}</p>}
-      <section aria-labelledby="own-events">
-        <div className={styles.header}>
+      <section className={styles.section} aria-labelledby="own-events">
+        <div className={styles.sectionHeader}>
           <h2 id="own-events">{eventCopy.list}</h2>
-          <Link className="auth-button inline-flex items-center" href="/organizer/events/new">{eventCopy.create}</Link>
+          {events.length > 0 && (
+            <div className={styles.summary}>
+              <span>{reportCopy.pageEventCount(events.length)}</span>
+              {pendingReports > 0 && <span className={styles.pending}>{reportCopy.pagePendingReports(pendingReports)}</span>}
+            </div>
+          )}
         </div>
-        {result.error || !parsed.success ? <p role="alert">{eventCopy.loadError}</p> : !events.length ? (
-          <p>{currentPage === 1 ? eventCopy.empty : reportCopy.noPage}</p>
+        {result.error || !parsed.success ? <p className={styles.notice} role="alert">{eventCopy.loadError}</p> : !events.length ? (
+          <p className={styles.notice}>{currentPage === 1 ? eventCopy.empty : reportCopy.noPage}</p>
         ) : (
           <ul className={styles.events} role="list">
             {events.map((event) => (
               <li key={event.id}>
                 <article className={styles.card}>
-                  <h3>{event.title}</h3>
-                  <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
+                  <header className={styles.eventHeading}>
+                    <h3>{event.title}</h3>
+                    <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
+                  </header>
                   <dl className={styles.metrics}>
                     <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
                     <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
@@ -73,11 +90,13 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                   <div className={styles.actions}>
                     {event.report_open ? (
                       <Link href={`/organizer/events/${event.id}/report`} prefetch={false}
+                        className={styles.reportAction}
                         aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
                         {event.declared_count === null ? reportCopy.create : reportCopy.edit}
                       </Link>
                     ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-                    <Link href={`/organizer/events/${event.id}`} prefetch={false}>{eventCopy.edit}</Link>
+                    <Link href={`/organizer/events/${event.id}`} prefetch={false}
+                      aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</Link>
                   </div>
                 </article>
               </li>

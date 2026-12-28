@@ -24,4 +24,6 @@ export const reportCopy = {
   next: "Pagina successiva",
   pagination: "Pagine degli eventi",
   noPage: "Non ci sono eventi in questa pagina.",
+  pageEventCount: (count: number) => count === 1 ? "1 evento in questa pagina" : `${count} eventi in questa pagina`,
+  pagePendingReports: (count: number) => count === 1 ? "1 report da compilare" : `${count} report da compilare`,
 };

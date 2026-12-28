@@ -113,6 +113,8 @@ Reports open at the start of the next calendar date in the event's IANA timezone
 
 The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
 
+The organizer dashboard uses a compact Figma-inspired VS banner with **Nuovo evento** as its primary action. At desktop width, event identity, metrics and actions align in rows. On narrow screens, the same content stacks without horizontal scrolling. The list header shows how many events and outstanding reports are on the current page. Use that summary to locate reports ready for submission. The figures never imply live seat occupancy or registration availability.
+
 With PostHog explicitly enabled, the server sends `registration_report_submitted` on first submission and `second_event_published` on an organizer's second manual publication. Existing milestones are not backfilled. The payload omits report notes and Discord profile data. Delivery is best effort. Review external retention and the treatment of organizer declarations before launch.
 
 Run `npm test` and `npx supabase test db` for validation, account isolation and date-boundary coverage. After `npm run build`, run `npm run test:e2e` for the synthetic organizer flow at 360 px, including a zero-count report and its correction.

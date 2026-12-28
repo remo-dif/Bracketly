@@ -9,19 +9,7 @@
   outline-offset: 3px;
 }
 
-.header, .actions, .pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-}
-
-.header {
-  justify-content: space-between;
-  margin-block-end: 1.75rem;
-}
-
-.page h1, .page h2, .card h3 {
+.page h1, .page h2 {
   font: 700 2rem / 1.1 var(--font-display);
   overflow-wrap: anywhere;
 }
@@ -30,17 +18,14 @@
   font-size: clamp(2.5rem, 7vw, 4rem);
 }
 
-.muted, .card time {
+.muted {
   color: var(--muted-foreground);
 }
 
-.events, .reportForm {
+.reportForm {
   display: grid;
   gap: 1rem;
   margin-block-start: 1rem;
-}
-
-.card, .reportForm {
   min-inline-size: 0;
   padding: 1rem;
   border: 1px solid var(--arcade-edge);
@@ -49,52 +34,11 @@
   background: var(--arcade-panel);
 }
 
-.card time {
-  display: block;
-  font-size: 0.9rem;
-  margin-block-start: 0.25rem;
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 0.5rem;
-  margin-block: 0.9rem;
-}
-
-.metrics > div {
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius);
-  background: var(--background);
-}
-
-.metrics dt {
-  color: var(--muted-foreground);
-  font-size: 0.85rem;
-}
-
-.metrics dd {
-  font: 700 1.65rem / 1.1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.metrics .declared {
-  border: 1px solid var(--muted-foreground);
-}
-
-.metrics .missing {
-  font: 600 0.95rem / 1.5 system-ui, sans-serif;
-}
-
-.actions a, .pagination a, .back {
+.back {
   display: inline-flex;
   min-block-size: 3rem;
   align-items: center;
   text-decoration: underline;
-}
-
-.pagination {
-  margin-block-start: 1rem;
 }
 
 .reportForm {
