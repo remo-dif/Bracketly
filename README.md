@@ -23,12 +23,27 @@ On an already running local stack, apply pending migrations and load the starter
 
 ```sh
 npx supabase migration up
-npx supabase db query --file supabase/seed.sql
+npm run db:seed
 npm run db:check
 npx supabase test db
 ```
 
-These commands target the local stack. The seed can be run repeatedly. The pgTAP suite uses fixture rows inside a rolled-back transaction. See the [database design notes](supabase/SCHEMA.md) and [Supabase database testing guide](https://supabase.com/docs/guides/database/testing).
+These commands target the local stack. A fresh local Supabase initialization also loads the starter games from `supabase/seed.sql`. Run `npm run db:seed` at any time after applying migrations. The seed inserts missing games by slug and preserves existing rows, including games explicitly marked inactive. The pgTAP suite uses fixture rows inside a rolled-back transaction. See the [database design notes](supabase/SCHEMA.md) and [Supabase database testing guide](https://supabase.com/docs/guides/database/testing).
+
+Hosted migrations and starter data are separate. If the event editor has no game options on a freshly migrated hosted database, explicitly run `npx supabase db query --remote=<project-ref> --file supabase/seed.sql` against the intended project. Compare the project reference with the host in `SUPABASE_URL` first. The seed contains only the starter game catalog.
+
+### Local organizer demos
+
+Start the default local Supabase stack, apply pending migrations, and run `npm run db:seed`. Point the app at local Supabase. Sign in once with a local organizer account, then copy that organizer's `id` from `public.organizers` in local Studio.
+
+```sh
+npm run db:seed:demo -- <local-organizer-id>
+npm run db:test:demo
+```
+
+The demo commands connect only to the default local Postgres endpoint at `127.0.0.1:54322`. They ignore `DATABASE_URL`, `SUPABASE_URL` and linked project settings. The demo seed loads three fixtures for the selected organizer, using dates relative to the day of execution in `Europe/Rome`. In `/organizer`, check the future event with a locked report, the past event with two views and one click but no report, and the past event with an explicit zero declaration. The upcoming fixture is visible in the local catalog and points to an example URL.
+
+Rerunning the seed updates the same three demo events and restores their initial report states. Any report entered on these demo events is reset. Other events are unaffected. The verification command uses a temporary organizer inside a transaction, runs the seed twice and rolls back its fixtures after checking owner and guest visibility.
 
 ## Verification
 
@@ -50,6 +65,16 @@ The browser tests start the production build on port 3100 and a deterministic ca
 3. Add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `APP_ORIGIN` to `.env.local` using the example. Obtain the local key from `npx supabase status`. Use a publishable key here. The app writes profiles through the signed-in session and RLS.
 4. Run `npm run dev` and open [127.0.0.1:3000/login](http://127.0.0.1:3000/login). Use the same host as `APP_ORIGIN` throughout the flow so the PKCE cookie is available when Discord returns.
 
+To keep hosted and local settings separate, override the app's Supabase URL, local publishable key and app origin in the ignored `.env.development.local` file. Next.js uses these values for `npm run dev` ahead of `.env.local`. For the local Supabase CLI, you can leave the tracked configuration unchanged and set the following values in the ignored root `.env` file before restarting the local stack:
+
+```dotenv
+SUPABASE_AUTH_EXTERNAL_DISCORD_ENABLED=true
+SUPABASE_AUTH_EXTERNAL_DISCORD_CLIENT_ID=<Discord application ID>
+SUPABASE_AUTH_EXTERNAL_DISCORD_SECRET=<Discord OAuth2 client secret>
+```
+
+In the Discord Developer Portal, add `http://127.0.0.1:54321/auth/v1/callback` under **OAuth2 → Redirects**. Keep the existing hosted callback if that application is also used for hosted sign-in. These steps require no changes to the hosted Supabase project.
+
 To verify manually, open `/organizer` in a private window and check that it redirects to `/login`. Sign in with Discord, confirm that you land on `/organizer`, and reload the page to verify the session persists. Sign out and confirm that revisiting `/organizer` returns to the login page. Repeat sign-in and check in local Supabase Studio that the account still has a single row in each of `public.users` and `public.organizers`. Canceling Discord authorization should return to a retry message.
 
 The browser suite covers guest access, callback rejection and the fixed failure destination without provider credentials. A live Discord account and OAuth configuration are required to verify consent, session creation and sign-out end to end. The app copies a bounded display name into its own tables. Review the data Supabase Auth receives from Discord and Discord's terms before launching. See [Supabase's Discord setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-discord).
@@ -66,7 +91,7 @@ The login adapts the two-column layout and decorative VS poster from the Figma M
 
 ## Manual event publishing
 
-Apply the pending local migration with `npx supabase migration up`, then load the starter games with `npx supabase db query --file supabase/seed.sql` if needed. Start the app and sign in with Discord.
+Apply pending local migrations with `npx supabase migration up`, then run `npm run db:seed` if needed. Start the app and sign in with Discord.
 
 1. In the organizer area, choose **Nuovo evento**. Enter a future date and time in the selected timezone, choose a game, country and format, and fill in the remaining fields with an HTTPS registration link.
 2. Select **Pubblica evento** and confirm the success message and the new entry under **I tuoi eventi**.
@@ -126,6 +151,8 @@ The results summary totals views, outbound registration clicks and declared regi
 With PostHog explicitly enabled, the server sends `registration_report_submitted` on first submission and `second_event_published` on an organizer's second manual publication. Existing milestones are not backfilled. The payload omits report notes and Discord profile data. Delivery is best effort. Review external retention and the treatment of organizer declarations before launch.
 
 Run `npm test` and `npx supabase test db` for validation, account isolation and date-boundary coverage. After `npm run build`, run `npm run test:e2e` for the synthetic organizer flow at 360 px, including a zero-count report and its correction.
+
+The report page and Server Action are Next.js entry points. They own authentication, form presentation, localized feedback and navigation. The submission use case in `src/events/submit-report.mts` validates input and accepts a narrow persistence function. `src/events/supabase-report.ts` maps stored results and writes using the organizer's session. PostgreSQL remains the authority for ownership and opening the report on the next local date. The page still issues the same two parallel data requests after authentication, and a valid submission still uses one write RPC. This refactor requires no schema migration.
 
 ## Performance baseline
 
