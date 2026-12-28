@@ -1,0 +1,42 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import { reportCopy } from "@/i18n/reports";
+import styles from "../../../reports.module.css";
+import type { ReportState } from "./actions";
+
+export function ReportForm({ action, initial }: {
+  action: (previous: ReportState, data: FormData) => Promise<ReportState>;
+  initial: ReportState;
+}) {
+  const [state, formAction, pending] = useActionState(action, initial);
+  const summary = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (state.attempt > 0) summary.current?.focus();
+  }, [state.attempt]);
+
+  return (
+    <form action={formAction} className={styles.reportForm} aria-busy={pending}>
+      {state.message && <p role="alert" ref={summary} tabIndex={-1}>{state.message}</p>}
+      <fieldset key={state.attempt} disabled={pending}>
+        <div className={styles.field}>
+          <label htmlFor="declared-count">{reportCopy.declared}</label>
+          <input required id="declared-count" name="count" type="number" step={1} min={0} max={2147483647}
+            defaultValue={state.count} aria-invalid={state.countError ? true : undefined}
+            aria-describedby={state.countError ? "count-help count-error" : "count-help"} />
+          <p id="count-help" className={styles.muted}>{reportCopy.help}</p>
+          {state.countError && <p id="count-error">{state.countError}</p>}
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="report-note">{reportCopy.note}</label>
+          <textarea id="report-note" name="note" rows={4} maxLength={500}
+            defaultValue={state.note} aria-invalid={state.noteError ? true : undefined}
+            aria-describedby={state.noteError ? "note-help note-error" : "note-help"} />
+          <p id="note-help" className={styles.muted}>{reportCopy.noteHelp}</p>
+          {state.noteError && <p id="note-error">{state.noteError}</p>}
+        </div>
+      </fieldset>
+      <button className="auth-button" disabled={pending} type="submit">{pending ? reportCopy.saving : reportCopy.save}</button>
+    </form>
+  );
+}

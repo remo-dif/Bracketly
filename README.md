@@ -1,6 +1,6 @@
 # Bracketly
 
-Bracketly helps players discover fighting game tournaments and helps organizers measure registrations attributed to Bracketly. This repository starts with a local development setup and a minimal Italian landing page.
+Bracketly helps players discover fighting game tournaments and helps organizers measure registrations attributed to Bracketly. The app includes a public Italian tournament catalog and an organizer workspace.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Bracketly helps players discover fighting game tournaments and helps organizers 
 4. Run `npm run db:check` to execute a read-only query through Drizzle. Keep database credentials server-side. The example credentials are for the local stack.
 5. Run `npm run dev` and open [localhost:3000](http://localhost:3000). Run `npx supabase stop` when done with the local database.
 
-The starter page also runs independently of the local database. See the [Supabase CLI guide](https://supabase.com/docs/guides/local-development) for container requirements.
+The catalog requires the Supabase URL and publishable key in `.env.local`; see the Discord setup below for where to find them. It uses public database policies and works without a visitor session. See the [Supabase CLI guide](https://supabase.com/docs/guides/local-development) for container requirements.
 
 ## Database schema and RLS
 
@@ -41,7 +41,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser smoke test starts the production build on port 3100. It verifies the Italian landing page at a narrow viewport with JavaScript disabled.
+The browser tests start the production build on port 3100 and a deterministic catalog fixture API on port 3101. They verify the public catalog at a narrow viewport with JavaScript disabled, including combined filters, reset, pagination and browser history.
 
 ## Discord sign-in
 
@@ -75,6 +75,48 @@ Organizers can publish up to five events in a rolling hour. Postgres enforces th
 
 Run `npm test` for the event validation tests and `npx supabase test db` for database policies, replay and rate-limit tests. Run `npm run build` followed by `npm run test:e2e` to check the guest route guard against the production build.
 
+## Public catalog
+
+1. Apply pending migrations with `npx supabase migration up` and start the app. Make sure Supabase has at least one upcoming event and that its API URL and publishable key are configured.
+2. Open `/` in a private window. Apply a game, country, format and date, then open the resulting URL in another tab. The date is the calendar date in each event's own timezone.
+3. Check the active-filter links below the form. Remove one with the keyboard and confirm the other filters remain in the URL. Removing a filter returns to page one. Use Back and Forward to check that the URL and results follow browser history. Try a combination with no matches and reset the filters. With more than 24 matching events, check that the page links preserve the active filters.
+
+The page reads a bounded result set using the anonymous Supabase role. Filter parsing and pagination rules are independent of Next.js and the Supabase adapter. The page renders the mobile-first UI with a CSS Module and a native GET form.
+
+The arcade treatment is scoped to the public catalog CSS Module. It uses the prototype's ink, panel, edge, paper, muted and accent palette, with locally served Inter, Barlow Condensed and IBM Plex Mono. At 360 px, review the single-column cards and verify that the filter links wrap without horizontal scrolling. At desktop width, check the two-column layout and the placement of the signup action. Card capacity is the organizer's declared total. **Iscriviti** remains the primary action and uses the existing tracked redirect.
+
+## Event views and signup clicks
+
+1. Apply the tracking migration to the database selected by `SUPABASE_URL`. Use `npx supabase migration up` for the local stack. For a hosted environment, verify the linked project with `npx supabase db push --remote --dry-run` before applying the pending migration there.
+2. Set `SUPABASE_SECRET_KEY` to the server-only secret key for that Supabase project (the legacy service-role key also works). Generate a tracking secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and place it in `TRACKING_SECRET`. Keep both in the server environment and restart Next.js. The browser origin must match `APP_ORIGIN` for view submissions.
+3. Open the public catalog with an upcoming event. Scroll until at least half the card is visible, then choose **Iscriviti**. The browser goes through `/go/[eventId]?src=catalog&t=…` and lands on the saved HTTPS registration destination.
+4. In Supabase Studio, filter `event_views` and `event_clicks` by the event ID. The writes run after the response, so allow a moment for them to appear. Reopen the exact same signup link within 30 minutes and confirm there is still one click for that render hash. Refreshing the catalog generates a new token.
+
+A view measures exposure of a rendered catalog card on a visible tab. It requires JavaScript. A click measures a visit through a signed registration link and works without JavaScript. Missing, invalid or expired tokens and recognizable browser prefetches are excluded from tracking. Eligible events still redirect if tracking is disabled or fails. Requests can select only the event ID, never the destination URL. Unknown or expired events and unusable signup links return 404.
+
+The database counts at most one view and one click per event-render token and at most 120 accepted rows per event, metric type and rolling minute. These counts describe exposures and outbound clicks. Repeat page renders can be counted separately. They do not measure unique people or completed registrations. The app does not read visitor IP addresses, store user agents or set tracking cookies. Configure hosting logs separately and review retention, copy for the privacy notice and provider terms before enabling production collection.
+
+Optional server-side PostHog forwarding uses `POSTHOG_PROJECT_KEY` and `POSTHOG_REGION=eu` or `us` after privacy review. It sends accepted `event_viewed` and `registration_link_clicked` captures with event ID, source and a fresh random capture ID. Person profiles and GeoIP enrichment are disabled. The database is the source of truth for counts. Live PostHog delivery requires a configured project. See the [PostHog batch capture documentation](https://posthog.com/docs/api/capture).
+
+Run `npm test`, `npx supabase test db`, `npm run build` and `npm run test:e2e` to verify tokens, permissions, rate limits, view submission and redirect behavior using test data.
+
+## Organizer dashboard and registration reports
+
+1. Apply pending migrations to the database selected by `SUPABASE_URL`. For the local stack run `npx supabase migration up`. For a hosted environment, verify the linked project and review pending migrations before deploying.
+2. Sign in with Discord, open `/organizer`, and find an event. The dashboard shows catalog views, outbound signup clicks and declared registrations. An empty report is distinct from an explicit zero.
+3. Use an owned event whose local calendar date has already passed. Select **Compila report**, enter the number of registrations you attribute to Bracketly and optionally add a note. Save and verify the number on the dashboard. Select **Modifica report** to correct it and confirm the existing note and count are loaded.
+4. Open an event scheduled for today or later in its chosen timezone. The dashboard shows the date on which reporting opens. Visiting the report URL directly still shows the opening date and does not offer a form.
+
+Reports open at the start of the next calendar date in the event's IANA timezone. The database enforces ownership and eligibility for both submission and corrections. Notes are private to the organizer and should contain no personal data. Declared registrations are self-reported and independent of the tracked click count.
+
+The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
+
+With PostHog explicitly enabled, the server sends `registration_report_submitted` on first submission and `second_event_published` on an organizer's second manual publication. Existing milestones are not backfilled. The payload omits report notes and Discord profile data. Delivery is best effort. Review external retention and the treatment of organizer declarations before launch.
+
+Run `npm test` and `npx supabase test db` for validation, account isolation and date-boundary coverage. After `npm run build`, run `npm run test:e2e` for the synthetic organizer flow at 360 px, including a zero-count report and its correction.
+
 ## Performance baseline
 
-The starter route should be static in the production build, usable without client JavaScript and free of third-party runtime requests. When the catalog exists, use deterministic fixture data and repeated production-build browser runs. Record revision, Chromium version, viewport, network and CPU settings, cache state, median and variability. Measure time to visible event cards and filter results, document LCP and CLS, and report laboratory timings separately from field INP.
+Run `npm run build` and set `CATALOG_BENCHMARK=1` for `npm run test:e2e -- e2e/catalog-performance.spec.ts`. In PowerShell, set the variable with `$env:CATALOG_BENCHMARK = '1'`.
+
+The initial catalog baseline used the Step 5 workspace build on Windows, Chromium 161.0.8219.4, a 360 × 800 viewport, seven fresh browser contexts, a warm local application process, synthetic fixture data and no CPU or network throttling. Initial card readiness had a median of 95 ms (range 88–145 ms). Filter submission to visible matching cards had a median of 87 ms (86–92 ms). Observed initial LCP had a median of 52 ms (48–84 ms) and no layout shifts were observed during the initial measurement window. These are local laboratory observations. Production and field measurements remain separate.

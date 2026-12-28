@@ -15,6 +15,10 @@ Indexes support upcoming events by date and optional game, country or format fil
 
 The public catalog can read upcoming events until their start instant. Owners can still read their own past events. Reports can be submitted or corrected from the day after the scheduled date in the organizer-selected timezone. This is the agreed completion rule for the MVP.
 
+The catalog date filter uses the indexed generated `events.local_date` column. A retired game remains readable while it has an upcoming event, preserving the label and filter option for that event. Publication still requires an active game.
+
+`organizer_dashboard` checks the caller's Auth ID before selecting a bounded page of owned events. It uses definer privileges solely to return aggregate view and click counts while leaving the raw tables private. `save_registration_report` uses invoker privileges and the existing RLS policies for both first submission and correction. The per-event unique constraint keeps concurrent submissions to a single report.
+
 ## Authorization and deletion
 
 Anonymous users can read active games and upcoming events. Authenticated users can access their own profiles and events and report on eligible events they own. Column grants keep ownership, sources and timestamps out of client-controlled updates. The raw analytics tables grant access to the trusted server role. Keep privileged credentials server-side and use the authenticated user's database context for organizer operations governed by RLS.

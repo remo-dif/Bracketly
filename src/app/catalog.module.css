@@ -1,0 +1,279 @@
+.shell {
+  --arcade-bg: #141312;
+  --arcade-panel: #1d1b19;
+  --arcade-edge: #403a35;
+  --arcade-muted: #c5b8ad;
+  --arcade-text: #faf0e7;
+  --arcade-accent: #ff7138;
+  --arcade-mono: "IBM Plex Mono", ui-monospace, monospace;
+  min-block-size: 100dvh;
+  background: var(--arcade-bg);
+  color: var(--arcade-text);
+  font-family: "Inter Variable", system-ui, sans-serif;
+}
+
+.header {
+  border-block-end: 1px solid var(--arcade-edge);
+}
+
+.headerInner, .main {
+  max-inline-size: 68rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.headerInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: 4rem;
+  gap: 1rem;
+}
+
+.brand {
+  font: italic 800 1.75rem / 1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--arcade-text);
+  border-inline-start: 0.3rem solid var(--arcade-accent);
+  padding-inline-start: 0.55rem;
+}
+
+.login {
+  display: inline-flex;
+  min-block-size: 3rem;
+  align-items: center;
+  text-decoration: underline;
+}
+
+.main {
+  padding-block: clamp(1.25rem, 4vw, 2.5rem) 3rem;
+}
+
+.hero {
+  margin-block-end: 1rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--arcade-edge);
+  border-inline-start: 0.3rem solid var(--arcade-accent);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(110deg, #211711 45%, transparent 85%),
+    repeating-linear-gradient(130deg, #3c261b 0 1px, transparent 1px 9px),
+    var(--arcade-panel);
+}
+
+.hero h1 {
+  font: 800 clamp(2.65rem, 7.15vw, 6.15rem) / 0.95 var(--font-display);
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+}
+
+.hero em {
+  color: var(--arcade-accent);
+}
+
+.filters, .card, .notice {
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  padding: clamp(0.75rem, 3vw, 1rem);
+}
+
+.filters label {
+  display: grid;
+  min-inline-size: 0;
+  align-content: end;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.filters :is(select, input) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.45rem;
+  border: 1px solid #968173;
+  border-radius: var(--radius);
+  background: var(--arcade-bg);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.actions button, .actions a, .pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  padding-inline: 0.7rem;
+}
+
+.actions button {
+  cursor: pointer;
+  border-radius: var(--radius);
+  background: var(--arcade-accent);
+  color: var(--arcade-bg);
+  font-weight: 700;
+}
+
+.actions a, .pagination a, .notice a {
+  text-decoration: underline;
+}
+
+.shell :focus-visible {
+  outline: 2px solid var(--arcade-accent);
+  outline-offset: 3px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.card, .notice {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 0.22rem solid var(--arcade-accent);
+}
+
+.cardHeader {
+  margin-block-end: 0.75rem;
+}
+
+.game {
+  color: var(--arcade-accent);
+  font: 500 0.8rem / 1.4 var(--arcade-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.card h2 {
+  margin-block-start: 0.25rem;
+  font: 800 clamp(1.85rem, 4vw, 2.45rem) / 1.05 var(--font-display);
+}
+
+.schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.schedule time {
+  font-weight: 700;
+}
+
+.schedule span, .details, .description {
+  color: var(--arcade-muted);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-block-start: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.details li + li {
+  border-inline-start: 1px solid #968173;
+  padding-inline-start: 0.5rem;
+}
+
+.description, .notice, .pagination {
+  margin-block-start: 0.75rem;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.cardFooter {
+  margin-block-start: auto;
+  padding-block-start: 0.8rem;
+}
+
+.registration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  padding-inline: 0.85rem;
+  border-radius: var(--radius);
+  background: var(--arcade-accent);
+  color: var(--arcade-bg);
+  font-weight: 700;
+}
+
+.registration:hover, .actions button:hover {
+  background: #ffa371;
+}
+
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.activeFilters li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 3rem;
+  max-inline-size: 100%;
+  padding-inline: 0.65rem;
+  border: 1px solid #968173;
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+  overflow-wrap: anywhere;
+}
+
+.filterChip span {
+  color: var(--arcade-accent);
+  font-weight: 700;
+}
+
+.filterChip:hover {
+  text-decoration: underline;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 46rem) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

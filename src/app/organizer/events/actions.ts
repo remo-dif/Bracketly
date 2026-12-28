@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import { eventFields, type EventField, type EventFormState, type EventValues } from "@/events/form-state";
 import { eventSchema } from "@/events/validation.mts";
+import { captureProductEvents } from "@/events/posthog";
 import { eventCopy } from "@/i18n/events";
 
 export async function saveEvent(
@@ -35,7 +37,7 @@ export async function saveEvent(
   const result = mode === "create"
     ? await auth.from("events").upsert(
       { ...parsed.data, id, organizer_id: organizerId }, { onConflict: "id", ignoreDuplicates: true },
-    )
+    ).select("id").maybeSingle()
     : await auth.from("events").update(parsed.data)
       .eq("id", id).eq("organizer_id", organizerId).select("id").maybeSingle();
 
@@ -46,9 +48,12 @@ export async function saveEvent(
   if (result.error || (mode === "edit" && !result.data)) return { ...state, message: eventCopy.error };
 
   if (mode === "create") {
-    const { data: ownedEvent } = await auth.from("events").select("id")
+    const { data: ownedEvent } = await auth.from("events").select("id,is_second_publication")
       .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
     if (!ownedEvent) return { ...state, message: eventCopy.error };
+    if (result.data && ownedEvent.is_second_publication) {
+      after(() => captureProductEvents([{ event: "second_event_published", properties: { event_id: id } }]));
+    }
   }
 
   redirect(`/organizer?status=${mode === "create" ? "published" : "saved"}`);

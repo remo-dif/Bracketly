@@ -5,8 +5,19 @@ const baseURL = "http://127.0.0.1:3100";
 export default defineConfig({
   testDir: "./e2e",
   use: { baseURL, ...devices["Desktop Chrome"] },
-  webServer: {
-    command: "npm run start -- --hostname 127.0.0.1 --port 3100",
-    url: baseURL,
-  },
+  webServer: [
+    { command: "node e2e/catalog-fixture.mjs", url: "http://127.0.0.1:3101/health" },
+    {
+      command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+      url: baseURL,
+      env: {
+        SUPABASE_URL: "http://127.0.0.1:3101",
+        SUPABASE_PUBLISHABLE_KEY: "local-catalog-fixture",
+        SUPABASE_SECRET_KEY: "local-tracking-fixture",
+        TRACKING_SECRET: "playwright-test-only-tracking-secret",
+        POSTHOG_PROJECT_KEY: "",
+        APP_ORIGIN: baseURL,
+      },
+    },
+  ],
 });

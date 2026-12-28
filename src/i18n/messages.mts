@@ -2,7 +2,7 @@ export const defaultLocale = "it";
 export type Locale = "it" | "en" | "fr";
 
 export const messages = {
-  it: { description: "Il catalogo dei tornei è in preparazione." },
-  en: { description: "The tournament catalog is in development." },
-  fr: { description: "Le catalogue des tournois est en préparation." },
+  it: { description: "Scopri i prossimi tornei di videogiochi." },
+  en: { description: "Discover upcoming video game tournaments." },
+  fr: { description: "Découvrez les prochains tournois de jeux vidéo." },
 } satisfies Record<Locale, { description: string }>;
