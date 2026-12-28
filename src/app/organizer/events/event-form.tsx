@@ -1,0 +1,67 @@
+"use client";
+
+import { useActionState, useEffect, useRef, type ComponentProps } from "react";
+import { eventFields, type EventField, type EventFormState } from "@/events/form-state";
+import { eventCopy } from "@/i18n/events";
+import styles from "./events.module.css";
+
+export type Option = { value: string; label: string };
+const inputOptions: Partial<Record<EventField, ComponentProps<"input">>> = {
+  title: { maxLength: 120 },
+  localStart: { type: "datetime-local" },
+  capacity: { type: "number", min: 1, max: 2147483647, step: 1 },
+  registration_url: { type: "url", maxLength: 2048 },
+};
+
+export function EventForm({ action, initial, options, mode }: {
+  action: (previous: EventFormState, data: FormData) => Promise<EventFormState>;
+  initial: EventFormState;
+  options: Partial<Record<EventField, Option[]>>;
+  mode: "create" | "edit";
+}) {
+  const [state, formAction, pending] = useActionState(action, initial);
+  const summary = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (state.attempt > 0) summary.current?.focus();
+  }, [state.attempt]);
+
+  return (
+    <form action={formAction} className={styles.form} aria-busy={pending}>
+      {state.message && <p ref={summary} tabIndex={-1} role="alert">{state.message}</p>}
+      <fieldset key={state.attempt} disabled={pending} className={styles.fields}>
+        {eventFields.map((field) => {
+          const error = state.errors?.[field];
+          const attrs = {
+            id: field,
+            name: field,
+            required: true,
+            defaultValue: state.values[field],
+            "aria-invalid": error ? true : undefined,
+            "aria-describedby": error ? `${field}-error` : undefined,
+          };
+          const choices = options[field];
+          return (
+            <div className={styles.field} key={field}>
+              <label htmlFor={field}>{eventCopy.labels[field]}</label>
+              {choices ? (
+                <select {...attrs}>
+                  <option value="">{eventCopy.choose}</option>
+                  {choices.map(({ value, label }) => <option value={value} key={value}>{label}</option>)}
+                </select>
+              ) : field === "description" ? (
+                <textarea {...attrs} rows={4} maxLength={500} />
+              ) : (
+                <input {...attrs} {...inputOptions[field]} />
+              )}
+              {error && <span id={`${field}-error`}>{error}</span>}
+            </div>
+          );
+        })}
+      </fieldset>
+      <button className="auth-button" disabled={pending} type="submit">
+        {pending ? eventCopy.pending : mode === "create" ? eventCopy.publish : eventCopy.save}
+      </button>
+    </form>
+  );
+}

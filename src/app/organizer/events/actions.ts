@@ -1,0 +1,55 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireOrganizer } from "@/auth/organizer";
+import { eventFields, type EventField, type EventFormState, type EventValues } from "@/events/form-state";
+import { eventSchema } from "@/events/validation.mts";
+import { eventCopy } from "@/i18n/events";
+
+export async function saveEvent(
+  mode: "create" | "edit", id: string, previous: EventFormState, formData: FormData,
+): Promise<EventFormState> {
+  const { auth, organizerId } = await requireOrganizer();
+  const values = Object.fromEntries(eventFields.map((field) => {
+    const value = formData.get(field);
+    return [field, typeof value === "string" ? value.slice(0, 4096) : ""];
+  })) as EventValues;
+  const state = { values, attempt: previous.attempt + 1 };
+  if (!z.uuid().safeParse(id).success) return { ...state, message: eventCopy.error };
+
+  const parsed = eventSchema.safeParse(values);
+  if (!parsed.success) {
+    const errors: EventFormState["errors"] = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0] as EventField;
+      if (eventFields.includes(field)) errors[field] = eventCopy.errors[field];
+    }
+    return { ...state, errors, message: eventCopy.invalid };
+  }
+
+  if (mode === "create" && Date.parse(parsed.data.starts_at) <= Date.now()) {
+    return { ...state, errors: { localStart: eventCopy.future }, message: eventCopy.invalid };
+  }
+
+  const result = mode === "create"
+    ? await auth.from("events").upsert(
+      { ...parsed.data, id, organizer_id: organizerId }, { onConflict: "id", ignoreDuplicates: true },
+    )
+    : await auth.from("events").update(parsed.data)
+      .eq("id", id).eq("organizer_id", organizerId).select("id").maybeSingle();
+
+  if (result.error?.message === "publication_rate_limit") return { ...state, message: eventCopy.rateLimited };
+  if (result.error?.message === "inactive_event_game") {
+    return { ...state, errors: { game_id: eventCopy.gameUnavailable }, message: eventCopy.invalid };
+  }
+  if (result.error || (mode === "edit" && !result.data)) return { ...state, message: eventCopy.error };
+
+  if (mode === "create") {
+    const { data: ownedEvent } = await auth.from("events").select("id")
+      .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
+    if (!ownedEvent) return { ...state, message: eventCopy.error };
+  }
+
+  redirect(`/organizer?status=${mode === "create" ? "published" : "saved"}`);
+}
