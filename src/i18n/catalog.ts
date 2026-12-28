@@ -1,6 +1,8 @@
 export const catalogCopy = {
   titleAccent: "tornei",
   titleLead: "Prossimi",
+  navigation: "Navigazione principale",
+  navTournaments: "Tornei",
   activeFilters: "Filtri attivi",
   removeFilter: (filter: string, value: string) => `Rimuovi filtro ${filter}: ${value}`,
   registerFor: (title: string) => `Iscriviti: ${title}`,

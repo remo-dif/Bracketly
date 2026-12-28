@@ -48,3 +48,20 @@ test("active filters can be removed with the keyboard while keeping the other UR
     .toHaveAttribute("href", /^\/go\/.+\?src=catalog&t=/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("catalog dropdowns show an outline for keyboard focus but not for a pointer click", async ({ page }) => {
+  await page.goto("/");
+  const game = page.getByRole("combobox", { name: "Gioco", exact: true });
+  await expect(page.getByRole("link", { name: "Azzera filtri" }).locator("svg")).toBeVisible();
+  await game.click();
+  await expect(game).toBeFocused();
+  await expect(game).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await page.getByRole("link", { name: "Accedi", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(game).toBeFocused();
+  await expect(game).toHaveCSS("outline-style", "solid");
+  await expect(game).toHaveCSS("outline-width", "2px");
+});

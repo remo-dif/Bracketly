@@ -43,9 +43,10 @@
 .card, .reportForm {
   min-inline-size: 0;
   padding: 1rem;
-  border: 1px solid #44414e;
+  border: 1px solid var(--arcade-edge);
+  border-inline-start: 0.22rem solid var(--primary);
   border-radius: var(--radius);
-  background: #191920;
+  background: var(--arcade-panel);
 }
 
 .card time {

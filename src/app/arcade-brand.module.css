@@ -1,0 +1,59 @@
+.header {
+  border-block-end: 1px solid var(--arcade-edge);
+  background: var(--background);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  min-block-size: 4rem;
+  max-inline-size: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 3rem;
+  font: italic 800 1.56rem / 1 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.brand svg {
+  flex: none;
+}
+
+.dot {
+  color: var(--primary);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  border-block-end: 2px solid transparent;
+  color: var(--muted-foreground);
+}
+
+.nav a[aria-current="page"] {
+  border-block-end-color: var(--primary);
+  color: var(--foreground);
+}
+
+.nav a:hover {
+  color: var(--primary);
+}

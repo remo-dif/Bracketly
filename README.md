@@ -54,6 +54,8 @@ To verify manually, open `/organizer` in a private window and check that it redi
 
 The browser suite covers guest access, callback rejection and the fixed failure destination without provider credentials. A live Discord account and OAuth configuration are required to verify consent, session creation and sign-out end to end. The app copies a bounded display name into its own tables. Review the data Supabase Auth receives from Discord and Discord's terms before launching. See [Supabase's Discord setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-discord).
 
+The login adapts the two-column layout and decorative VS poster from the Figma Make export using a page-scoped CSS Module and locally served fonts. The catalog reuses the poster on wide screens, and the catalog, login, and organizer routes share the exported wordmark and arcade palette. At desktop width, check the two-column layout. At 360 px, confirm that **Accedi con Discord** is visible without horizontal scrolling and that **Torna ai tornei** returns you to the public catalog. Open `/login?status=failed` to check the retry message, then use the regular login URL to verify the configured OAuth flow.
+
 ## Decisions
 
 - Use the App Router and Server Components by default. Keep Italian, English and French message keys aligned. Italian is the initial locale.
@@ -83,7 +85,7 @@ Run `npm test` for the event validation tests and `npx supabase test db` for dat
 
 The page reads a bounded result set using the anonymous Supabase role. Filter parsing and pagination rules are independent of Next.js and the Supabase adapter. The page renders the mobile-first UI with a CSS Module and a native GET form.
 
-The arcade treatment is scoped to the public catalog CSS Module. It uses the prototype's ink, panel, edge, paper, muted and accent palette, with locally served Inter, Barlow Condensed and IBM Plex Mono. At 360 px, review the single-column cards and verify that the filter links wrap without horizontal scrolling. At desktop width, check the two-column layout and the placement of the signup action. Card capacity is the organizer's declared total. **Iscriviti** remains the primary action and uses the existing tracked redirect.
+The catalog layout is scoped to its CSS Module and uses the shared arcade palette and locally served Inter, Barlow Condensed and IBM Plex Mono. At 360 px, review the single-column cards and verify that the filter links wrap without horizontal scrolling. At desktop width, check the two-column layout and the placement of the signup action. Card capacity is the organizer's declared total. **Iscriviti** remains the primary action and uses the existing tracked redirect.
 
 ## Event views and signup clicks
 

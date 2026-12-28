@@ -1,51 +1,18 @@
 .shell {
-  --arcade-bg: #141312;
-  --arcade-panel: #1d1b19;
-  --arcade-edge: #403a35;
-  --arcade-muted: #c5b8ad;
-  --arcade-text: #faf0e7;
-  --arcade-accent: #ff7138;
-  --arcade-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --arcade-bg: var(--background);
+  --arcade-muted: var(--muted-foreground);
+  --arcade-text: var(--foreground);
+  --arcade-accent: var(--primary);
   min-block-size: 100dvh;
   background: var(--arcade-bg);
   color: var(--arcade-text);
   font-family: "Inter Variable", system-ui, sans-serif;
 }
 
-.header {
-  border-block-end: 1px solid var(--arcade-edge);
-}
-
-.headerInner, .main {
-  max-inline-size: 68rem;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 2rem);
-}
-
-.headerInner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-block-size: 4rem;
-  gap: 1rem;
-}
-
-.brand {
-  font: italic 800 1.75rem / 1 var(--font-display);
-  text-transform: uppercase;
-  color: var(--arcade-text);
-  border-inline-start: 0.3rem solid var(--arcade-accent);
-  padding-inline-start: 0.55rem;
-}
-
-.login {
-  display: inline-flex;
-  min-block-size: 3rem;
-  align-items: center;
-  text-decoration: underline;
-}
-
 .main {
+  max-inline-size: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
   padding-block: clamp(1.25rem, 4vw, 2.5rem) 3rem;
 }
 
@@ -71,6 +38,10 @@
   color: var(--arcade-accent);
 }
 
+.poster {
+  display: none;
+}
+
 .filters, .card, .notice {
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
@@ -88,7 +59,7 @@
   display: grid;
   min-inline-size: 0;
   align-content: end;
-  gap: 0.35rem;
+  gap: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -97,12 +68,46 @@
   min-inline-size: 0;
   inline-size: 100%;
   min-block-size: 3rem;
-  padding: 0.45rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid #968173;
-  border-radius: var(--radius);
+  border-radius: 0.25rem;
   background: var(--arcade-bg);
   font-size: 1rem;
   font-weight: 400;
+}
+
+.selectControl {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+
+.selectControl select {
+  appearance: none;
+  display: block;
+  padding-inline-end: 2.25rem;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--arcade-muted);
+  pointer-events: none;
+}
+
+.selectControl:has(option:checked:not([value=""])) select {
+  border-color: var(--arcade-accent);
+}
+
+.selectControl:has(option:checked:not([value=""])) .chevron {
+  color: var(--arcade-accent);
+}
+
+.filters select[data-pointer-focus]:focus {
+  outline: none;
 }
 
 .actions {
@@ -127,7 +132,19 @@
   font-weight: 700;
 }
 
-.actions a, .pagination a, .notice a {
+.actions .reset {
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  color: var(--arcade-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.reset:hover {
+  color: var(--arcade-accent);
+}
+
+.pagination a, .notice a {
   text-decoration: underline;
 }
 
@@ -275,5 +292,20 @@
 
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 52rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .poster {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 14rem;
+    pointer-events: none;
   }
 }

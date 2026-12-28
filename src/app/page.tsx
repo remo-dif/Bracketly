@@ -1,15 +1,12 @@
 import Link from "next/link";
-import "@fontsource/barlow-condensed/latin-800.css";
-import "@fontsource/barlow-condensed/latin-800-italic.css";
-import "@fontsource-variable/inter/wght.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
 import { catalogCountries, catalogPageUrl, parseCatalogFilters, type CatalogFilters } from "@/catalog/filters.mts";
 import { readCatalog, type CatalogGame } from "@/catalog/supabase-catalog";
-import { authMessages } from "@/i18n/auth.mts";
 import { catalogCopy as copy } from "@/i18n/catalog";
 import { defaultLocale } from "@/i18n/messages.mts";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { CatalogViewTracker } from "./catalog-view-tracker";
+import { FilterSelect } from "./catalog-filter-select";
+import { ArcadeHeader, VsPoster } from "./arcade-brand";
 import styles from "./catalog.module.css";
 
 const regions = new Intl.DisplayNames(defaultLocale, { type: "region" });
@@ -48,26 +45,26 @@ function CatalogFilterForm({ filters, games }: { filters: CatalogFilters; games:
       <form className={styles.filters} method="get" action="/" autoComplete="off">
         <label>
           {copy.game}
-          <select name="game" defaultValue={filters.game ?? ""}>
+          <FilterSelect name="game" value={filters.game}>
             <option value="">{copy.all}</option>
             {unknownGame && <option value={filters.game}>{filters.game}</option>}
             {games.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
-          </select>
+          </FilterSelect>
         </label>
         <label>
           {copy.country}
-          <select name="country" defaultValue={filters.country ?? ""}>
+          <FilterSelect name="country" value={filters.country}>
             <option value="">{copy.all}</option>
             {countryOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          </FilterSelect>
         </label>
         <label>
           {copy.format}
-          <select name="format" defaultValue={filters.format ?? ""}>
+          <FilterSelect name="format" value={filters.format}>
             <option value="">{copy.all}</option>
             <option value="online">{copy.online}</option>
             <option value="in_person">{copy.in_person}</option>
-          </select>
+          </FilterSelect>
         </label>
         <label>
           {copy.date}
@@ -75,7 +72,13 @@ function CatalogFilterForm({ filters, games }: { filters: CatalogFilters; games:
         </label>
         <div className={styles.actions}>
           <button type="submit">{copy.apply}</button>
-          <Link href="/" prefetch={false}>{copy.reset}</Link>
+          <Link className={styles.reset} href="/" prefetch={false}>
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+            </svg>
+            {copy.reset}
+          </Link>
         </div>
       </form>
     </search>
@@ -170,15 +173,11 @@ export default async function CatalogPage({ searchParams }: PageProps<"/">) {
   const filters = parseCatalogFilters(await searchParams);
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link className={styles.brand} href="/" prefetch={false}>Bracketly</Link>
-          <Link className={styles.login} href="/login">{authMessages.login}</Link>
-        </div>
-      </header>
+      <ArcadeHeader area="catalog" />
       <main className={styles.main}>
         <div className={styles.hero}>
           <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
+          <VsPoster className={styles.poster} />
         </div>
         <CatalogResults filters={filters} />
       </main>
