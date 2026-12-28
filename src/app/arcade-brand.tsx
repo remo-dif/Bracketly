@@ -24,13 +24,43 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
           <Link href={accountHref} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
             {area === "catalog" ? (locale === "en" ? "Sign in" : authMessages.login) : authMessages.organizer}
           </Link>
-          {alternateHref && (
-            <a className={styles.language} href={alternateHref} hrefLang={locale === "it" ? "en" : "it"}
-              lang={locale === "it" ? "en" : "it"}>{locale === "it" ? "English" : "Italiano"}</a>
-          )}
+          {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}
         </nav>
       </div>
     </header>
+  );
+}
+
+function LanguagePicker({ locale, alternateHref }: { locale: CatalogLocale; alternateHref: string }) {
+  const languageLabel = locale === "it" ? "Lingua" : "Language";
+
+  return (
+    <details className={styles.language}>
+      <summary className={styles.languageTrigger} aria-label={languageLabel}>
+        <span>{locale.toUpperCase()}</span>
+        <span className={styles.languageChevron} aria-hidden="true" />
+      </summary>
+      <div className={styles.languagePanel}>
+        <p className={styles.languageTitle}>{languageLabel}</p>
+        <ul className={styles.languageOptions} role="list">
+          {(["it", "en"] as const).map((option) => {
+            const name = option === "it" ? "Italiano" : "English";
+            const badge = <span className={styles.languageCode} aria-hidden="true">{option.toUpperCase()}</span>;
+            return (
+              <li key={option}>
+                {option === locale ? (
+                  <span className={styles.languageCurrent} lang={option} aria-current="true">
+                    {badge}{name}<span className={styles.languageCheck} aria-hidden="true">✓</span>
+                  </span>
+                ) : (
+                  <a href={alternateHref} hrefLang={option} lang={option}>{badge}{name}</a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </details>
   );
 }
 

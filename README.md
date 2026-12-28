@@ -175,5 +175,6 @@ the labels it uses. Registration continues through `/go/<event-id>`.
 
 Run `npm run build` and then
 `npm run test:e2e -- e2e/catalog-language.spec.ts e2e/public-event.spec.ts`.
-To verify manually, set a country filter, switch to English, open an event,
+To verify manually, set a country filter, open the IT language picker and select English,
+open an event,
 check its share link and switch back to Italian.
