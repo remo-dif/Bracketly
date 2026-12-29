@@ -10,8 +10,11 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const locale = await requestLocale();
   const authMessages = getAuthMessages(locale);
   const { status } = await searchParams;
+  const organizerUnavailable = status === "organizer-unavailable";
   const message = status === "failed" ? authMessages.failed
-    : status === "unavailable" ? authMessages.unavailable : null;
+    : status === "unavailable" ? authMessages.unavailable
+      : status === "session-expired" ? authMessages.sessionExpired
+        : organizerUnavailable ? authMessages.organizerUnavailable : null;
 
   return (
     <div className={styles.shell}>
@@ -26,15 +29,20 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
             <p className={styles.round}>{authMessages.nextRound}<br /><em>{authMessages.round}</em></p>
           </div>
           <section className={styles.panel} aria-labelledby="login-title">
-            <p className={styles.kicker}>{authMessages.organizer}</p>
-            <h1 id="login-title">{authMessages.login}</h1>
-            <p className={styles.lead}>{authMessages.loginPurpose}</p>
+            {!organizerUnavailable && <p className={styles.kicker}>{authMessages.organizer}</p>}
+            <h1 id="login-title">{organizerUnavailable ? authMessages.organizer : authMessages.login}</h1>
+            {!organizerUnavailable && <p className={styles.lead}>{authMessages.loginPurpose}</p>}
             {message && <p id="login-error" className={styles.error} role="alert">{message}</p>}
-            <form action={signInWithDiscord}>
-              <button className={styles.signIn} type="submit" aria-describedby={message ? "login-error" : undefined}>
-                {authMessages.discord}<span aria-hidden="true">↗</span>
-              </button>
-            </form>
+            {organizerUnavailable ? (
+              <Link className={styles.signIn} href={localizedCatalogPath(locale, "/organizer")}
+                prefetch={false} aria-describedby="login-error">{authMessages.retryOrganizer}</Link>
+            ) : (
+              <form action={signInWithDiscord}>
+                <button className={styles.signIn} type="submit" aria-describedby={message ? "login-error" : undefined}>
+                  {authMessages.discord}<span aria-hidden="true">↗</span>
+                </button>
+              </form>
+            )}
           </section>
         </div>
       </main>

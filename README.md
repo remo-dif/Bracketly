@@ -251,3 +251,17 @@ The fixture keeps these writes in memory for the lifetime of the test server.
 They are isolated from the seeded catalog and report scenarios. Real database
 constraints and organizer isolation are covered separately by the local pgTAP
 suite.
+
+
+### Organizer session recovery
+
+Guests opening an organizer route see the normal login page. If Supabase
+rejects an expired session or its refresh token, Bracketly shows a localized
+message and offers Discord sign-in. Temporary Auth or organizer lookup failures
+show a retry link to the localized dashboard and keep the existing session
+available. No provider error details are displayed.
+
+After building, run `npm run test:e2e -- e2e/auth.spec.ts`. The local fixture
+simulates an expired refresh token, an Auth service error and an organizer
+lookup error. It also checks that the organizer can return to the dashboard
+when the service recovers.

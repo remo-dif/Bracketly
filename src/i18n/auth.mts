@@ -12,6 +12,9 @@ type AuthMessages = {
   failed: string;
   unavailable: string;
   logoutFailed: string;
+  sessionExpired: string;
+  organizerUnavailable: string;
+  retryOrganizer: string;
 };
 
 const translations = {
@@ -26,6 +29,9 @@ const translations = {
     back: "Torna ai tornei",
     failed: "Accesso interrotto. Riprova con Discord.",
     unavailable: "L’accesso non è disponibile al momento.",
+    sessionExpired: "La sessione è scaduta. Accedi di nuovo con Discord.",
+    organizerUnavailable: "L’area organizzatore è temporaneamente indisponibile. Riprova tra poco.",
+    retryOrganizer: "Riprova",
     logoutFailed: "Non è stato possibile uscire. Riprova.",
   },
   en: {
@@ -39,6 +45,9 @@ const translations = {
     back: "Back to tournaments",
     failed: "Sign-in was interrupted. Try again with Discord.",
     unavailable: "Sign-in is currently unavailable.",
+    sessionExpired: "Your session has expired. Sign in with Discord again.",
+    organizerUnavailable: "The organizer area is temporarily unavailable. Try again shortly.",
+    retryOrganizer: "Try again",
     logoutFailed: "Could not sign out. Try again.",
   },
   fr: {
@@ -52,6 +61,9 @@ const translations = {
     back: "Retour aux tournois",
     failed: "La connexion a été interrompue. Réessayez avec Discord.",
     unavailable: "La connexion est actuellement indisponible.",
+    sessionExpired: "Votre session a expiré. Reconnectez-vous avec Discord.",
+    organizerUnavailable: "L’espace organisateur est temporairement indisponible. Réessayez dans un instant.",
+    retryOrganizer: "Réessayer",
     logoutFailed: "La déconnexion a échoué. Réessayez.",
   },
 } satisfies Record<Locale, AuthMessages>;

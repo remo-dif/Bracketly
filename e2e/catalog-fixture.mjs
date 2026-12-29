@@ -45,8 +45,29 @@ createServer(async (request, response) => {
   }
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
-  if (pathname === "/auth/v1/user") return respond(response, publishing ? publishingUser : user);
-  if (pathname === "/rest/v1/organizers") return respond(response, [publishing ? publishingOrganizer : organizer]);
+  if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "refresh_token") {
+    const { refresh_token } = await readJson(request);
+    if (refresh_token === "expired-fixture") {
+      response.statusCode = 400;
+      return respond(response, {
+        error_code: "refresh_token_not_found", message: "Invalid refresh token",
+      });
+    }
+  }
+  if (pathname === "/auth/v1/user") {
+    if (request.headers.authorization?.endsWith(".YXV0aC1kb3du")) {
+      response.statusCode = 500;
+      return respond(response, { code: "unexpected_failure", message: "Fixture Auth is unavailable" });
+    }
+    return respond(response, publishing ? publishingUser : user);
+  }
+  if (pathname === "/rest/v1/organizers") {
+    if (request.headers.authorization?.endsWith(`.${Buffer.from("organizer-down").toString("base64url")}`)) {
+      response.statusCode = 503;
+      return respond(response, { code: "PGRST000", message: "Fixture lookup is unavailable" });
+    }
+    return respond(response, [publishing ? publishingOrganizer : organizer]);
+  }
   if (pathname === "/rest/v1/registration_reports") {
     return respond(response, report && searchParams.get("event_id") === `eq.${reportEventId}` ? [report] : []);
   }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { authClient } from "./auth/client";
-import { localeHeader, locationHeader } from "./i18n/routing";
+import { appOrigin, authClient } from "./auth/client";
+import { isExpiredSession } from "./auth/session";
+import { localeHeader, localizedCatalogPath, locationHeader } from "./i18n/routing";
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -28,7 +29,15 @@ export async function proxy(request: NextRequest) {
       response = next;
     },
   });
-  await auth?.auth.getClaims();
+  const claims = await auth?.auth.getClaims();
+  if (claims?.error && isExpiredSession(claims.error)) {
+    const location = localizedCatalogPath(english ? "en" : "it", "/login?status=session-expired");
+    // A server action POST must become a GET on the login destination.
+    const expired = NextResponse.redirect(new URL(location, appOrigin() ?? request.nextUrl), 303);
+    for (const cookie of response.cookies.getAll()) expired.cookies.set(cookie);
+    expired.headers.set("Cache-Control", "private, no-store");
+    return expired;
+  }
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
