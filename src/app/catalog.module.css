@@ -23,8 +23,8 @@
   border-inline-start: 0.3rem solid var(--arcade-accent);
   border-radius: var(--radius);
   background:
-    linear-gradient(110deg, #211711 45%, transparent 85%),
-    repeating-linear-gradient(130deg, #3c261b 0 1px, transparent 1px 9px),
+    linear-gradient(110deg, var(--signal-tint) 45%, transparent 85%),
+    repeating-linear-gradient(130deg, var(--signal-edge) 0 1px, transparent 1px 9px),
     var(--arcade-panel);
 }
 
@@ -94,7 +94,7 @@
   inline-size: 100%;
   min-block-size: 3rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #968173;
+  border: 1px solid var(--border-subtle);
   border-radius: 0.25rem;
   background: var(--arcade-bg);
   font-size: 1rem;
@@ -242,7 +242,7 @@
 }
 
 .details li + li {
-  border-inline-start: 1px solid #968173;
+  border-inline-start: 1px solid var(--border-subtle);
   padding-inline-start: 0.5rem;
 }
 
@@ -272,7 +272,7 @@
 }
 
 .registration:hover, .actions button:hover {
-  background: #ffa371;
+  background: var(--accent-hover);
 }
 
 .activeFilters {
@@ -294,7 +294,7 @@
   min-block-size: 3rem;
   max-inline-size: 100%;
   padding-inline: 0.65rem;
-  border: 1px solid #968173;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   background: var(--arcade-panel);
   overflow-wrap: anywhere;

@@ -91,7 +91,7 @@
 }
 
 .signIn:hover {
-  background: #ff9a6f;
+  background: var(--accent-hover);
 }
 
 @media (min-width: 48rem) {
@@ -107,10 +107,10 @@
     min-block-size: 36.25rem;
     padding: clamp(1.5rem, 4vw, 2.75rem);
     overflow: hidden;
-    border-inline-end: 1px solid #4d3529;
+    border-inline-end: 1px solid var(--border-subtle);
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
-    background: linear-gradient(90deg, var(--primary) 0 6rem, transparent 6rem) bottom left / 100% 3px no-repeat, #1b1613;
+    background: linear-gradient(90deg, var(--primary) 0 6rem, transparent 6rem) bottom left / 100% 3px no-repeat, var(--signal-surface);
   }
 
   .poster {

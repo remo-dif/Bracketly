@@ -12,7 +12,7 @@
   padding: clamp(1rem, 4vw, 2.25rem);
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--primary) 0 4.5rem, transparent 4.5rem) bottom left / 100% 3px no-repeat, #1b1613;
+  background: linear-gradient(90deg, var(--primary) 0 4.5rem, transparent 4.5rem) bottom left / 100% 3px no-repeat, var(--signal-surface);
 }
 
 .heroContent {
@@ -54,7 +54,7 @@
 }
 
 .create:hover {
-  background: #ffa371;
+  background: var(--accent-hover);
 }
 
 .logout {
@@ -199,7 +199,7 @@
 }
 
 .metrics .declared {
-  border-color: #968173;
+  border-color: var(--border-subtle);
 }
 
 .metrics .missing {
