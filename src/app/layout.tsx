@@ -1,5 +1,6 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { requestLocale } from "@/i18n/request";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
@@ -14,9 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Bracketly", description: messages[locale].description };
 }
 
-export const viewport: Viewport = { colorScheme: "dark" };
-
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await requestLocale();
-  return <html lang={locale}><body>{children}</body></html>;
+  return (
+    <html lang={locale} suppressHydrationWarning>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
 }

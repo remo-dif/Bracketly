@@ -1,27 +1,74 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --background: #11141b;
-  --foreground: #f2f5fa;
-  --muted-foreground: #b9c4d5;
-  --primary: #c9fa62;
-  --primary-foreground: #11141b;
-  --arcade-panel: #1a1f29;
-  --arcade-edge: #3b4658;
+  color-scheme: light;
+  --surface-base: #f7f9fc;
+  --surface: #ffffff;
+  --surface-raised: #eef2f7;
+  --content: #11141b;
+  --muted: #667085;
+  --border-subtle: #d5dbe6;
+  --accent: #176b3a;
+  --accent-hover: #0f5530;
+  --accent-contrast: #ffffff;
+  --secondary-accent: #7c3aed;
+  --signal-surface: #eef2f7;
+  --signal-tint: #e6f4ea;
+  --signal-edge: #90b89c;
+  --background: var(--surface-base);
+  --foreground: var(--content);
+  --muted-foreground: var(--muted);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --arcade-panel: var(--surface);
+  --arcade-edge: var(--border-subtle);
   --arcade-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-ink: #11141b;
-  --color-panel: #1a1f29;
-  --color-edge: #3b4658;
-  --color-paper: #f2f5fa;
-  --color-muted: #b9c4d5;
-  --color-accent: #c9fa62;
-  --color-accent-hover: #ddff9a;
-  --color-signal-surface: #1b242b;
-  --color-signal-tint: #27351f;
-  --color-signal-edge: #5d7748;
-  --ring: var(--primary);
+  --color-ink: var(--surface-base);
+  --color-panel: var(--surface);
+  --color-edge: var(--border-subtle);
+  --color-paper: var(--content);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-signal-surface: var(--signal-surface);
+  --color-signal-tint: var(--signal-tint);
+  --color-signal-edge: var(--signal-edge);
+  --ring: var(--accent);
   --radius: 0.5rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-base: #11141b;
+  --surface: #1a1f29;
+  --surface-raised: #222936;
+  --content: #f2f5fa;
+  --muted: #b9c4d5;
+  --border-subtle: #3b4658;
+  --accent: #c9fa62;
+  --accent-hover: #ddff9a;
+  --accent-contrast: #11141b;
+  --secondary-accent: #b9a7ff;
+  --signal-surface: #1b242b;
+  --signal-tint: #27351f;
+  --signal-edge: #5d7748;
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --surface-base: #0c1020;
+  --surface: #171e34;
+  --surface-raised: #222b45;
+  --content: #f1f5ff;
+  --muted: #bcc7df;
+  --border-subtle: #34415f;
+  --accent: #5ce5ff;
+  --accent-hover: #8bedff;
+  --accent-contrast: #0c1020;
+  --secondary-accent: #b9a7ff;
+  --signal-surface: #171e34;
+  --signal-tint: #1d2945;
+  --signal-edge: #3a5477;
 }
 
 @theme inline {
@@ -31,6 +78,17 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-content: var(--content);
+  --color-muted: var(--muted);
+  --color-subtle: var(--border-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-secondary-accent: var(--secondary-accent);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 
