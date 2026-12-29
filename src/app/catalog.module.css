@@ -38,6 +38,16 @@
   color: var(--arcade-accent);
 }
 
+@media (max-width: 36rem) {
+  .hero h1 {
+    font-size: clamp(1.95rem, 11vw, 2.65rem);
+  }
+
+  .hero em {
+    display: block;
+  }
+}
+
 .poster {
   display: none;
 }

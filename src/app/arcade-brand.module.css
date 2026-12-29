@@ -15,6 +15,19 @@
   padding-inline: clamp(1rem, 3vw, 2rem);
 }
 
+@media (max-width: 36rem) {
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .inner .nav {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -74,6 +87,11 @@
   border-radius: 0.5rem;
   cursor: pointer;
   list-style: none;
+}
+
+.languageTrigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .languageTrigger::-webkit-details-marker {

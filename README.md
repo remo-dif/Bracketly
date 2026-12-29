@@ -219,3 +219,22 @@ reports. Form validation, recovery messages and confirmations follow the route
 language. Event titles, descriptions and organizer notes retain the text entered
 by the organizer. Browser-native date and validation controls follow the
 browser’s own language settings.
+
+### Mobile catalog layout check
+
+The header keeps the brand and navigation on separate rows on narrow screens.
+The catalog title also uses separate lines to keep its height stable when
+webfonts load. The focus test covers the language picker and first filter at
+360 px and 1440 px. The layout test checks Italian and English at 320, 360
+and 390 px with webfonts blocked and loaded.
+
+Local comparison against commit `3f42d5f` on Windows with Chromium
+161.0.8219.4, production builds, the same catalog fixture, and seven fresh
+browser contexts at 360 × 800 per build. The median layout-shift sum was
+0.2066 at baseline, 0.1387 with the header change, and 0.0046 with the
+header and title changes. The final samples ranged from 0.0045 to 0.0046.
+The benchmark reports a simplified layout-shift sum from laboratory samples.
+
+Run `npm run build`, then `npm run test:e2e -- e2e/home.spec.ts
+e2e/catalog-language.spec.ts`. Use the catalog benchmark described above to
+repeat the layout-shift comparison.

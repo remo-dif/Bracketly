@@ -49,19 +49,52 @@ test("active filters can be removed with the keyboard while keeping the other UR
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("catalog dropdowns show an outline for keyboard focus but not for a pointer click", async ({ page }) => {
-  await page.goto("/");
-  const game = page.getByRole("combobox", { name: "Gioco", exact: true });
-  await expect(page.getByRole("link", { name: "Azzera filtri" }).locator("svg")).toBeVisible();
-  await game.click();
-  await expect(game).toBeFocused();
-  await expect(game).toHaveCSS("outline-style", "none");
-  await page.keyboard.press("Escape");
+for (const width of [360, 1440]) {
+  test(`language picker and catalog dropdown focus at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const game = page.getByRole("combobox", { name: "Gioco", exact: true });
+    await expect(page.getByRole("link", { name: "Azzera filtri" }).locator("svg")).toBeVisible();
+    await game.click();
+    await expect(game).toBeFocused();
+    await expect(game).toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Escape");
 
-  await page.reload();
-  await page.getByRole("link", { name: "Accedi", exact: true }).focus();
-  await page.keyboard.press("Tab");
-  await expect(game).toBeFocused();
-  await expect(game).toHaveCSS("outline-style", "solid");
-  await expect(game).toHaveCSS("outline-width", "2px");
-});
+    await page.reload();
+    await page.getByRole("link", { name: "Accedi", exact: true }).focus();
+    await page.keyboard.press("Tab");
+    const language = page.locator("summary").filter({ hasText: "IT" });
+    await expect(language).toBeFocused();
+    await expect(language).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Tab");
+    await expect(game).toBeFocused();
+    await expect(game).toHaveCSS("outline-style", "solid");
+    await expect(game).toHaveCSS("outline-width", "2px");
+  });
+}
+
+for (const path of ["/", "/en"]) {
+  test(`mobile header keeps its layout with and without webfonts on ${path}`, async ({ page }) => {
+    const header = page.getByRole("banner");
+    const nav = header.getByRole("navigation");
+    const measure = async () => ({
+      headerHeight: (await header.boundingBox())!.height,
+      navTop: (await nav.boundingBox())!.y,
+      overflow: await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+    });
+    const fontPattern = "**/*.woff2";
+    const blockFont = (route: import("@playwright/test").Route) => route.abort();
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.route(fontPattern, blockFont);
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const fallback = await measure();
+      await page.unroute(fontPattern, blockFont);
+      await page.reload();
+      await page.evaluate(() => document.fonts.ready);
+      expect(fallback.overflow).toBe(false);
+      expect(await measure()).toEqual(fallback);
+    }
+  });
+}
