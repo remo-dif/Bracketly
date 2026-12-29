@@ -61,11 +61,16 @@ for (const width of [360, 1440]) {
     await page.keyboard.press("Escape");
 
     await page.reload();
+    const theme = page.getByRole("combobox", { name: "Tema", exact: true });
+    await expect(theme).toBeEnabled();
     await page.getByRole("link", { name: "Accedi", exact: true }).focus();
     await page.keyboard.press("Tab");
     const language = page.locator("summary").filter({ hasText: "IT" });
     await expect(language).toBeFocused();
     await expect(language).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Tab");
+    await expect(theme).toBeFocused();
+    await expect(theme).toHaveCSS("outline-style", "solid");
     await page.keyboard.press("Tab");
     await expect(game).toBeFocused();
     await expect(game).toHaveCSS("outline-style", "solid");
