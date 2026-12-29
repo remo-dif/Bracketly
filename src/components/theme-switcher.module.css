@@ -1,0 +1,69 @@
+.picker {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.control {
+  position: relative;
+  color: var(--foreground);
+}
+
+.select {
+  min-block-size: 2.75rem;
+  appearance: none;
+  padding-block: 0.5rem;
+  padding-inline: 2rem 2.25rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--arcade-panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.select:enabled:hover {
+  border-color: var(--accent);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.swatch,
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.swatch {
+  inset-inline-start: 0.75rem;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chevron {
+  inset-inline-end: 0.75rem;
+}
+
+@media (width < 40rem) {
+  .picker {
+    flex-basis: 100%;
+    inline-size: 100%;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--arcade-edge);
+  }
+}

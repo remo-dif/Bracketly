@@ -27,8 +27,8 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
             {area === "catalog" ? authMessages.login : authMessages.organizer}
           </Link>
           {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}
-          <ThemeSwitcher />
         </nav>
+        <ThemeSwitcher locale={locale} />
       </div>
     </header>
   );
