@@ -26,6 +26,7 @@ test("records a local catalog performance baseline", async ({ browser, baseURL }
           }
         }).observe({ type: "layout-shift", buffered: true });
       });
+
       const page = await context.newPage();
       const initialStart = performance.now();
       await page.goto("/");
@@ -51,4 +52,39 @@ test("records a local catalog performance baseline", async ({ browser, baseURL }
     }
   }
   console.log(JSON.stringify({ browser: browser.version(), samples }));
+});
+
+test("records a 3G and 4x CPU catalog baseline", async ({ browser, baseURL }) => {
+  test.skip(process.env.CATALOG_BENCHMARK !== "1", "Run explicitly to record the laboratory baseline.");
+  const samples = [];
+  for (let run = 0; run < 3; run++) {
+    const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 } });
+    try {
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 150,
+        downloadThroughput: 1_600_000 / 8,
+        uploadThroughput: 750_000 / 8,
+        connectionType: "cellular3g",
+      });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const start = performance.now();
+      await page.goto("/");
+      await expect(page.getByRole("article")).toHaveCount(24);
+      await expect(page.getByRole("heading", { name: "Torneo di prova a Roma" })).toBeVisible();
+      const initialMs = performance.now() - start;
+      await page.getByLabel("Paese").selectOption("FR");
+      const filterStart = performance.now();
+      await page.getByRole("button", { name: "Applica filtri" }).click();
+      await expect(page.getByRole("article")).toHaveCount(14);
+      await expect(page.getByRole("heading", { name: "Torneo di prova 15", exact: true })).toBeVisible();
+      samples.push({ initialMs: Math.round(initialMs), filterMs: Math.round(performance.now() - filterStart) });
+    } finally {
+      await context.close();
+    }
+  }
+  console.log(JSON.stringify({ browser: browser.version(), profile: "3g-4x-cpu", samples }));
 });

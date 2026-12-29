@@ -5,6 +5,7 @@ import { requireOrganizer } from "@/auth/organizer";
 import { readReportPage } from "@/events/supabase-report";
 import { getEventCopy } from "@/i18n/events";
 import { getReportCopy } from "@/i18n/reports";
+import { getCatalogCopy } from "@/i18n/catalog";
 import styles from "../../../reports.module.css";
 import { saveReport } from "./actions";
 import { ReportForm } from "./report-form";
@@ -12,6 +13,7 @@ import { ReportForm } from "./report-form";
 export default async function ReportPage({ params }: PageProps<"/organizer/events/[id]/report">) {
   const { auth, locale } = await requireOrganizer();
   const reportCopy = getReportCopy(locale);
+  const catalogCopy = getCatalogCopy(locale);
   const { declared, help, note, noteHelp, saving, save } = reportCopy;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const { id } = await params;
@@ -25,7 +27,12 @@ export default async function ReportPage({ params }: PageProps<"/organizer/event
     <main className={styles.page}>
       <a href={localizedCatalogPath(locale, "/organizer")} className={styles.back}>{reportCopy.back}</a>
       <h1>{reportCopy.title}</h1>
-      {!event ? <p role="alert">{getEventCopy(locale).loadError}</p> : (
+      {!event ? (
+        <div role="alert">
+          <p>{getEventCopy(locale).loadError}</p>
+          <a href={localizedCatalogPath(locale, `/organizer/events/${id}/report`)}>{catalogCopy.retry}</a>
+        </div>
+      ) : (
         <>
           <h2>{event.title}</h2>
           {event.reportOpen ? (

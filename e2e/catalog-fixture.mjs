@@ -19,7 +19,16 @@ const events = Array.from({ length: 28 }, (_, index) => ({
   registration_url: "https://example.com/signup",
 }));
 
+// This row is readable by ID only and stays outside the catalog and tracking fixtures.
+const retryEvent = {
+  ...events[0],
+  id: "00000000-0000-4000-8000-000000000429",
+  title: "Torneo di prova per il retry",
+};
+
 const metrics = [];
+const eventStatuses = new Map();
+const dashboardStatuses = new Map();
 const organizer = { id: "00000000-0000-4000-8000-000000000411" };
 const user = { id: "00000000-0000-4000-8000-000000000401", aud: "authenticated", role: "authenticated" };
 const publishingOrganizer = { id: "00000000-0000-4000-8000-000000000412" };
@@ -40,6 +49,20 @@ const respond = (response, body) => response.setHeader("Content-Type", "applicat
 createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, "http://127.0.0.1:3101");
   if (pathname === "/health") {
+    response.end("ok");
+    return;
+  }
+  if (pathname === "/control/events-status") {
+    const eventId = searchParams.get("event");
+    const status = Number(searchParams.get("status") ?? 200);
+    if (eventId) eventStatuses.set(eventId, status);
+    response.end("ok");
+    return;
+  }
+  if (pathname === "/control/dashboard-status") {
+    const marker = searchParams.get("marker");
+    const status = Number(searchParams.get("status") ?? 200);
+    if (marker) dashboardStatuses.set(marker, status);
     response.end("ok");
     return;
   }
@@ -73,6 +96,12 @@ createServer(async (request, response) => {
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
+    const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+    const dashboardStatus = dashboardMarker ? dashboardStatuses.get(dashboardMarker) : 200;
+    if (pathname.endsWith("organizer_dashboard") && dashboardStatus && dashboardStatus !== 200) {
+      response.writeHead(dashboardStatus).end();
+      return;
+    }
     if (pathname.endsWith("save_registration_report")) {
       if (args.target_event !== reportEventId) return response.writeHead(403).end();
       const first = report === null;
@@ -115,6 +144,12 @@ createServer(async (request, response) => {
     response.writeHead(404).end();
     return;
   }
+  const eventId = searchParams.get("id")?.replace(/^eq\./, "");
+  const eventStatus = eventId ? eventStatuses.get(eventId) : 200;
+  if (eventStatus && eventStatus !== 200) {
+    response.writeHead(eventStatus).end();
+    return;
+  }
 
   if (publishing) {
     const id = searchParams.get("id")?.replace(/^eq\./, "");
@@ -140,7 +175,8 @@ createServer(async (request, response) => {
     return respond(response, row ? [row] : []);
   }
 
-  const matching = events.filter((event) => {
+  const candidates = eventId === retryEvent.id ? [retryEvent] : events;
+  const matching = candidates.filter((event) => {
     const fields = {
       "games.slug": games.find(({ id }) => id === event.game_id).slug,
       country_code: event.country_code,

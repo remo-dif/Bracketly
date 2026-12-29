@@ -21,7 +21,9 @@ export function CatalogViewTracker() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(observed),
           keepalive: true,
-        }).catch(() => undefined);
+        }).then((response) => {
+          if (!response.ok) console.warn("Event view tracking failed.", response.status);
+        }).catch(() => console.warn("Event view tracking request failed."));
       }
     }, { threshold: 0.5 });
 

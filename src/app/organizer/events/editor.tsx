@@ -6,6 +6,7 @@ import { requireOrganizer } from "@/auth/organizer";
 import type { EventValues } from "@/events/form-state";
 import { countryCodes, formatLocalStart, timeZones } from "@/events/validation.mts";
 import { getEventCopy } from "@/i18n/events";
+import { getCatalogCopy } from "@/i18n/catalog";
 import type { CatalogLocale } from "@/i18n/routing";
 import { saveEvent } from "./actions";
 import { EventForm } from "./event-form";
@@ -33,6 +34,7 @@ export async function Editor({ id }: { id?: string }) {
   if (id && !loadError && !event.data) notFound();
 
   const copy = getEventCopy(locale);
+  const catalogCopy = getCatalogCopy(locale);
   const row = event.data;
   const values: EventValues = row ? {
     title: row.title, game_id: row.game_id, localStart: formatLocalStart(row.starts_at, row.time_zone),
@@ -48,7 +50,10 @@ export async function Editor({ id }: { id?: string }) {
   }
   const mode = id ? "edit" : "create";
 
-  const form = loadError ? <p role="alert">{copy.loadError}</p> : (
+  const retryHref = localizedCatalogPath(locale, id ? `/organizer/events/${id}` : "/organizer/events/new");
+  const form = loadError ? (
+    <div role="alert"><p>{copy.loadError}</p><a href={retryHref}>{catalogCopy.retry}</a></div>
+  ) : (
     <EventForm mode={mode} initial={{ values, attempt: 0 }}
       copy={{ labels: copy.labels, choose: copy.choose, pending: mode === "create" && locale === "en" ? "Publishing…" : copy.pending, publish: copy.publish, save: copy.save }}
       action={saveEvent.bind(null, mode, id ?? randomUUID())}

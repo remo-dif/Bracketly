@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog/filters.mts";
-import { readCatalog, type CatalogGame } from "@/catalog/supabase-catalog";
+import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { publicEventPath, registrationPath } from "@/events/public-links.mts";
@@ -89,6 +89,24 @@ function CatalogFilterForm({ filters, games, locale }: FilterProps) {
   );
 }
 
+async function CatalogFiltersSection({ filters, locale }: Omit<FilterProps, "games">) {
+  const games = await readCatalogGames().catch(() => null);
+  const copy = getCatalogCopy(locale);
+
+  return (
+    <>
+      {!games && (
+        <div className={styles.notice}>
+          <p role="alert">{copy.gamesUnavailable}</p>
+          <a href={localizedCatalogPath(locale, catalogPageUrl(filters, filters.page))}>{copy.retry}</a>
+        </div>
+      )}
+      <CatalogFilterForm filters={filters} games={games ?? []} locale={locale} />
+      <ActiveFilters filters={filters} games={games ?? []} locale={locale} />
+    </>
+  );
+}
+
 async function CatalogResults({ filters, locale }: { filters: CatalogFilters; locale: CatalogLocale }) {
   const copy = getCatalogCopy(locale);
   const regions = new Intl.DisplayNames(locale, { type: "region" });
@@ -102,8 +120,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
     );
   }
 
-  const { games, events, hasNext } = result;
-  const gameNames = new Map(games.map(({ id, name }) => [id, name]));
+  const { events, hasNext } = result;
   const formatters = new Map<string, Intl.DateTimeFormat>();
   const hasFilters = Boolean(filters.game || filters.country || filters.format || filters.date);
   const trackingSecret = process.env.SUPABASE_SECRET_KEY ? process.env.TRACKING_SECRET : undefined;
@@ -123,8 +140,6 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
 
   return (
     <>
-      <CatalogFilterForm filters={filters} games={games} locale={locale} />
-      <ActiveFilters filters={filters} games={games} locale={locale} />
       {events.length ? (
         <ul className={styles.cards} role="list">
           {events.map((event) => {
@@ -133,7 +148,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
               <li key={event.id}>
                 <article className={styles.card} data-event-id={event.id} data-view-token={token}>
                   <header className={styles.cardHeader}>
-                    <p className={styles.game}>{gameNames.get(event.game_id)}</p>
+                    <p className={styles.game}>{event.games.name}</p>
                     <h2><Link href={localizedCatalogPath(locale, publicEventPath(event.id))} prefetch={false}>{event.title}</Link></h2>
                   </header>
                   <p className={styles.schedule}>
@@ -184,6 +199,7 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
           <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
           <VsPoster className={styles.poster} />
         </div>
+        <CatalogFiltersSection filters={filters} locale={locale} />
         <CatalogResults filters={filters} locale={locale} />
       </main>
     </div>

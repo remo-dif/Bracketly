@@ -62,6 +62,10 @@
   line-height: 1.55;
 }
 
+.lead + form {
+  margin-block-start: 1.5rem;
+}
+
 .error {
   margin-block-start: 1rem;
   padding-inline-start: 0.75rem;

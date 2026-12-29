@@ -1,11 +1,11 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
-async function signInFixture(context: BrowserContext, baseURL: string) {
+async function signInFixture(context: BrowserContext, baseURL: string, marker = "Zml4dHVyZQ") {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const accessToken = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
     sub: "00000000-0000-4000-8000-000000000401", exp: expires, role: "authenticated",
-  })}.Zml4dHVyZQ`;
+  })}.${marker}`;
   // The fixture API serves a synthetic user. PostgreSQL authorization is tested separately.
   await context.addCookies([{
     url: baseURL,
@@ -51,6 +51,27 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   const heading = await completed.getByRole("heading").boundingBox();
   const metrics = await completed.getByText("Visualizzazioni").boundingBox();
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
+});
+
+test("a temporary organizer dashboard failure offers a retry", async ({ context, page, baseURL, request }) => {
+  const marker = Buffer.from("dashboard-retry").toString("base64url");
+  const control = `http://127.0.0.1:3101/control/dashboard-status?marker=${marker}`;
+  await signInFixture(context, baseURL!, marker);
+  await expect(await request.get(`${control}&status=503`)).toBeOK();
+  try {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/organizer");
+    await expect(page.getByText("Non è stato possibile caricare gli eventi. Ricarica la pagina.", { exact: true }))
+      .toBeVisible();
+    await expect(page.getByRole("link", { name: "Riprova" })).toHaveAttribute("href", "/organizer");
+  } finally {
+    await expect(await request.get(`${control}&status=200`)).toBeOK();
+  }
+  await page.getByRole("link", { name: "Riprova" }).click();
+  await expect(page).toHaveURL(`${baseURL}/organizer`);
+  await expect(page.getByRole("heading", { name: "Evento concluso", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Risultati degli eventi in questa pagina" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Riprova" })).toHaveCount(0);
 });
 
 test("localizes the organizer dashboard at 360 px", async ({ context, page, baseURL }) => {

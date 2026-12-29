@@ -7,6 +7,7 @@ type AuthMessages = {
   nextRound: string;
   round: string;
   discord: string;
+  signingIn: string;
   logout: string;
   back: string;
   failed: string;
@@ -25,6 +26,7 @@ const translations = {
     nextRound: "Il prossimo",
     round: "round.",
     discord: "Accedi con Discord",
+    signingIn: "Accesso in corso…",
     logout: "Esci",
     back: "Torna ai tornei",
     failed: "Accesso interrotto. Riprova con Discord.",
@@ -41,6 +43,7 @@ const translations = {
     nextRound: "The next",
     round: "round.",
     discord: "Sign in with Discord",
+    signingIn: "Signing in…",
     logout: "Sign out",
     back: "Back to tournaments",
     failed: "Sign-in was interrupted. Try again with Discord.",
@@ -57,6 +60,7 @@ const translations = {
     nextRound: "Le prochain",
     round: "round.",
     discord: "Se connecter avec Discord",
+    signingIn: "Connexion en cours…",
     logout: "Se déconnecter",
     back: "Retour aux tournois",
     failed: "La connexion a été interrompue. Réessayez avec Discord.",

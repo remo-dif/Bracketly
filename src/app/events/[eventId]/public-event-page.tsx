@@ -37,6 +37,7 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
           <Link className={styles.back} href={localizedCatalogPath(locale, "/")}>{copy.backToCatalog}</Link>
           <h1>{copy.eventNotFound}</h1>
           <p role="alert">{copy.eventUnavailable}</p>
+          <a href={localizedCatalogPath(locale, publicEventPath(eventId))}>{copy.retry}</a>
         </main>
       </>
     );
