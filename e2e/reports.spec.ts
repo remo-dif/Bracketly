@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
-test("the organizer sees aggregate counts and can submit and correct a report", async ({ context, page, baseURL }) => {
+async function signInFixture(context: BrowserContext, baseURL: string) {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const accessToken = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
@@ -8,10 +8,14 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   })}.Zml4dHVyZQ`;
   // The fixture API serves a synthetic user. PostgreSQL authorization is tested separately.
   await context.addCookies([{
-    url: baseURL!,
+    url: baseURL,
     name: "sb-127-auth-token",
     value: `base64-${encode({ access_token: accessToken, refresh_token: "fixture", expires_at: expires, token_type: "bearer" })}`,
   }]);
+}
+
+test("the organizer sees aggregate counts and can submit and correct a report", async ({ context, page, baseURL }) => {
+  await signInFixture(context, baseURL!);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/organizer");
   await expect(page.getByRole("link", { name: "Nuovo evento" })).toBeInViewport();
@@ -47,4 +51,30 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   const heading = await completed.getByRole("heading").boundingBox();
   const metrics = await completed.getByText("Visualizzazioni").boundingBox();
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
+});
+
+test("localizes the organizer dashboard at 360 px", async ({ context, page, baseURL }) => {
+  await signInFixture(context, baseURL!);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/en/organizer?status=report-saved");
+  await expect(page.getByRole("heading", { name: "Organizer area" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "New event" })).toHaveAttribute("href", "/en/organizer/events/new");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Report saved.");
+  const summary = page.getByRole("region", { name: "Results for events on this page" });
+  await expect(summary).toContainText("Registrations attributed to Bracketly");
+  await expect(summary).toContainText("Registration clicks");
+  const locked = page.getByRole("article").filter({ hasText: "Evento di oggi" });
+  await expect(locked).toContainText("Report available from February 4, 2035 (Europe/Rome).");
+  const completed = page.getByRole("article").filter({ hasText: "Evento concluso" });
+  await expect(completed.getByRole("link", { name: /^(Submit|Edit) report:/ })).toHaveAttribute(
+    "href", "/en/organizer/events/00000000-0000-4000-8000-000000000421/report",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.locator("summary").filter({ hasText: "EN" }).click();
+  await page.getByRole("link", { name: "Italiano" }).click();
+  await expect(page).toHaveURL(`${baseURL}/organizer?status=report-saved`);
+  await expect(page.getByRole("heading", { name: "Area organizzatore" })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Report salvato.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

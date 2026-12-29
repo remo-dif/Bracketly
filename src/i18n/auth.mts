@@ -57,3 +57,7 @@ const translations = {
 } satisfies Record<Locale, AuthMessages>;
 
 export const authMessages = translations[defaultLocale];
+
+export function getAuthMessages(locale: Locale) {
+  return translations[locale];
+}

@@ -1,16 +1,12 @@
 import { localizedCatalogPath } from "@/i18n/routing";
 import { requireOrganizer } from "@/auth/organizer";
-import { authMessages } from "@/i18n/auth.mts";
-import { eventCopy } from "@/i18n/events";
-import { reportCopy } from "@/i18n/reports";
+import { getAuthMessages } from "@/i18n/auth.mts";
+import { getDashboardEventCopy } from "@/i18n/events";
+import { getDashboardReportCopy } from "@/i18n/reports";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
-import { defaultLocale } from "@/i18n/messages.mts";
 import { VsPoster } from "../arcade-brand";
 import { signOut } from "../login/actions";
 import styles from "./dashboard.module.css";
-
-const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeZone: "UTC" });
-const number = new Intl.NumberFormat(defaultLocale);
 
 function dashboardUrl(page: number) {
   return page > 1 ? `/organizer?page=${page}` : "/organizer";
@@ -18,6 +14,11 @@ function dashboardUrl(page: number) {
 
 export default async function Organizer({ searchParams }: PageProps<"/organizer">) {
   const { auth, locale } = await requireOrganizer();
+  const authMessages = getAuthMessages(locale);
+  const eventCopy = getDashboardEventCopy(locale);
+  const reportCopy = getDashboardReportCopy(locale);
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const number = new Intl.NumberFormat(locale);
   const { status, page } = await searchParams;
   const currentPage = dashboardPage(page);
   const result = await auth.rpc("organizer_dashboard", { page_offset: (currentPage - 1) * dashboardPageSize });
@@ -35,14 +36,14 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   function displayStart(start: string, zone: string) {
     let formatter = dateTimes.get(zone);
     if (!formatter) {
-      formatter = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "medium", timeStyle: "short", timeZone: zone });
+      formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: zone });
       dateTimes.set(zone, formatter);
     }
     return formatter.format(new Date(start));
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} lang={locale}>
       <header className={styles.hero}>
         <div className={styles.heroContent}>
           <h1>{authMessages.organizer}</h1>

@@ -1,3 +1,5 @@
+import type { CatalogLocale } from "./routing";
+
 export const reportCopy = {
   views: "Visualizzazioni",
   clicks: "Click di iscrizione",
@@ -32,3 +34,35 @@ export const reportCopy = {
   pageEventCount: (count: number) => count === 1 ? "1 evento in questa pagina" : `${count} eventi in questa pagina`,
   pagePendingReports: (count: number) => count === 1 ? "1 report da compilare" : `${count} report da compilare`,
 };
+
+const dashboardEnglish: Pick<typeof reportCopy,
+  "views" | "clicks" | "declared" | "pending" | "missing" | "create" | "edit" | "saved" |
+  "opens" | "registrationLink" | "previous" | "next" | "pagination" | "noPage" |
+  "reachSummary" | "reachHelp" | "attributed" | "noDeclarations" | "reportedEvents" |
+  "pageEventCount" | "pagePendingReports"> = {
+  views: "Views",
+  clicks: "Registration clicks",
+  declared: "Reported registrations",
+  pending: "Awaiting report",
+  missing: "Unavailable",
+  create: "Submit report",
+  edit: "Edit report",
+  saved: "Report saved.",
+  opens: (date, zone) => `Report available from ${date} (${zone}).`,
+  registrationLink: (title, edit) => `${edit ? "Edit report" : "Submit report"}: ${title}`,
+  previous: "Previous page",
+  next: "Next page",
+  pagination: "Event pages",
+  noPage: "There are no events on this page.",
+  reachSummary: "Results for events on this page",
+  reachHelp: "Views and clicks measure traffic. Only reported registrations are attributed to Bracketly.",
+  attributed: "Registrations attributed to Bracketly",
+  noDeclarations: "No reports",
+  reportedEvents: (count, total) => `Reports received: ${count.toLocaleString("en")} of ${total.toLocaleString("en")}`,
+  pageEventCount: (count) => count === 1 ? "1 event on this page" : `${count.toLocaleString("en")} events on this page`,
+  pagePendingReports: (count) => count === 1 ? "1 report to submit" : `${count.toLocaleString("en")} reports to submit`,
+};
+
+export function getDashboardReportCopy(locale: CatalogLocale) {
+  return locale === "en" ? dashboardEnglish : reportCopy;
+}

@@ -5,15 +5,19 @@ import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import type { EventValues } from "@/events/form-state";
 import { countryCodes, formatLocalStart, timeZones } from "@/events/validation.mts";
-import { eventCopy } from "@/i18n/events";
+import { eventCopy, getNewEventCopy } from "@/i18n/events";
+import type { CatalogLocale } from "@/i18n/routing";
 import { defaultLocale } from "@/i18n/messages.mts";
 import { saveEvent } from "./actions";
 import { EventForm } from "./event-form";
 import styles from "./events.module.css";
 
-const regionNames = new Intl.DisplayNames(defaultLocale, { type: "region" });
-const countries = countryCodes.map((value) => ({ value, label: regionNames.of(value) ?? value }))
-  .sort((a, b) => a.label.localeCompare(b.label, defaultLocale));
+function countryOptions(locale: CatalogLocale) {
+  const regions = new Intl.DisplayNames(locale, { type: "region" });
+  return countryCodes.map((value) => ({ value, label: regions.of(value) ?? value }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+}
+
 const zones = timeZones.map((value) => ({ value, label: value }));
 
 export async function Editor({ id }: { id?: string }) {
@@ -44,22 +48,39 @@ export async function Editor({ id }: { id?: string }) {
   }
   const mode = id ? "edit" : "create";
 
+  const copy = mode === "create" ? getNewEventCopy(locale) : eventCopy;
+  const form = loadError ? <p role="alert">{copy.loadError}</p> : (
+    <EventForm mode={mode} initial={{ values, attempt: 0 }}
+      copy={{ labels: copy.labels, choose: copy.choose, pending: copy.pending, publish: copy.publish, save: copy.save }}
+      action={saveEvent.bind(null, mode, id ?? randomUUID())}
+      options={{
+        game_id: gameOptions, country_code: countryOptions(mode === "create" ? locale : defaultLocale), time_zone: zones,
+        format: [
+          { value: "online", label: copy.online },
+          { value: "in_person", label: copy.in_person },
+        ],
+      }}
+    />
+  );
+  const back = localizedCatalogPath(locale, "/organizer");
+
+  if (mode === "create") {
+    return (
+      <main className={styles.createPage} lang={locale}>
+        <a className={styles.createBack} href={back}><span aria-hidden="true">←</span> {copy.back}</a>
+        <section className={styles.createPanel} aria-labelledby="create-event">
+          <h1 id="create-event">{copy.create}</h1>
+          {form}
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className={styles.page}>
-      <a className="underline" href={localizedCatalogPath(locale, "/organizer")}>{eventCopy.back}</a>
-      <h1>{id ? eventCopy.edit : eventCopy.create}</h1>
-      {loadError ? <p role="alert">{eventCopy.loadError}</p> : (
-        <EventForm mode={mode} initial={{ values, attempt: 0 }}
-          action={saveEvent.bind(null, mode, id ?? randomUUID())}
-          options={{
-            game_id: gameOptions, country_code: countries, time_zone: zones,
-            format: [
-              { value: "online", label: eventCopy.online },
-              { value: "in_person", label: eventCopy.in_person },
-            ],
-          }}
-        />
-      )}
+      <a className="underline" href={back}>{copy.back}</a>
+      <h1>{copy.edit}</h1>
+      {form}
     </main>
   );
 }

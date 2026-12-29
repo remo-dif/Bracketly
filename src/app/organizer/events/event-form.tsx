@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, type ComponentProps } from "react";
 import { eventFields, type EventField, type EventFormState } from "@/events/form-state";
-import { eventCopy } from "@/i18n/events";
+import type { eventCopy } from "@/i18n/events";
 import styles from "./events.module.css";
 
 export type Option = { value: string; label: string };
@@ -13,11 +13,12 @@ const inputOptions: Partial<Record<EventField, ComponentProps<"input">>> = {
   registration_url: { type: "url", maxLength: 2048 },
 };
 
-export function EventForm({ action, initial, options, mode }: {
+export function EventForm({ action, initial, options, mode, copy }: {
   action: (previous: EventFormState, data: FormData) => Promise<EventFormState>;
   initial: EventFormState;
   options: Partial<Record<EventField, Option[]>>;
   mode: "create" | "edit";
+  copy: Pick<typeof eventCopy, "labels" | "choose" | "pending" | "publish" | "save">;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
   const summary = useRef<HTMLParagraphElement>(null);
@@ -42,11 +43,11 @@ export function EventForm({ action, initial, options, mode }: {
           };
           const choices = options[field];
           return (
-            <div className={styles.field} key={field}>
-              <label htmlFor={field}>{eventCopy.labels[field]}</label>
+            <div className={styles.field} data-field={field} key={field}>
+              <label htmlFor={field}>{copy.labels[field]}</label>
               {choices ? (
                 <select {...attrs}>
-                  <option value="">{eventCopy.choose}</option>
+                  <option value="">{copy.choose}</option>
                   {choices.map(({ value, label }) => <option value={value} key={value}>{label}</option>)}
                 </select>
               ) : field === "description" ? (
@@ -60,7 +61,7 @@ export function EventForm({ action, initial, options, mode }: {
         })}
       </fieldset>
       <button className="auth-button" disabled={pending} type="submit">
-        {pending ? eventCopy.pending : mode === "create" ? eventCopy.publish : eventCopy.save}
+        {pending ? copy.pending : mode === "create" ? copy.publish : copy.save}
       </button>
     </form>
   );

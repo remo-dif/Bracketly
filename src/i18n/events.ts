@@ -1,3 +1,5 @@
+import type { CatalogLocale } from "./routing";
+
 export const eventCopy = {
   list: "I tuoi eventi",
   empty: "Non hai ancora pubblicato eventi.",
@@ -41,3 +43,53 @@ export const eventCopy = {
     description: "Inserisci una descrizione di massimo 500 caratteri.",
   },
 };
+
+const newEventEnglish: typeof eventCopy = {
+  ...eventCopy,
+  create: "New event",
+  publish: "Publish event",
+  pending: "Publishing…",
+  published: "Event published.",
+  error: "The event could not be saved. Try again.",
+  loadError: "The event form could not be loaded. Reload the page.",
+  invalid: "Check the highlighted fields.",
+  rateLimited: "You’ve reached the limit of 5 publications per hour. Try again later.",
+  gameUnavailable: "Choose an available game.",
+  future: "Choose a future date and time.",
+  back: "Back to your events",
+  choose: "Select",
+  online: "Online",
+  in_person: "In person",
+  labels: {
+    title: "Tournament name", game_id: "Game", localStart: "Local date and time",
+    time_zone: "Event time zone", country_code: "Country", format: "Format",
+    capacity: "Capacity", registration_url: "Registration link", description: "Short description",
+  },
+  errors: {
+    title: "Enter a title of up to 120 characters.",
+    game_id: "Choose a game.",
+    localStart: "Choose a valid, unambiguous date and time in the selected time zone.",
+    time_zone: "Choose a time zone.", country_code: "Choose a country.",
+    format: "Choose a format.", capacity: "Enter a positive whole number.",
+    registration_url: "Enter a valid HTTPS link without credentials.",
+    description: "Enter a description of up to 500 characters.",
+  },
+};
+
+export function getNewEventCopy(locale: CatalogLocale) {
+  return locale === "en" ? newEventEnglish : eventCopy;
+}
+
+export function getDashboardEventCopy(locale: CatalogLocale) {
+  if (locale === "it") return eventCopy;
+
+  return {
+    list: "Your events",
+    empty: "You haven’t published any events yet.",
+    create: newEventEnglish.create,
+    edit: "Edit event",
+    published: newEventEnglish.published,
+    saved: "Changes saved.",
+    loadError: "The events could not be loaded. Reload the page.",
+  };
+}

@@ -168,7 +168,7 @@ Italian is the default at `/` and `/events/<event-id>`. English is available at
 `/en` and `/en/events/<event-id>`. The language link preserves valid catalog
 filters and pagination, or opens the current event in the other language.
 Event titles and descriptions stay in the language supplied by the organizer.
-Login and organizer routes also support the `/en` prefix. Their form and dashboard copy is still Italian.
+Login and organizer routes also support the `/en` prefix. The organizer dashboard and new-event form are available in both languages.
 
 Catalog copy is rendered on the server. The copy-link control receives only
 the labels it uses. Registration continues through `/go/<event-id>`.
@@ -191,3 +191,21 @@ For a live check, open `/en/login`, sign in with Discord, and confirm the callba
 lands on `/en/organizer`. Open the new-event form and return to the dashboard,
 then sign out and check that the catalog opens at `/en`. Cancel Discord consent
 once and confirm that the recovery screen stays at `/en/login`.
+
+
+The new-event form uses a single column on narrow screens and two columns on
+wider screens. Open `/organizer/events/new` for Italian or
+`/en/organizer/events/new` for English. In each language, check the form and
+country names, enter a past date to check localized validation, then enter a
+future date and submit. Confirm that the event appears in the organizer
+dashboard and that the success message uses the selected language. Use the
+local stack or an approved Preview test database for this check.
+
+
+### Organizer dashboard languages
+
+Open `/organizer` for Italian or `/en/organizer` for English. The dashboard
+localizes navigation, metrics, report availability, feedback, dates and
+numbers. Organizer-supplied event titles retain their original wording.
+Run `npm run test:e2e -- e2e/reports.spec.ts` after building the app to verify
+the dashboard at 360 px with fixture data.
