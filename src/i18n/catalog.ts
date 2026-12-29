@@ -40,7 +40,8 @@ export const catalogCopy = {
   capacity: (count: number) => count === 1 ? "1 posto" : `${count.toLocaleString("it")} posti`,
 };
 
-export type CatalogLocale = "it" | "en";
+export { localizedCatalogPath, type CatalogLocale } from "./routing";
+import type { CatalogLocale } from "./routing";
 
 const englishCopy: typeof catalogCopy = {
   titleAccent: "tournaments", titleLead: "Upcoming",
@@ -67,8 +68,4 @@ const englishCopy: typeof catalogCopy = {
 
 export function getCatalogCopy(locale: CatalogLocale) {
   return locale === "en" ? englishCopy : catalogCopy;
-}
-
-export function localizedCatalogPath(locale: CatalogLocale, path: string) {
-  return locale === "en" ? `/en${path.replace(/^\/(?=\?|$)/, "")}` : path;
 }

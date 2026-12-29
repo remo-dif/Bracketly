@@ -1,19 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authClient } from "./auth/client";
+import { localeHeader, locationHeader } from "./i18n/routing";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/en" || request.nextUrl.pathname.startsWith("/en/")) {
-    const headers = new Headers(request.headers);
-    headers.set("x-bracketly-locale", "en");
-    return NextResponse.next({ request: { headers } });
-  }
+  const { pathname, search } = request.nextUrl;
+  const english = pathname === "/en" || pathname.startsWith("/en/");
+  const path = english ? pathname.slice(3) || "/" : pathname;
+  const safeHeaders = new Headers(request.headers);
+  safeHeaders.set(localeHeader, english ? "en" : "it");
+  safeHeaders.set(locationHeader, path + search);
 
-  let response = NextResponse.next({ request });
+  const respond = () => {
+    safeHeaders.set("cookie", request.cookies.toString());
+    return NextResponse.next({ request: { headers: safeHeaders } });
+  };
+  if (path !== "/organizer" && !path.startsWith("/organizer/")) return respond();
+
+  let response = respond();
   const auth = authClient({
     getAll: () => request.cookies.getAll(),
     setAll: (updates, headers) => {
       for (const { name, value } of updates) request.cookies.set(name, value);
-      const next = NextResponse.next({ request });
+      const next = respond();
       for (const cookie of response.cookies.getAll()) next.cookies.set(cookie);
       for (const { name, value, options } of updates) next.cookies.set(name, value, options);
       for (const [name, value] of Object.entries(headers)) next.headers.set(name, value);
@@ -25,4 +33,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/organizer/:path*", "/en/:path*"] };
+export const config = { matcher: ["/", "/events/:path*", "/login", "/organizer/:path*", "/en/:path*"] };

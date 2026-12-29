@@ -1,5 +1,6 @@
 "use server";
 
+import { localizedCatalogPath } from "@/i18n/routing";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireOrganizer } from "@/auth/organizer";
@@ -11,7 +12,7 @@ import { reportCopy } from "@/i18n/reports";
 export type ReportState = { count: string; note: string; attempt: number; message?: string; countError?: string; noteError?: string };
 
 export async function saveReport(id: string, previous: ReportState, formData: FormData): Promise<ReportState> {
-  const { auth } = await requireOrganizer();
+  const { auth, locale } = await requireOrganizer();
   const count = formData.get("count");
   const note = formData.get("note");
   const state = {
@@ -36,5 +37,5 @@ export async function saveReport(id: string, previous: ReportState, formData: Fo
       properties: { event_id: id, declared_count: result.count },
     }]));
   }
-  redirect("/organizer?status=report-saved");
+  redirect(localizedCatalogPath(locale, "/organizer?status=report-saved"));
 }

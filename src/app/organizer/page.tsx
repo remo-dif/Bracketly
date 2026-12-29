@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { localizedCatalogPath } from "@/i18n/routing";
 import { requireOrganizer } from "@/auth/organizer";
 import { authMessages } from "@/i18n/auth.mts";
 import { eventCopy } from "@/i18n/events";
@@ -17,7 +17,7 @@ function dashboardUrl(page: number) {
 }
 
 export default async function Organizer({ searchParams }: PageProps<"/organizer">) {
-  const { auth } = await requireOrganizer();
+  const { auth, locale } = await requireOrganizer();
   const { status, page } = await searchParams;
   const currentPage = dashboardPage(page);
   const result = await auth.rpc("organizer_dashboard", { page_offset: (currentPage - 1) * dashboardPageSize });
@@ -47,9 +47,9 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
         <div className={styles.heroContent}>
           <h1>{authMessages.organizer}</h1>
           <div className={styles.heroActions}>
-            <Link className={styles.create} href="/organizer/events/new">
+            <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
               <span aria-hidden="true">+</span> {eventCopy.create}
-            </Link>
+            </a>
             <form action={signOut}>
               <button className={styles.logout} type="submit">{authMessages.logout}</button>
             </form>
@@ -110,14 +110,14 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                   </dl>
                   <div className={styles.actions}>
                     {event.report_open ? (
-                      <Link href={`/organizer/events/${event.id}/report`} prefetch={false}
+                      <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
                         className={styles.reportAction}
                         aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
                         {event.declared_count === null ? reportCopy.create : reportCopy.edit}
-                      </Link>
+                      </a>
                     ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-                    <Link href={`/organizer/events/${event.id}`} prefetch={false}
-                      aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</Link>
+                    <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
+                      aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
                   </div>
                 </article>
               </li>
@@ -126,8 +126,8 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
         )}
         {(currentPage > 1 || hasNext) && (
           <nav aria-label={reportCopy.pagination} className={styles.pagination}>
-            {currentPage > 1 && <Link prefetch={false} href={dashboardUrl(currentPage - 1)}>{reportCopy.previous}</Link>}
-            {hasNext && <Link prefetch={false} href={dashboardUrl(currentPage + 1)}>{reportCopy.next}</Link>}
+            {currentPage > 1 && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage - 1))}>{reportCopy.previous}</a>}
+            {hasNext && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage + 1))}>{reportCopy.next}</a>}
           </nav>
         )}
       </section>

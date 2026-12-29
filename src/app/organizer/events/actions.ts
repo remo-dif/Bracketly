@@ -1,5 +1,6 @@
 "use server";
 
+import { localizedCatalogPath } from "@/i18n/routing";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -12,7 +13,7 @@ import { eventCopy } from "@/i18n/events";
 export async function saveEvent(
   mode: "create" | "edit", id: string, previous: EventFormState, formData: FormData,
 ): Promise<EventFormState> {
-  const { auth, organizerId } = await requireOrganizer();
+  const { auth, organizerId, locale } = await requireOrganizer();
   const values = Object.fromEntries(eventFields.map((field) => {
     const value = formData.get(field);
     return [field, typeof value === "string" ? value.slice(0, 4096) : ""];
@@ -56,5 +57,5 @@ export async function saveEvent(
     }
   }
 
-  redirect(`/organizer?status=${mode === "create" ? "published" : "saved"}`);
+  redirect(localizedCatalogPath(locale, `/organizer?status=${mode === "create" ? "published" : "saved"}`));
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { localizedCatalogPath } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
@@ -13,7 +13,7 @@ import { ReportForm } from "./report-form";
 const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeZone: "UTC" });
 
 export default async function ReportPage({ params }: PageProps<"/organizer/events/[id]/report">) {
-  const { auth } = await requireOrganizer();
+  const { auth, locale } = await requireOrganizer();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
@@ -23,7 +23,7 @@ export default async function ReportPage({ params }: PageProps<"/organizer/event
 
   return (
     <main className={styles.page}>
-      <Link href="/organizer" className={styles.back}>{reportCopy.back}</Link>
+      <a href={localizedCatalogPath(locale, "/organizer")} className={styles.back}>{reportCopy.back}</a>
       <h1>{reportCopy.title}</h1>
       {!event ? <p role="alert">{eventCopy.loadError}</p> : (
         <>

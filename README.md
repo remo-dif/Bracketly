@@ -168,7 +168,7 @@ Italian is the default at `/` and `/events/<event-id>`. English is available at
 `/en` and `/en/events/<event-id>`. The language link preserves valid catalog
 filters and pagination, or opens the current event in the other language.
 Event titles and descriptions stay in the language supplied by the organizer.
-Login and organizer screens are currently in Italian.
+Login and organizer routes also support the `/en` prefix. Their form and dashboard copy is still Italian.
 
 Catalog copy is rendered on the server. The copy-link control receives only
 the labels it uses. Registration continues through `/go/<event-id>`.
@@ -178,3 +178,16 @@ Run `npm run build` and then
 To verify manually, set a country filter, open the IT language picker and select English,
 open an event,
 check its share link and switch back to Italian.
+
+
+The language picker stores a first-party preference cookie. A visit to the
+bare home URL uses that preference, and explicit English links carry `/en`.
+The Discord action saves the current locale before leaving the site. The shared
+`/auth/callback` route uses the cookie for the success and error destinations.
+Use the same application hostname to start and finish OAuth. API and tracked
+registration endpoints retain their existing URLs.
+
+For a live check, open `/en/login`, sign in with Discord, and confirm the callback
+lands on `/en/organizer`. Open the new-event form and return to the dashboard,
+then sign out and check that the catalog opens at `/en`. Cancel Discord consent
+once and confirm that the recovery screen stays at `/en/login`.

@@ -21,7 +21,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
         </Link>
         <nav className={styles.nav} aria-label={catalogCopy.navigation}>
           <Link href={home} prefetch={false} aria-current={area === "catalog" ? "page" : undefined}>{catalogCopy.navTournaments}</Link>
-          <Link href={accountHref} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
+          <Link href={localizedCatalogPath(locale, accountHref)} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
             {area === "catalog" ? (locale === "en" ? "Sign in" : authMessages.login) : authMessages.organizer}
           </Link>
           {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}
@@ -53,7 +53,7 @@ function LanguagePicker({ locale, alternateHref }: { locale: CatalogLocale; alte
                     {badge}{name}<span className={styles.languageCheck} aria-hidden="true">✓</span>
                   </span>
                 ) : (
-                  <a href={alternateHref} hrefLang={option} lang={option}>{badge}{name}</a>
+                  <a href={`/language?locale=${option}&next=${encodeURIComponent(alternateHref)}`} hrefLang={option} lang={option}>{badge}{name}</a>
                 )}
               </li>
             );

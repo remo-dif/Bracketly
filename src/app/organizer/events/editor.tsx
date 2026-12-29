@@ -1,5 +1,5 @@
+import { localizedCatalogPath } from "@/i18n/routing";
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
@@ -17,7 +17,7 @@ const countries = countryCodes.map((value) => ({ value, label: regionNames.of(va
 const zones = timeZones.map((value) => ({ value, label: value }));
 
 export async function Editor({ id }: { id?: string }) {
-  const { auth, organizerId } = await requireOrganizer();
+  const { auth, organizerId, locale } = await requireOrganizer();
   if (id && !z.uuid().safeParse(id).success) notFound();
 
   const gamesQuery = auth.from("games").select("id,name").eq("is_active", true).order("sort_order").order("name");
@@ -46,7 +46,7 @@ export async function Editor({ id }: { id?: string }) {
 
   return (
     <main className={styles.page}>
-      <Link className="underline" href="/organizer">{eventCopy.back}</Link>
+      <a className="underline" href={localizedCatalogPath(locale, "/organizer")}>{eventCopy.back}</a>
       <h1>{id ? eventCopy.edit : eventCopy.create}</h1>
       {loadError ? <p role="alert">{eventCopy.loadError}</p> : (
         <EventForm mode={mode} initial={{ values, attempt: 0 }}

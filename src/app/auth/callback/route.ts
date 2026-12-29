@@ -1,7 +1,9 @@
+import { preferredLocale } from "@/i18n/request";
+import { localizedCatalogPath } from "@/i18n/routing";
 import { serverAuth } from "@/auth/server";
 import { authMessages } from "@/i18n/auth.mts";
 
-function redirectTo(path: string) {
+function callbackRedirect(path: string) {
   return new Response(null, {
     status: 303,
     headers: { Location: path, "Cache-Control": "private, no-store" },
@@ -9,6 +11,8 @@ function redirectTo(path: string) {
 }
 
 export async function GET(request: Request) {
+  const locale = await preferredLocale();
+  const redirectTo = (path: string) => callbackRedirect(localizedCatalogPath(locale, path));
   const query = new URL(request.url).searchParams;
   const code = query.get("code");
   if (!code || query.has("error")) return redirectTo("/login?status=failed");
