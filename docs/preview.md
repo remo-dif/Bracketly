@@ -48,7 +48,7 @@ Approval of a preview does not authorize public launch. Resolve the 18+ terms, p
 
 ## Function region
 
-Automatic Vercel Preview deployments from the Git branch `dev` run functions
+Automatic Vercel Preview deployments from the Git branch `dev` run the Italian and English catalog functions
 in Dublin (`dub1`), near the dedicated Supabase Preview database in Ireland.
 The programmatic deployment configuration applies this override only when
 Vercel sets both `VERCEL_ENV=preview` and `VERCEL_GIT_COMMIT_REF=dev`.
