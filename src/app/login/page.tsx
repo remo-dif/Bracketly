@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { ArcadeHeader, VsPoster } from "../arcade-brand";
 import { signInWithDiscord } from "./actions";
+import { SignInForm } from "./sign-in-form";
 import styles from "./login.module.css";
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
@@ -37,11 +38,9 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
               <Link className={styles.signIn} href={localizedCatalogPath(locale, "/organizer")}
                 prefetch={false} aria-describedby="login-error">{authMessages.retryOrganizer}</Link>
             ) : (
-              <form action={signInWithDiscord}>
-                <button className={styles.signIn} type="submit" aria-describedby={message ? "login-error" : undefined}>
-                  {authMessages.discord}<span aria-hidden="true">↗</span>
-                </button>
-              </form>
+              <SignInForm action={signInWithDiscord}
+                labels={{ discord: authMessages.discord, signingIn: authMessages.signingIn }}
+                describedBy={message ? "login-error" : undefined} />
             )}
           </section>
         </div>

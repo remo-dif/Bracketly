@@ -3,6 +3,7 @@ import { requireOrganizer } from "@/auth/organizer";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { getEventCopy } from "@/i18n/events";
 import { getReportCopy } from "@/i18n/reports";
+import { getCatalogCopy } from "@/i18n/catalog";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
 import { VsPoster } from "../arcade-brand";
 import { signOut } from "../login/actions";
@@ -17,6 +18,8 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const authMessages = getAuthMessages(locale);
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
+  const catalogCopy = getCatalogCopy(locale);
+  const trackingUnavailable = !process.env.SUPABASE_SECRET_KEY || !process.env.TRACKING_SECRET;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const { status, page } = await searchParams;
@@ -62,6 +65,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
       {status === "published" && <p role="status">{eventCopy.published}</p>}
       {status === "saved" && <p role="status">{eventCopy.saved}</p>}
       {status === "report-saved" && <p role="status">{reportCopy.saved}</p>}
+      {trackingUnavailable && <p role="alert">{reportCopy.trackingUnavailable}</p>}
       {events.length > 0 && (
         <section className={styles.impact} aria-labelledby="reach-summary">
           <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
@@ -87,8 +91,18 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
             </div>
           )}
         </div>
-        {result.error || !parsed.success ? <p className={styles.notice} role="alert">{eventCopy.loadError}</p> : !events.length ? (
-          <p className={styles.notice}>{currentPage === 1 ? eventCopy.empty : reportCopy.noPage}</p>
+        {result.error || !parsed.success ? (
+          <div className={styles.notice} role="alert">
+            <p>{eventCopy.loadError}</p>
+            <a href={localizedCatalogPath(locale, dashboardUrl(currentPage))}>{catalogCopy.retry}</a>
+          </div>
+        ) : !events.length ? (
+          currentPage === 1 ? (
+            <div className={styles.notice}>
+              <p>{eventCopy.empty}</p>
+              <a href={localizedCatalogPath(locale, "/organizer/events/new")}>{eventCopy.create}</a>
+            </div>
+          ) : <p className={styles.notice}>{reportCopy.noPage}</p>
         ) : (
           <ul className={styles.events} role="list">
             {events.map((event) => (

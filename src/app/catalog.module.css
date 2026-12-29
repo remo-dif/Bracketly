@@ -58,6 +58,16 @@
   background: var(--arcade-panel);
 }
 
+.loading {
+  min-block-size: 3rem;
+  margin-block-start: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+  color: var(--arcade-muted);
+}
+
 .filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

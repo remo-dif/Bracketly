@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { cache, Suspense } from "react";
 import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog/filters.mts";
-import { readCatalog, type CatalogGame } from "@/catalog/supabase-catalog";
+import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { publicEventPath, registrationPath } from "@/events/public-links.mts";
@@ -10,8 +11,10 @@ import { ArcadeHeader, VsPoster } from "./arcade-brand";
 import styles from "./catalog.module.css";
 
 type FilterProps = { filters: CatalogFilters; games: CatalogGame[]; locale: CatalogLocale };
+const getCatalogGames = cache(readCatalogGames);
 
-function ActiveFilters({ filters, games, locale }: FilterProps) {
+async function ActiveFilters({ filters, locale }: Omit<FilterProps, "games">) {
+  const games = await getCatalogGames();
   const copy = getCatalogCopy(locale);
   const regions = new Intl.DisplayNames(locale, { type: "region" });
   const filterDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
@@ -37,7 +40,8 @@ function ActiveFilters({ filters, games, locale }: FilterProps) {
   );
 }
 
-function CatalogFilterForm({ filters, games, locale }: FilterProps) {
+async function CatalogFilterForm({ filters, locale }: Omit<FilterProps, "games">) {
+  const games = await getCatalogGames();
   const copy = getCatalogCopy(locale);
   const regions = new Intl.DisplayNames(locale, { type: "region" });
   const countryOptions = catalogCountries.map((value) => ({ value, label: regions.of(value) ?? value }))
@@ -102,8 +106,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
     );
   }
 
-  const { games, events, hasNext } = result;
-  const gameNames = new Map(games.map(({ id, name }) => [id, name]));
+  const { events, hasNext } = result;
   const formatters = new Map<string, Intl.DateTimeFormat>();
   const hasFilters = Boolean(filters.game || filters.country || filters.format || filters.date);
   const trackingSecret = process.env.SUPABASE_SECRET_KEY ? process.env.TRACKING_SECRET : undefined;
@@ -123,8 +126,6 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
 
   return (
     <>
-      <CatalogFilterForm filters={filters} games={games} locale={locale} />
-      <ActiveFilters filters={filters} games={games} locale={locale} />
       {events.length ? (
         <ul className={styles.cards} role="list">
           {events.map((event) => {
@@ -133,7 +134,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
               <li key={event.id}>
                 <article className={styles.card} data-event-id={event.id} data-view-token={token}>
                   <header className={styles.cardHeader}>
-                    <p className={styles.game}>{gameNames.get(event.game_id)}</p>
+                    <p className={styles.game}>{event.games.name}</p>
                     <h2><Link href={localizedCatalogPath(locale, publicEventPath(event.id))} prefetch={false}>{event.title}</Link></h2>
                   </header>
                   <p className={styles.schedule}>
@@ -184,7 +185,15 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
           <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
           <VsPoster className={styles.poster} />
         </div>
-        <CatalogResults filters={filters} locale={locale} />
+        <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true">{copy.loadingFilters}</div>}>
+          <CatalogFilterForm filters={filters} locale={locale} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ActiveFilters filters={filters} locale={locale} />
+        </Suspense>
+        <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true">{copy.loading}</div>}>
+          <CatalogResults filters={filters} locale={locale} />
+        </Suspense>
       </main>
     </div>
   );

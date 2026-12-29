@@ -34,7 +34,8 @@ export async function GET(request: Request, { params }: RouteContext<"/go/[event
     const visitorHash = trackingHash(eventId, query.get("t") ?? "", secret);
     if (visitorHash) {
       const sample = { event_id: eventId, visitor_hash: visitorHash, src: normalizeSource(query.get("src")) };
-      after(() => recordMetrics("click", [sample]).catch(() => console.warn("Click tracking unavailable.")));
+      after(() => recordMetrics("click", [sample]).catch(() =>
+        console.warn("Click tracking write unavailable.")));
     }
   }
 

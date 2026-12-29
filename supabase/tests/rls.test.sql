@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(27);
+select plan(34);
 
 select is(
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -9,6 +9,21 @@ select is(
      ('users', 'games', 'organizers', 'events', 'event_views', 'event_clicks', 'registration_reports')),
   7::bigint, 'RLS is enabled on all seven tables'
 );
+
+select ok(pg_catalog.has_function_privilege('anon', 'public.organizer_dashboard(integer,uuid)', 'EXECUTE') is false,
+  'Guests cannot execute organizer_dashboard');
+select ok(pg_catalog.has_function_privilege('authenticated', 'public.organizer_dashboard(integer,uuid)', 'EXECUTE'),
+  'Authenticated users can execute organizer_dashboard');
+select ok(pg_catalog.has_function_privilege('anon', 'public.save_registration_report(uuid,integer,text)', 'EXECUTE') is false,
+  'Guests cannot execute save_registration_report');
+select ok(pg_catalog.has_function_privilege('authenticated', 'public.save_registration_report(uuid,integer,text)', 'EXECUTE'),
+  'Authenticated users can execute save_registration_report');
+select ok(pg_catalog.has_function_privilege('anon', 'public.record_event_metrics(text,jsonb)', 'EXECUTE') is false,
+  'Guests cannot execute record_event_metrics');
+select ok(pg_catalog.has_function_privilege('authenticated', 'public.record_event_metrics(text,jsonb)', 'EXECUTE') is false,
+  'Authenticated users cannot execute record_event_metrics');
+select ok(pg_catalog.has_function_privilege('service_role', 'public.record_event_metrics(text,jsonb)', 'EXECUTE'),
+  'Service role can execute record_event_metrics');
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-000000000001'),
