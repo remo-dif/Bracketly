@@ -2,14 +2,24 @@
 
 :root {
   color-scheme: dark;
-  --background: #141312;
-  --foreground: #faf0e7;
-  --muted-foreground: #c5b8ad;
-  --primary: #ff7138;
-  --primary-foreground: #141312;
-  --arcade-panel: #1d1b19;
-  --arcade-edge: #403a35;
+  --background: #11141b;
+  --foreground: #f2f5fa;
+  --muted-foreground: #b9c4d5;
+  --primary: #c9fa62;
+  --primary-foreground: #11141b;
+  --arcade-panel: #1a1f29;
+  --arcade-edge: #3b4658;
   --arcade-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-ink: #11141b;
+  --color-panel: #1a1f29;
+  --color-edge: #3b4658;
+  --color-paper: #f2f5fa;
+  --color-muted: #b9c4d5;
+  --color-accent: #c9fa62;
+  --color-accent-hover: #ddff9a;
+  --color-signal-surface: #1b242b;
+  --color-signal-tint: #27351f;
+  --color-signal-edge: #5d7748;
   --ring: var(--primary);
   --radius: 0.5rem;
 }

@@ -15,8 +15,8 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
         <Link className={styles.brand} href={home} prefetch={false}>
           <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
             <path fill="var(--primary)" d="M1 1h30v30H1z" />
-            <path fill="#171513" d="M8 7h6v5H8zm0 13h6v5H8zm11-6h6v5h-6z" />
-            <path stroke="#171513" strokeWidth="2" d="M14 9.5h2.5v13H14m2.5-6H19" />
+            <path fill="#11141b" d="M8 7h6v5H8zm0 13h6v5H8zm11-6h6v5h-6z" />
+            <path stroke="#11141b" strokeWidth="2" d="M14 9.5h2.5v13H14m2.5-6H19" />
           </svg>
           <span>Bracketly<span className={styles.dot} aria-hidden="true">.</span></span>
         </Link>
@@ -72,14 +72,14 @@ export function VsPoster({ className }: { className?: string }) {
     <svg aria-hidden="true" focusable="false" className={className} viewBox="0 0 520 295" fill="none">
       <defs>
         <pattern id={`${id}-grid`} width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M24 0H0v24" stroke="#685043" strokeOpacity=".42" />
+          <path d="M24 0H0v24" stroke="#3b4658" strokeOpacity=".42" />
         </pattern>
         <pattern id={`${id}-dots`} width="5" height="5" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r=".9" fill="#171412" opacity=".46" />
+          <circle cx="2" cy="2" r=".9" fill="#11141b" opacity=".46" />
         </pattern>
         <linearGradient id={`${id}-fade`}>
-          <stop stopColor="#171412" stopOpacity="0" />
-          <stop offset=".36" stopColor="#171412" stopOpacity="1" />
+          <stop stopColor="#11141b" stopOpacity="0" />
+          <stop offset=".36" stopColor="#11141b" stopOpacity="1" />
         </linearGradient>
         <mask id={`${id}-mask`}>
           <path d="M0 0h520v295H0z" fill={`url(#${id}-fade)`} />
@@ -90,7 +90,7 @@ export function VsPoster({ className }: { className?: string }) {
       <path d="M258 34h214L331 250H117z" fill={`url(#${id}-dots)`} />
       <path d="M252 27h234L337 257H103z" stroke="var(--primary)" />
       <path d="m468 69-93 142m105-130-93 142M228 37l-73 111m-9 15-12 18m-9 15-12 18" stroke="var(--primary)" strokeWidth="2" />
-      <text x="188" y="205" transform="skewX(-12)" fill="#1a1512" fontSize="183" fontWeight="900"
+      <text x="188" y="205" transform="skewX(-12)" fill="#11141b" fontSize="183" fontWeight="900"
         letterSpacing="-4" fontFamily="Barlow Condensed, Impact, sans-serif">VS</text>
       <path d="m152 206 274-105 4 11-274 105z" fill="var(--primary)" />
       <path d="m152 206 274-105 4 11-274 105z" fill={`url(#${id}-dots)`} />
