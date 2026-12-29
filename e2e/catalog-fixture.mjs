@@ -1,13 +1,13 @@
 import { createServer } from "node:http";
 
 const games = [
-  { id: "1", slug: "fixture-fighter", name: "Fixture Fighter" },
-  { id: "2", slug: "fixture-arena", name: "Fixture Arena" },
+  { id: "00000000-0000-4000-8000-000000000101", slug: "fixture-fighter", name: "Fixture Fighter" },
+  { id: "00000000-0000-4000-8000-000000000102", slug: "fixture-arena", name: "Fixture Arena" },
 ];
 const events = Array.from({ length: 28 }, (_, index) => ({
   id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
   title: index === 0 ? "Torneo di prova a Roma" : `Torneo di prova ${index + 1}`,
-  game_id: index < 14 ? "1" : "2",
+  game_id: games[index < 14 ? 0 : 1].id,
   games: { name: games[index < 14 ? 0 : 1].name },
   starts_at: index === 0 ? "2035-02-02T23:30:00Z" : "2035-02-05T19:00:00Z",
   local_date: index === 0 ? "2035-02-03" : "2035-02-05",
@@ -22,6 +22,16 @@ const events = Array.from({ length: 28 }, (_, index) => ({
 const metrics = [];
 const organizer = { id: "00000000-0000-4000-8000-000000000411" };
 const user = { id: "00000000-0000-4000-8000-000000000401", aud: "authenticated", role: "authenticated" };
+const publishingOrganizer = { id: "00000000-0000-4000-8000-000000000412" };
+const publishingUser = { ...user, id: "00000000-0000-4000-8000-000000000402" };
+const publishedEvents = new Map();
+
+async function readJson(request) {
+  let body = "";
+  for await (const chunk of request) body += chunk;
+  return JSON.parse(body);
+}
+
 const reportEventId = "00000000-0000-4000-8000-000000000421";
 const lockedEventId = "00000000-0000-4000-8000-000000000422";
 let report = null;
@@ -33,20 +43,26 @@ createServer(async (request, response) => {
     response.end("ok");
     return;
   }
-  if (pathname === "/auth/v1/user") return respond(response, user);
-  if (pathname === "/rest/v1/organizers") return respond(response, [organizer]);
+  // Only the synthetic publication session sees and writes its isolated event set.
+  const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
+  if (pathname === "/auth/v1/user") return respond(response, publishing ? publishingUser : user);
+  if (pathname === "/rest/v1/organizers") return respond(response, [publishing ? publishingOrganizer : organizer]);
   if (pathname === "/rest/v1/registration_reports") {
     return respond(response, report && searchParams.get("event_id") === `eq.${reportEventId}` ? [report] : []);
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
-    let raw = "";
-    for await (const chunk of request) raw += chunk;
-    const args = JSON.parse(raw);
+    const args = await readJson(request);
     if (pathname.endsWith("save_registration_report")) {
       if (args.target_event !== reportEventId) return response.writeHead(403).end();
       const first = report === null;
       report = { note: args.report_note, count: args.report_count };
       return respond(response, first);
+    }
+    if (publishing) {
+      return respond(response, [...publishedEvents.values()].reverse().map(({ id, title, starts_at, time_zone }) => ({
+        id, title, starts_at, time_zone, views: 0, clicks: 0, declared_count: null,
+        opens_on: starts_at.slice(0, 10), report_open: false,
+      })));
     }
     const dashboard = [
       { id: reportEventId, title: "Evento concluso", starts_at: "2035-02-02T18:00:00+00:00",
@@ -77,6 +93,30 @@ createServer(async (request, response) => {
   if (pathname !== "/rest/v1/events") {
     response.writeHead(404).end();
     return;
+  }
+
+  if (publishing) {
+    const id = searchParams.get("id")?.replace(/^eq\./, "");
+    if (request.method === "POST") {
+      const row = await readJson(request);
+      if (row.organizer_id !== publishingOrganizer.id) return response.writeHead(403).end();
+      const ignoreDuplicates = request.headers.prefer?.includes("resolution=ignore-duplicates");
+      if (publishedEvents.has(row.id)) {
+        if (ignoreDuplicates && searchParams.get("on_conflict") === "id") return respond(response, []);
+        return response.writeHead(409).end();
+      }
+      publishedEvents.set(row.id, { ...row, is_second_publication: false });
+      return respond(response, [{ id: row.id }]);
+    }
+    if (searchParams.get("organizer_id") !== `eq.${publishingOrganizer.id}`) return response.writeHead(403).end();
+    const row = publishedEvents.get(id);
+    if (request.method === "PATCH") {
+      const updates = await readJson(request);
+      if (!row) return respond(response, []);
+      publishedEvents.set(id, { ...row, ...updates });
+      return respond(response, [{ id }]);
+    }
+    return respond(response, row ? [row] : []);
   }
 
   const matching = events.filter((event) => {

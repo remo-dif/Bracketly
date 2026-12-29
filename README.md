@@ -238,3 +238,16 @@ The benchmark reports a simplified layout-shift sum from laboratory samples.
 Run `npm run build`, then `npm run test:e2e -- e2e/home.spec.ts
 e2e/catalog-language.spec.ts`. Use the catalog benchmark described above to
 repeat the layout-shift comparison.
+
+### Publication browser tests
+
+Run `npm run build` and then `npm run test:e2e -- e2e/new-event.spec.ts`.
+Playwright uses a dedicated synthetic organizer in the local HTTP fixture.
+The test submits one publication request twice with the same bound event ID,
+checks that only one event appears after reload, then edits the event and
+reopens the form to verify that the changes persisted under the same ID.
+
+The fixture keeps these writes in memory for the lifetime of the test server.
+They are isolated from the seeded catalog and report scenarios. Real database
+constraints and organizer isolation are covered separately by the local pgTAP
+suite.
