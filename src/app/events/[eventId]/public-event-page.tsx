@@ -77,7 +77,7 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
           <aside className={styles.panel} aria-labelledby="join-event">
             <h2 id="join-event">{copy.join}</h2>
             <p>{copy.externalRegistration}</p>
-            <a className={styles.register} href={registrationPath(event.id, "direct", token)}
+            <a className={styles.register} href={registrationPath(event.id, "direct", token, locale)}
               referrerPolicy="no-referrer">{copy.register}<span aria-hidden="true">↗</span></a>
             <ShareLink labels={{ eventLink: copy.eventLink, copy: copy.copy, copied: copy.copied, copyFailed: copy.copyFailed }} href={origin ? new URL(path, origin).href : path} />
           </aside>

@@ -5,9 +5,8 @@ import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import type { EventValues } from "@/events/form-state";
 import { countryCodes, formatLocalStart, timeZones } from "@/events/validation.mts";
-import { eventCopy, getNewEventCopy } from "@/i18n/events";
+import { getEventCopy } from "@/i18n/events";
 import type { CatalogLocale } from "@/i18n/routing";
-import { defaultLocale } from "@/i18n/messages.mts";
 import { saveEvent } from "./actions";
 import { EventForm } from "./event-form";
 import styles from "./events.module.css";
@@ -33,6 +32,7 @@ export async function Editor({ id }: { id?: string }) {
   const loadError = Boolean(games.error || event.error);
   if (id && !loadError && !event.data) notFound();
 
+  const copy = getEventCopy(locale);
   const row = event.data;
   const values: EventValues = row ? {
     title: row.title, game_id: row.game_id, localStart: formatLocalStart(row.starts_at, row.time_zone),
@@ -44,17 +44,16 @@ export async function Editor({ id }: { id?: string }) {
   };
   const gameOptions = (games.data ?? []).map(({ id, name }) => ({ value: id, label: name }));
   if (row && !gameOptions.some(({ value }) => value === row.game_id)) {
-    gameOptions.unshift({ value: row.game_id, label: eventCopy.gameUnavailable });
+    gameOptions.unshift({ value: row.game_id, label: copy.gameUnavailable });
   }
   const mode = id ? "edit" : "create";
 
-  const copy = mode === "create" ? getNewEventCopy(locale) : eventCopy;
   const form = loadError ? <p role="alert">{copy.loadError}</p> : (
     <EventForm mode={mode} initial={{ values, attempt: 0 }}
-      copy={{ labels: copy.labels, choose: copy.choose, pending: copy.pending, publish: copy.publish, save: copy.save }}
+      copy={{ labels: copy.labels, choose: copy.choose, pending: mode === "create" && locale === "en" ? "Publishing…" : copy.pending, publish: copy.publish, save: copy.save }}
       action={saveEvent.bind(null, mode, id ?? randomUUID())}
       options={{
-        game_id: gameOptions, country_code: countryOptions(mode === "create" ? locale : defaultLocale), time_zone: zones,
+        game_id: gameOptions, country_code: countryOptions(locale), time_zone: zones,
         format: [
           { value: "online", label: copy.online },
           { value: "in_person", label: copy.in_person },

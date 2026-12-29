@@ -1,8 +1,8 @@
 import { localizedCatalogPath } from "@/i18n/routing";
 import { requireOrganizer } from "@/auth/organizer";
 import { getAuthMessages } from "@/i18n/auth.mts";
-import { getDashboardEventCopy } from "@/i18n/events";
-import { getDashboardReportCopy } from "@/i18n/reports";
+import { getEventCopy } from "@/i18n/events";
+import { getReportCopy } from "@/i18n/reports";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
 import { VsPoster } from "../arcade-brand";
 import { signOut } from "../login/actions";
@@ -15,8 +15,8 @@ function dashboardUrl(page: number) {
 export default async function Organizer({ searchParams }: PageProps<"/organizer">) {
   const { auth, locale } = await requireOrganizer();
   const authMessages = getAuthMessages(locale);
-  const eventCopy = getDashboardEventCopy(locale);
-  const reportCopy = getDashboardReportCopy(locale);
+  const eventCopy = getEventCopy(locale);
+  const reportCopy = getReportCopy(locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const number = new Intl.NumberFormat(locale);
   const { status, page } = await searchParams;

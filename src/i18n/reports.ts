@@ -35,12 +35,19 @@ export const reportCopy = {
   pagePendingReports: (count: number) => count === 1 ? "1 report da compilare" : `${count} report da compilare`,
 };
 
-const dashboardEnglish: Pick<typeof reportCopy,
-  "views" | "clicks" | "declared" | "pending" | "missing" | "create" | "edit" | "saved" |
-  "opens" | "registrationLink" | "previous" | "next" | "pagination" | "noPage" |
-  "reachSummary" | "reachHelp" | "attributed" | "noDeclarations" | "reportedEvents" |
-  "pageEventCount" | "pagePendingReports"> = {
+const english: typeof reportCopy = {
   views: "Views",
+  note: "Note (optional)",
+  help: "Enter the number of registrations you attribute to Bracketly.",
+  noteHelp: "Use up to 500 characters. Avoid names or other personal data.",
+  title: "Registration report",
+  save: "Save report",
+  saving: "Saving…",
+  failed: "The report could not be saved. Try again.",
+  invalid: "Check the highlighted fields.",
+  invalidCount: "Enter a whole number from 0 to 2,147,483,647.",
+  invalidNote: "The note can contain up to 500 characters.",
+  back: "Back to the organizer area",
   clicks: "Registration clicks",
   declared: "Reported registrations",
   pending: "Awaiting report",
@@ -63,6 +70,6 @@ const dashboardEnglish: Pick<typeof reportCopy,
   pagePendingReports: (count) => count === 1 ? "1 report to submit" : `${count.toLocaleString("en")} reports to submit`,
 };
 
-export function getDashboardReportCopy(locale: CatalogLocale) {
-  return locale === "en" ? dashboardEnglish : reportCopy;
+export function getReportCopy(locale: CatalogLocale) {
+  return locale === "en" ? english : reportCopy;
 }

@@ -8,13 +8,13 @@ import { requireOrganizer } from "@/auth/organizer";
 import { eventFields, type EventField, type EventFormState, type EventValues } from "@/events/form-state";
 import { eventSchema } from "@/events/validation.mts";
 import { captureProductEvents } from "@/events/posthog";
-import { eventCopy, getNewEventCopy } from "@/i18n/events";
+import { getEventCopy } from "@/i18n/events";
 
 export async function saveEvent(
   mode: "create" | "edit", id: string, previous: EventFormState, formData: FormData,
 ): Promise<EventFormState> {
   const { auth, organizerId, locale } = await requireOrganizer();
-  const copy = mode === "create" ? getNewEventCopy(locale) : eventCopy;
+  const copy = getEventCopy(locale);
   const values = Object.fromEntries(eventFields.map((field) => {
     const value = formData.get(field);
     return [field, typeof value === "string" ? value.slice(0, 4096) : ""];

@@ -44,11 +44,15 @@ export const eventCopy = {
   },
 };
 
-const newEventEnglish: typeof eventCopy = {
-  ...eventCopy,
+const english: typeof eventCopy = {
+  list: "Your events",
+  empty: "You haven’t published any events yet.",
+  edit: "Edit event",
+  save: "Save changes",
+  saved: "Changes saved.",
   create: "New event",
   publish: "Publish event",
-  pending: "Publishing…",
+  pending: "Saving…",
   published: "Event published.",
   error: "The event could not be saved. Try again.",
   loadError: "The event form could not be loaded. Reload the page.",
@@ -76,20 +80,6 @@ const newEventEnglish: typeof eventCopy = {
   },
 };
 
-export function getNewEventCopy(locale: CatalogLocale) {
-  return locale === "en" ? newEventEnglish : eventCopy;
-}
-
-export function getDashboardEventCopy(locale: CatalogLocale) {
-  if (locale === "it") return eventCopy;
-
-  return {
-    list: "Your events",
-    empty: "You haven’t published any events yet.",
-    create: newEventEnglish.create,
-    edit: "Edit event",
-    published: newEventEnglish.published,
-    saved: "Changes saved.",
-    loadError: "The events could not be loaded. Reload the page.",
-  };
+export function getEventCopy(locale: CatalogLocale) {
+  return locale === "en" ? english : eventCopy;
 }

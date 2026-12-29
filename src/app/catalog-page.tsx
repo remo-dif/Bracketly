@@ -147,7 +147,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
                   </ul>
                   <p className={styles.description}>{event.description}</p>
                   <footer className={styles.cardFooter}>
-                    <a className={styles.registration} href={registrationPath(event.id, "catalog", token)}
+                    <a className={styles.registration} href={registrationPath(event.id, "catalog", token, locale)}
                       referrerPolicy="no-referrer" aria-label={copy.registerFor(event.title)}>
                       {copy.register}<span aria-hidden="true">↗</span>
                     </a>

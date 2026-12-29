@@ -1,13 +1,14 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { reportCopy } from "@/i18n/reports";
+import type { reportCopy } from "@/i18n/reports";
 import styles from "../../../reports.module.css";
 import type { ReportState } from "./actions";
 
-export function ReportForm({ action, initial }: {
+export function ReportForm({ action, initial, copy }: {
   action: (previous: ReportState, data: FormData) => Promise<ReportState>;
   initial: ReportState;
+  copy: Pick<typeof reportCopy, "declared" | "help" | "note" | "noteHelp" | "saving" | "save">;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
   const summary = useRef<HTMLParagraphElement>(null);
@@ -20,23 +21,23 @@ export function ReportForm({ action, initial }: {
       {state.message && <p role="alert" ref={summary} tabIndex={-1}>{state.message}</p>}
       <fieldset key={state.attempt} disabled={pending}>
         <div className={styles.field}>
-          <label htmlFor="declared-count">{reportCopy.declared}</label>
+          <label htmlFor="declared-count">{copy.declared}</label>
           <input required id="declared-count" name="count" type="number" step={1} min={0} max={2147483647}
             defaultValue={state.count} aria-invalid={state.countError ? true : undefined}
             aria-describedby={state.countError ? "count-help count-error" : "count-help"} />
-          <p id="count-help" className={styles.muted}>{reportCopy.help}</p>
+          <p id="count-help" className={styles.muted}>{copy.help}</p>
           {state.countError && <p id="count-error">{state.countError}</p>}
         </div>
         <div className={styles.field}>
-          <label htmlFor="report-note">{reportCopy.note}</label>
+          <label htmlFor="report-note">{copy.note}</label>
           <textarea id="report-note" name="note" rows={4} maxLength={500}
             defaultValue={state.note} aria-invalid={state.noteError ? true : undefined}
             aria-describedby={state.noteError ? "note-help note-error" : "note-help"} />
-          <p id="note-help" className={styles.muted}>{reportCopy.noteHelp}</p>
+          <p id="note-help" className={styles.muted}>{copy.noteHelp}</p>
           {state.noteError && <p id="note-error">{state.noteError}</p>}
         </div>
       </fieldset>
-      <button className="auth-button" disabled={pending} type="submit">{pending ? reportCopy.saving : reportCopy.save}</button>
+      <button className="auth-button" disabled={pending} type="submit">{pending ? copy.saving : copy.save}</button>
     </form>
   );
 }

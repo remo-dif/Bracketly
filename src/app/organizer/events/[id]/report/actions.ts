@@ -7,12 +7,13 @@ import { requireOrganizer } from "@/auth/organizer";
 import { captureProductEvents } from "@/events/posthog";
 import { submitRegistrationReport } from "@/events/submit-report.mts";
 import { supabaseReportWriter } from "@/events/supabase-report";
-import { reportCopy } from "@/i18n/reports";
+import { getReportCopy } from "@/i18n/reports";
 
 export type ReportState = { count: string; note: string; attempt: number; message?: string; countError?: string; noteError?: string };
 
 export async function saveReport(id: string, previous: ReportState, formData: FormData): Promise<ReportState> {
   const { auth, locale } = await requireOrganizer();
+  const reportCopy = getReportCopy(locale);
   const count = formData.get("count");
   const note = formData.get("note");
   const state = {

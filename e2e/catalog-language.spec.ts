@@ -38,15 +38,16 @@ test("keeps English across protected routes and the Discord callback", async ({ 
   await expect(page).toHaveURL(`${baseURL}/en/login`);
   const [authorize] = await Promise.all([
     page.waitForRequest((request) => new URL(request.url()).pathname === "/auth/v1/authorize"),
-    page.getByRole("button", { name: "Accedi con Discord" }).click(),
+    page.getByRole("button", { name: "Sign in with Discord" }).click(),
   ]);
   expect(new URL(authorize.url()).searchParams.get("redirect_to")).toBe(`${baseURL}/auth/callback`);
   const callback = await context.request.get("/auth/callback?error=access_denied", { maxRedirects: 0 });
   expect(callback.headers().location).toBe("/en/login?status=failed");
   await page.goto("/en/login?status=failed");
+  await expect(page.getByText("Sign-in was interrupted. Try again with Discord.")).toBeVisible();
   await page.locator("summary").filter({ hasText: "EN" }).click();
   await page.getByRole("link", { name: "Italiano" }).click();
-  await expect(page).toHaveURL(`${baseURL}/login`);
+  await expect(page).toHaveURL(`${baseURL}/login?status=failed`);
   await page.goto("/");
   await expect(page).toHaveURL(`${baseURL}/`);
 });

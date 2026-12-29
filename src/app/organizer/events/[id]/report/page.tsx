@@ -3,17 +3,17 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import { readReportPage } from "@/events/supabase-report";
-import { eventCopy } from "@/i18n/events";
-import { defaultLocale } from "@/i18n/messages.mts";
-import { reportCopy } from "@/i18n/reports";
+import { getEventCopy } from "@/i18n/events";
+import { getReportCopy } from "@/i18n/reports";
 import styles from "../../../reports.module.css";
 import { saveReport } from "./actions";
 import { ReportForm } from "./report-form";
 
-const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeZone: "UTC" });
-
 export default async function ReportPage({ params }: PageProps<"/organizer/events/[id]/report">) {
   const { auth, locale } = await requireOrganizer();
+  const reportCopy = getReportCopy(locale);
+  const { declared, help, note, noteHelp, saving, save } = reportCopy;
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
@@ -25,11 +25,11 @@ export default async function ReportPage({ params }: PageProps<"/organizer/event
     <main className={styles.page}>
       <a href={localizedCatalogPath(locale, "/organizer")} className={styles.back}>{reportCopy.back}</a>
       <h1>{reportCopy.title}</h1>
-      {!event ? <p role="alert">{eventCopy.loadError}</p> : (
+      {!event ? <p role="alert">{getEventCopy(locale).loadError}</p> : (
         <>
           <h2>{event.title}</h2>
           {event.reportOpen ? (
-            <ReportForm action={saveReport.bind(null, id)} initial={{
+            <ReportForm copy={{ declared, help, note, noteHelp, saving, save }} action={saveReport.bind(null, id)} initial={{
               count: event.declaredCount === null ? "" : String(event.declaredCount),
               note: event.note,
               attempt: 0,

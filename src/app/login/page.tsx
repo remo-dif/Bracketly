@@ -1,21 +1,22 @@
 import { requestLocale } from "@/i18n/request";
 import { localizedCatalogPath } from "@/i18n/routing";
 import Link from "next/link";
-import { authMessages } from "@/i18n/auth.mts";
+import { getAuthMessages } from "@/i18n/auth.mts";
 import { ArcadeHeader, VsPoster } from "../arcade-brand";
 import { signInWithDiscord } from "./actions";
 import styles from "./login.module.css";
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
   const locale = await requestLocale();
+  const authMessages = getAuthMessages(locale);
   const { status } = await searchParams;
   const message = status === "failed" ? authMessages.failed
     : status === "unavailable" ? authMessages.unavailable : null;
 
   return (
     <div className={styles.shell}>
-      <ArcadeHeader area="login" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", "/login")} />
-      <main className={styles.main} lang="it">
+      <ArcadeHeader area="login" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", message ? `/login?status=${status}` : "/login")} />
+      <main className={styles.main} lang={locale}>
         <Link className={styles.back} href={localizedCatalogPath(locale, "/")} prefetch={false}>
           <span aria-hidden="true">←</span> {authMessages.back}
         </Link>

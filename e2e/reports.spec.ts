@@ -78,3 +78,23 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("localizes the event editor and report form in English at 360 px", async ({ context, page, baseURL }) => {
+  await signInFixture(context, baseURL!);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000001");
+  await expect(page.getByRole("heading", { name: "Edit event" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+  await page.getByLabel("Registration link").fill("http://example.com");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Enter a valid HTTPS link without credentials.")).toBeVisible();
+
+  await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000421/report");
+  await expect(page.getByRole("heading", { name: "Registration report" })).toBeVisible();
+  await page.getByLabel("Reported registrations").fill("0");
+  await page.getByLabel("Note (optional)").fill("English report");
+  await page.getByRole("button", { name: "Save report" }).click();
+  await expect(page).toHaveURL(`${baseURL}/en/organizer?status=report-saved`);
+  await expect(page.getByRole("status")).toHaveText("Report saved.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

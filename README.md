@@ -209,3 +209,13 @@ localizes navigation, metrics, report availability, feedback, dates and
 numbers. Organizer-supplied event titles retain their original wording.
 Run `npm run test:e2e -- e2e/reports.spec.ts` after building the app to verify
 the dashboard at 360 px with fixture data.
+
+
+### Interface languages
+
+Italian and English are available across the catalog, public event page,
+Discord login, organizer dashboard, event creation and editing, and registration
+reports. Form validation, recovery messages and confirmations follow the route
+language. Event titles, descriptions and organizer notes retain the text entered
+by the organizer. Browser-native date and validation controls follow the
+browser’s own language settings.
