@@ -35,3 +35,18 @@ test("unknown event IDs do not expose a registration action", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Evento non disponibile" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Iscriviti" })).toHaveCount(0);
 });
+
+test("a temporary event-detail failure offers a localized retry", async ({ page, request, baseURL }) => {
+  await request.get(`http://127.0.0.1:3101/control/events-status?event=${id}&status=503`);
+  try {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/events/${id}`);
+    await expect(page.getByText("Non è stato possibile caricare l’evento.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Riprova" })).toHaveAttribute("href", `/events/${id}`);
+  } finally {
+    await request.get(`http://127.0.0.1:3101/control/events-status?event=${id}&status=200`);
+  }
+  await page.getByRole("link", { name: "Riprova" }).click();
+  await expect(page).toHaveURL(`${baseURL}/events/${id}`);
+  await expect(page.getByRole("heading", { name: "Torneo di prova a Roma" })).toBeVisible();
+});

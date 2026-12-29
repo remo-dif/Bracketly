@@ -53,6 +53,23 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
 });
 
+test("a temporary organizer dashboard failure offers a retry", async ({ context, page, baseURL, request }) => {
+  await signInFixture(context, baseURL!);
+  await request.get("http://127.0.0.1:3101/control/dashboard-status?marker=Zml4dHVyZQ&status=503");
+  try {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/organizer");
+    await expect(page.getByText("Non è stato possibile caricare gli eventi. Ricarica la pagina.", { exact: true }))
+      .toBeVisible();
+    await expect(page.getByRole("link", { name: "Riprova" })).toHaveAttribute("href", "/organizer");
+  } finally {
+    await request.get("http://127.0.0.1:3101/control/dashboard-status?marker=Zml4dHVyZQ&status=200");
+  }
+  await page.getByRole("link", { name: "Riprova" }).click();
+  await expect(page).toHaveURL(`${baseURL}/organizer`);
+  await expect(page.getByRole("heading", { name: "Area organizzatore" })).toBeVisible();
+});
+
 test("localizes the organizer dashboard at 360 px", async ({ context, page, baseURL }) => {
   await signInFixture(context, baseURL!);
   await page.setViewportSize({ width: 360, height: 800 });

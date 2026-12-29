@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cache, Suspense } from "react";
+import { cache } from "react";
 import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog/filters.mts";
 import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
@@ -185,15 +185,9 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
           <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
           <VsPoster className={styles.poster} />
         </div>
-        <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true">{copy.loadingFilters}</div>}>
-          <CatalogFilterForm filters={filters} locale={locale} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <ActiveFilters filters={filters} locale={locale} />
-        </Suspense>
-        <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true">{copy.loading}</div>}>
-          <CatalogResults filters={filters} locale={locale} />
-        </Suspense>
+        <CatalogFilterForm filters={filters} locale={locale} />
+        <ActiveFilters filters={filters} locale={locale} />
+        <CatalogResults filters={filters} locale={locale} />
       </main>
     </div>
   );
