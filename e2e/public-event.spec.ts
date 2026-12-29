@@ -37,16 +37,19 @@ test("unknown event IDs do not expose a registration action", async ({ page }) =
 });
 
 test("a temporary event-detail failure offers a localized retry", async ({ page, request, baseURL }) => {
-  await request.get(`http://127.0.0.1:3101/control/events-status?event=${id}&status=503`);
+  const retryId = "00000000-0000-4000-8000-000000000429";
+  const control = `http://127.0.0.1:3101/control/events-status?event=${retryId}`;
+  await expect(await request.get(`${control}&status=503`)).toBeOK();
   try {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto(`/events/${id}`);
+    await page.goto(`/events/${retryId}`);
     await expect(page.getByText("Non è stato possibile caricare l’evento.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Riprova" })).toHaveAttribute("href", `/events/${id}`);
+    await expect(page.getByRole("link", { name: "Riprova" })).toHaveAttribute("href", `/events/${retryId}`);
   } finally {
-    await request.get(`http://127.0.0.1:3101/control/events-status?event=${id}&status=200`);
+    await expect(await request.get(`${control}&status=200`)).toBeOK();
   }
   await page.getByRole("link", { name: "Riprova" }).click();
-  await expect(page).toHaveURL(`${baseURL}/events/${id}`);
-  await expect(page.getByRole("heading", { name: "Torneo di prova a Roma" })).toBeVisible();
+  await expect(page).toHaveURL(`${baseURL}/events/${retryId}`);
+  await expect(page.getByRole("heading", { name: "Torneo di prova per il retry" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Riprova" })).toHaveCount(0);
 });

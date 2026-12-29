@@ -19,6 +19,13 @@ const events = Array.from({ length: 28 }, (_, index) => ({
   registration_url: "https://example.com/signup",
 }));
 
+// This row is readable by ID only and stays outside the catalog and tracking fixtures.
+const retryEvent = {
+  ...events[0],
+  id: "00000000-0000-4000-8000-000000000429",
+  title: "Torneo di prova per il retry",
+};
+
 const metrics = [];
 const eventStatuses = new Map();
 const dashboardStatuses = new Map();
@@ -168,7 +175,8 @@ createServer(async (request, response) => {
     return respond(response, row ? [row] : []);
   }
 
-  const matching = events.filter((event) => {
+  const candidates = eventId === retryEvent.id ? [retryEvent] : events;
+  const matching = candidates.filter((event) => {
     const fields = {
       "games.slug": games.find(({ id }) => id === event.game_id).slug,
       country_code: event.country_code,

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cache } from "react";
 import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog/filters.mts";
 import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
@@ -11,10 +10,8 @@ import { ArcadeHeader, VsPoster } from "./arcade-brand";
 import styles from "./catalog.module.css";
 
 type FilterProps = { filters: CatalogFilters; games: CatalogGame[]; locale: CatalogLocale };
-const getCatalogGames = cache(readCatalogGames);
 
-async function ActiveFilters({ filters, locale }: Omit<FilterProps, "games">) {
-  const games = await getCatalogGames();
+function ActiveFilters({ filters, games, locale }: FilterProps) {
   const copy = getCatalogCopy(locale);
   const regions = new Intl.DisplayNames(locale, { type: "region" });
   const filterDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
@@ -40,8 +37,7 @@ async function ActiveFilters({ filters, locale }: Omit<FilterProps, "games">) {
   );
 }
 
-async function CatalogFilterForm({ filters, locale }: Omit<FilterProps, "games">) {
-  const games = await getCatalogGames();
+function CatalogFilterForm({ filters, games, locale }: FilterProps) {
   const copy = getCatalogCopy(locale);
   const regions = new Intl.DisplayNames(locale, { type: "region" });
   const countryOptions = catalogCountries.map((value) => ({ value, label: regions.of(value) ?? value }))
@@ -90,6 +86,24 @@ async function CatalogFilterForm({ filters, locale }: Omit<FilterProps, "games">
         </div>
       </form>
     </search>
+  );
+}
+
+async function CatalogFiltersSection({ filters, locale }: Omit<FilterProps, "games">) {
+  const games = await readCatalogGames().catch(() => null);
+  const copy = getCatalogCopy(locale);
+
+  return (
+    <>
+      {!games && (
+        <div className={styles.notice}>
+          <p role="alert">{copy.gamesUnavailable}</p>
+          <a href={localizedCatalogPath(locale, catalogPageUrl(filters, filters.page))}>{copy.retry}</a>
+        </div>
+      )}
+      <CatalogFilterForm filters={filters} games={games ?? []} locale={locale} />
+      <ActiveFilters filters={filters} games={games ?? []} locale={locale} />
+    </>
   );
 }
 
@@ -185,8 +199,7 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
           <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
           <VsPoster className={styles.poster} />
         </div>
-        <CatalogFilterForm filters={filters} locale={locale} />
-        <ActiveFilters filters={filters} locale={locale} />
+        <CatalogFiltersSection filters={filters} locale={locale} />
         <CatalogResults filters={filters} locale={locale} />
       </main>
     </div>
