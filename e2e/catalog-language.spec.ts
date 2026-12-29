@@ -38,6 +38,7 @@ test("keeps English across protected routes and the Discord callback", async ({ 
   await expect(page).toHaveURL(`${baseURL}/en/login`);
   const [authorize] = await Promise.all([
     page.waitForRequest((request) => new URL(request.url()).pathname === "/auth/v1/authorize"),
+    page.waitForURL((url) => url.pathname === "/auth/v1/authorize", { waitUntil: "commit" }),
     page.getByRole("button", { name: "Sign in with Discord" }).click(),
   ]);
   expect(new URL(authorize.url()).searchParams.get("redirect_to")).toBe(`${baseURL}/auth/callback`);
