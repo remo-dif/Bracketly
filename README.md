@@ -58,6 +58,31 @@ npm run test:e2e
 
 The browser tests start the production build on port 3100 and a deterministic catalog fixture API on port 3101. They verify the public catalog at a narrow viewport with JavaScript disabled, including combined filters, reset, pagination and browser history.
 
+### Continuous integration
+
+The [Bracketly CI workflow](.github/workflows/ci.yml) runs on pushes to `dev`
+and pull requests targeting `dev` or `main`. On GitHub, open **Actions →
+Bracketly CI** or the pull request's **Checks** tab to see three jobs:
+
+- **validation** runs ESLint, TypeScript checks and unit tests on Node.js 24.
+- **browser** builds Next.js before running Chromium tests with three workers.
+  The Playwright configuration starts the app and its synthetic API fixture on
+  loopback. Download the `playwright-report` artifact for results and diagnostics.
+  The optional performance benchmark remains opt-in.
+- **database** starts the runner's local Postgres using the lockfile's Supabase
+  CLI, applies migrations and runs the pgTAP suite.
+
+To reproduce the checks locally, run `npm ci` and the verification commands
+above. For the database job, start Docker and run:
+
+```sh
+npx --no-install supabase db start
+npx --no-install supabase test db
+```
+
+CI uses synthetic data and local services. It requires no hosted Supabase,
+Discord, PostHog or Vercel credentials. Vercel deployments are handled separately.
+
 ## Discord sign-in
 
 1. In the Discord Developer Portal, create an application. Under **OAuth2**, add the Supabase callback URL. For the default local stack use `http://127.0.0.1:54321/auth/v1/callback`. For hosted Supabase use the exact callback shown in its Discord provider settings.
