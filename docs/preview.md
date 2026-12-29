@@ -45,3 +45,16 @@ In Supabase Auth, add the exact preview origin followed by `/auth/callback` to *
 The preview CSP limits resources to the app origin, blocks embedding and plug-ins, and allows Next.js inline bootstrap code and styles. Production builds omit `unsafe-eval`. The app adds clickjacking, MIME-sniffing, referrer and permissions headers. Preview responses carry a no-index directive, which is not an access control.
 
 Approval of a preview does not authorize public launch. Resolve the 18+ terms, privacy notice, analytics data retention, external data deletion procedures and provider terms before production. Keep start.gg imports outside the current scope.
+
+## Function region
+
+Automatic Vercel Preview deployments from the Git branch `dev` run functions
+in Dublin (`dub1`), near the dedicated Supabase Preview database in Ireland.
+The programmatic deployment configuration applies this override only when
+Vercel sets both `VERCEL_ENV=preview` and `VERCEL_GIT_COMMIT_REF=dev`.
+
+To verify, open the new deployment in Vercel and check that its environment
+is Preview and its Git branch is `dev`. Load the authenticated catalog and
+inspect its HTML response in DevTools Network. On a cache miss, look for
+`dub1` in the response's `x-vercel-id` and compare the document's TTFB
+across several reloads.
