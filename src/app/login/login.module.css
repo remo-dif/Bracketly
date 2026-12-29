@@ -62,7 +62,7 @@
   line-height: 1.55;
 }
 
-.main:lang(en) .lead + form {
+.lead + form {
   margin-block-start: 1.5rem;
 }
 
