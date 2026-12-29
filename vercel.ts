@@ -3,5 +3,10 @@ const isDevPreview = process.env.VERCEL_ENV === "preview" &&
 
 export const config = {
   framework: "nextjs",
-  ...(isDevPreview ? { regions: ["dub1"] } : {}),
+  ...(isDevPreview ? {
+    functions: {
+      "src/app/page.tsx": { regions: ["dub1"] },
+      "src/app/en/page.tsx": { regions: ["dub1"] },
+    },
+  } : {}),
 };
