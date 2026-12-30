@@ -9,14 +9,14 @@ export function ShareLink({ href, labels, hint, children }: {
   hint: string;
   children: ReactNode;
 }) {
-  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"copied" | "fallback" | null>(null);
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
-      setMessage(labels.copied);
+      setStatus("copied");
     } catch {
-      setMessage(labels.copyFailed);
+      setStatus("fallback");
     }
   }
 
@@ -27,11 +27,13 @@ export function ShareLink({ href, labels, hint, children }: {
         <button className={styles.copy} type="button" onClick={copyLink}>{labels.copy}</button>
       </div>
       <p>{hint}</p>
-      <div className={styles.shareField}>
-        <label htmlFor="event-link">{labels.eventLink}</label>
-        <input id="event-link" value={href} readOnly onFocus={(event) => event.currentTarget.select()} />
-      </div>
-      <p role="status">{message}</p>
+      <p role="status">{status === "copied" ? labels.copied : status === "fallback" ? labels.copyFailed : ""}</p>
+      {status === "fallback" && (
+        <div className={styles.shareField}>
+          <label htmlFor="event-link">{labels.eventLink}</label>
+          <input id="event-link" value={href} readOnly onFocus={(event) => event.currentTarget.select()} />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,11 @@
 export const catalogCopy = {
-  titleAccent: "tornei",
-  titleLead: "Prossimi",
+  titleAccent: "in Italia",
+  titleLead: "Tornei di",
+  titleSubject: "picchiaduro",
+  heroKicker: "La scena italiana",
+  upcoming: "Prossimi tornei",
+  tournamentCount: (count: number, paginated: boolean) =>
+    `${count.toLocaleString("it", { minimumIntegerDigits: 2 })} ${count === 1 ? "torneo" : "tornei"}${paginated ? " in questa pagina" : ""}`,
   navigation: "Navigazione principale",
   navTournaments: "Tornei",
   themeLabel: "Tema",
@@ -10,13 +15,15 @@ export const catalogCopy = {
   themeMidnight: "Mezzanotte",
   activeFilters: "Filtri attivi",
   removeFilter: (filter: string, value: string) => `Rimuovi filtro ${filter}: ${value}`,
-  registerFor: (title: string) => `Iscriviti: ${title}`,
+  detailsFor: (title: string) => `Dettagli torneo: ${title}`,
   filters: "Filtra i tornei",
   game: "Gioco",
   country: "Paese",
   format: "Formato",
   date: "Data dell’evento",
-  all: "Tutti",
+  allGames: "Tutti i giochi",
+  allCountries: "Tutti i paesi",
+  allFormats: "Tutti i formati",
   apply: "Applica filtri",
   reset: "Azzera filtri",
   unavailable: "Il catalogo non è disponibile al momento.",
@@ -43,7 +50,7 @@ export const catalogCopy = {
   eventLink: "Link all’evento",
   copy: "Copia link",
   copied: "Link copiato.",
-  copyFailed: "Puoi copiare il link dal campo qui sopra.",
+  copyFailed: "Puoi copiare il link dal campo qui sotto.",
   in_person: "Dal vivo",
   capacity: (count: number) => count === 1 ? "1 posto" : `${count.toLocaleString("it")} posti`,
 };
@@ -52,15 +59,19 @@ export { localizedCatalogPath, type CatalogLocale } from "./routing";
 import type { CatalogLocale } from "./routing";
 
 const englishCopy: typeof catalogCopy = {
-  titleAccent: "tournaments", titleLead: "Upcoming",
+  titleAccent: "in Italy", titleLead: "Fighting game", titleSubject: "tournaments",
+  heroKicker: "The Italian scene", upcoming: "Upcoming tournaments",
+  tournamentCount: (count, paginated) =>
+    `${count.toLocaleString("en", { minimumIntegerDigits: 2 })} ${count === 1 ? "tournament" : "tournaments"}${paginated ? " on this page" : ""}`,
   navigation: "Main navigation", navTournaments: "Tournaments",
   themeLabel: "Theme", themeSystem: "System (auto)",
   themeLight: "Light", themeDark: "Dark", themeMidnight: "Midnight",
   activeFilters: "Active filters",
   removeFilter: (filter, value) => `Remove filter ${filter}: ${value}`,
-  registerFor: (title) => `Register: ${title}`,
+  detailsFor: (title) => `Tournament details: ${title}`,
   filters: "Filter tournaments", game: "Game", country: "Country",
-  format: "Format", date: "Event date", all: "All",
+  format: "Format", date: "Event date",
+  allGames: "All games", allCountries: "All countries", allFormats: "All formats",
   apply: "Apply filters", reset: "Reset filters",
   unavailable: "The catalog is currently unavailable.", retry: "Try again",
   gamesUnavailable: "The list of games is currently unavailable.",
@@ -74,7 +85,7 @@ const englishCopy: typeof catalogCopy = {
   eventCapacity: "Capacity", join: "Join",
   externalRegistration: "Registration is completed on an external website.",
   eventLink: "Event link", copy: "Copy link", copied: "Link copied.",
-  copyFailed: "You can copy the link from the field above.",
+  copyFailed: "You can copy the link from the field below.",
   capacity: (count) => count === 1 ? "1 spot" : `${count.toLocaleString("en")} spots`,
 };
 

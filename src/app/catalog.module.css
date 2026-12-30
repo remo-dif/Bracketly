@@ -13,48 +13,76 @@
   max-inline-size: 82rem;
   margin-inline: auto;
   padding-inline: clamp(1rem, 3vw, 2rem);
-  padding-block: clamp(1.25rem, 4vw, 2.5rem) 3rem;
+  padding-block: clamp(1.25rem, 3vw, 2rem) 3rem;
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
   margin-block-end: 1rem;
   padding: clamp(1rem, 4vw, 2.5rem);
   border: 1px solid var(--arcade-edge);
-  border-inline-start: 0.3rem solid var(--arcade-accent);
-  border-radius: var(--radius);
-  background:
-    linear-gradient(110deg, var(--signal-tint) 45%, transparent 85%),
-    repeating-linear-gradient(130deg, var(--signal-edge) 0 1px, transparent 1px 9px),
-    var(--arcade-panel);
+  border-radius: 0.25rem;
+  background: var(--signal-surface);
 }
 
-.hero h1 {
-  font: 800 clamp(2.65rem, 7.15vw, 6.15rem) / 0.95 var(--font-display);
-  letter-spacing: -0.018em;
+.hero::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 7rem;
+  block-size: 2px;
+  background: var(--arcade-accent);
+  content: "";
+}
+
+.heroCopy {
+  min-inline-size: 0;
+}
+
+.heroKicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+  color: var(--arcade-accent);
+  font: 600 0.75rem / 1.4 var(--arcade-mono);
+  letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 
+.heroKicker::before {
+  inline-size: 1.25rem;
+  block-size: 1px;
+  background: currentColor;
+  content: "";
+}
+
+.hero h1 {
+  font: 900 clamp(2.1rem, 7.1vw, 5.75rem) / 0.95 var(--font-display);
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
 .hero em {
+  display: block;
   color: var(--arcade-accent);
 }
 
-@media (max-width: 36rem) {
-  .hero h1 {
-    font-size: clamp(1.95rem, 11vw, 2.65rem);
-    overflow-wrap: anywhere;
-  }
-
-  .hero h1:lang(en) {
-    font-size: clamp(1.5rem, 8.5vw, 2.65rem);
-  }
-
-  .hero em {
-    display: block;
-  }
-}
-
 .poster {
-  display: none;
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: auto;
+  block-size: 100%;
+  max-inline-size: 100%;
+  opacity: 0.14;
+  pointer-events: none;
 }
 
 .filters, .card, .notice {
@@ -76,8 +104,9 @@
 .filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
-  padding: clamp(0.75rem, 3vw, 1rem);
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.25rem;
 }
 
 .filters label {
@@ -92,12 +121,12 @@
 .filters :is(select, input) {
   min-inline-size: 0;
   inline-size: 100%;
-  min-block-size: 3rem;
+  min-block-size: 2.75rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border-subtle);
   border-radius: 0.25rem;
   background: var(--arcade-bg);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 400;
 }
 
@@ -139,7 +168,7 @@
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem;
 }
 
 .actions button, .actions a, .pagination a {
@@ -151,10 +180,16 @@
 
 .actions button {
   cursor: pointer;
-  border-radius: var(--radius);
+  border: 1px solid var(--arcade-accent);
+  border-radius: 0.25rem;
   background: var(--arcade-accent);
-  color: var(--arcade-bg);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
   font-weight: 700;
+}
+
+.actions button:active {
+  background: var(--accent-hover);
 }
 
 .actions .reset {
@@ -178,23 +213,133 @@
   outline-offset: 3px;
 }
 
+.resultsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-block-start: 1.75rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--arcade-edge);
+}
+
+.resultsHeading h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 900 2rem / 1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.resultsHeading h2::before {
+  inline-size: 0.1875rem;
+  block-size: 0.85em;
+  transform: skewX(-14deg);
+  background: var(--arcade-accent);
+  content: "";
+}
+
+.resultsHeading p {
+  color: var(--arcade-muted);
+  font: 500 0.75rem / 1.4 var(--arcade-mono);
+}
+
+@media (max-width: 36rem) {
+  .hero h1 {
+    font-size: clamp(1.5rem, 7.25vw, 2rem);
+  }
+
+  .hero h1 span {
+    display: block;
+  }
+
+  .filters {
+    font-family: system-ui, sans-serif;
+  }
+
+  .filters .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters .actions :is(button, a) {
+    justify-content: center;
+  }
+
+  .resultsHeading {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  .resultsHeading h2 {
+    font-size: clamp(1.1rem, 5vw, 1.35rem);
+    white-space: nowrap;
+  }
+
+  .resultsHeading p {
+    justify-self: end;
+    font-family: ui-monospace, monospace;
+  }
+}
+
 .cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-  margin-block-start: 1rem;
+  margin-block-start: 0.75rem;
 }
 
-.card, .notice {
+.notice {
   padding: 1rem;
   overflow-wrap: anywhere;
 }
 
 .card {
+  --card-accent: var(--arcade-accent);
   block-size: 100%;
   display: flex;
   flex-direction: column;
-  border-inline-start: 0.22rem solid var(--arcade-accent);
+  border-inline-start: 0.1875rem solid var(--card-accent);
+  border-radius: 0.25rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.card[data-tone="1"] {
+  --card-accent: var(--secondary-accent);
+}
+
+.card[data-tone="2"] {
+  --card-accent: color-mix(in srgb, var(--secondary-accent), var(--arcade-text) 35%);
+}
+
+.cardBody {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  padding: 1rem;
+}
+
+.gameMark {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 7.7rem;
+  block-size: 6.75rem;
+  display: grid;
+  place-items: center end;
+  padding-inline-end: 0.75rem;
+  border-start-end-radius: 0.25rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent) 9%, transparent)),
+    repeating-linear-gradient(130deg, transparent 0 8px, color-mix(in srgb, var(--card-accent) 8%, transparent) 8px 9px);
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--card-accent) 44%, transparent);
+  font: italic 900 4rem / 1 var(--font-display);
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .cardHeader {
@@ -202,18 +347,19 @@
 }
 
 .game {
-  color: var(--arcade-accent);
-  font: 500 0.8rem / 1.4 var(--arcade-mono);
+  color: var(--card-accent);
+  font: 600 0.75rem / 1.4 var(--arcade-mono);
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
 
-.card h2 {
+.card h3 {
   margin-block-start: 0.25rem;
-  font: 800 clamp(1.85rem, 4vw, 2.45rem) / 1.05 var(--font-display);
+  font: 800 2.0625rem / 1 var(--font-display);
+  text-transform: uppercase;
 }
 
-.card h2 a:hover {
+.card h3 a:hover {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -221,57 +367,69 @@
 .schedule {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.6rem;
-}
-
-.schedule time {
-  font-weight: 700;
-}
-
-.schedule span, .details, .description {
+  gap: 0.5rem 1.25rem;
   color: var(--arcade-muted);
-}
-
-.details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  margin-block-start: 0.4rem;
   font-size: 0.875rem;
 }
 
-.details li + li {
-  border-inline-start: 1px solid var(--border-subtle);
-  padding-inline-start: 0.5rem;
+.schedule li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
 
-.description, .notice, .pagination {
+.schedule svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+.timeZone {
+  font-size: 0.75rem;
+}
+
+.notice, .pagination {
   margin-block-start: 0.75rem;
 }
 
-.description {
-  white-space: pre-line;
-}
-
 .cardFooter {
-  margin-block-start: auto;
-  padding-block-start: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-block-start: 1px solid var(--arcade-edge);
 }
 
-.registration {
+.formatBadge {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--signal-edge);
+  border-radius: 0.25rem;
+  color: var(--arcade-accent);
+  background: var(--signal-tint);
+  font: 600 0.75rem / 1.25 var(--arcade-mono);
+}
+
+.cardDetails {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-block-size: 3rem;
-  padding-inline: 0.85rem;
-  border-radius: var(--radius);
-  background: var(--arcade-accent);
-  color: var(--arcade-bg);
+  min-block-size: 2.75rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-.registration:hover, .actions button:hover {
+.cardDetails:hover {
+  border-color: var(--arcade-accent);
+  color: var(--arcade-accent);
+}
+
+.actions button:hover {
   background: var(--accent-hover);
 }
 
@@ -325,17 +483,52 @@
   }
 }
 
+@media (min-width: 40rem) {
+  .cardBody, .cardFooter {
+    padding-inline: 1.5rem;
+  }
+
+  .cardBody {
+    padding-block-start: 1.25rem;
+  }
+
+  .card h3 {
+    font-size: 2.5rem;
+  }
+
+  .gameMark {
+    inline-size: 10rem;
+    padding-inline-end: 1.25rem;
+    font-size: 4.875rem;
+  }
+}
+
 @media (min-width: 52rem) {
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
+    min-block-size: 18.5rem;
+  }
+
+  .heroCopy {
+    max-inline-size: 74%;
   }
 
   .poster {
-    display: block;
-    inline-size: 100%;
-    max-block-size: 14rem;
-    pointer-events: none;
+    max-inline-size: 47%;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+
+  .actions {
+    grid-column: auto;
+  }
+
+  .actions :is(button, a) {
+    min-block-size: 2.75rem;
   }
 }

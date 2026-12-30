@@ -5,21 +5,26 @@ test("combines all filters and restores results on Back without JavaScript", asy
   try {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "it");
-    await expect(page.getByRole("heading", { name: "Prossimi tornei" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tornei di picchiaduro in Italia" })).toBeVisible();
+    const results = page.getByRole("region", { name: "Prossimi tornei" });
+    await expect(results.getByText("24 tornei in questa pagina")).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(24);
     await page.getByLabel("Gioco").selectOption("fixture-fighter");
     const country = page.getByRole("combobox", { name: "Paese", exact: true });
     await country.selectOption("IT");
     await page.getByLabel("Formato").selectOption("in_person");
     await page.getByLabel("Data dell’evento").fill("2035-02-03");
+    await expect(results.getByText("24 tornei in questa pagina")).toBeVisible();
     await page.getByRole("button", { name: "Applica filtri" }).click();
     await expect(page).toHaveURL(/game=fixture-fighter&country=IT&format=in_person&date=2035-02-03/);
     await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(results.getByText("01 torneo", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Torneo di prova a Roma" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Filtri attivi" }).getByRole("link")).toHaveCount(4);
     await country.selectOption("FR");
     await page.getByRole("button", { name: "Applica filtri" }).click();
     await expect(page.getByRole("status")).toHaveText("Nessun torneo corrisponde ai filtri.");
+    await expect(results.getByText("00 tornei", { exact: true })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("article")).toHaveCount(1);
     await expect(country).toHaveValue("IT");
@@ -44,8 +49,8 @@ test("active filters can be removed with the keyboard while keeping the other UR
   await expect(page).toHaveURL(/\/\?game=fixture-fighter&format=in_person$/);
   await expect(activeFilters.getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("article")).toHaveCount(14);
-  await expect(page.getByRole("link", { name: "Iscriviti: Torneo di prova a Roma" }))
-    .toHaveAttribute("href", /^\/go\/.+\?src=catalog&t=/);
+  await expect(page.getByRole("link", { name: "Dettagli torneo: Torneo di prova a Roma" }))
+    .toHaveAttribute("href", "/events/00000000-0000-4000-8000-000000000001");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
@@ -79,12 +84,14 @@ for (const width of [360, 1440]) {
 }
 
 for (const path of ["/", "/en"]) {
-  test(`mobile header keeps its layout with and without webfonts on ${path}`, async ({ page }) => {
+  test(`mobile catalog keeps its layout with and without webfonts on ${path}`, async ({ page }) => {
     const header = page.getByRole("banner");
     const nav = header.getByRole("navigation");
     const measure = async () => ({
       headerHeight: (await header.boundingBox())!.height,
       navTop: (await nav.boundingBox())!.y,
+      filtersTop: (await page.getByRole("search").boundingBox())!.y,
+      firstCardTop: (await page.getByRole("article").first().boundingBox())!.y,
       overflow: await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
     });
     const fontPattern = "**/*.woff2";

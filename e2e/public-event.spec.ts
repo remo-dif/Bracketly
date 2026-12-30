@@ -4,12 +4,15 @@ const id = "00000000-0000-4000-8000-000000000001";
 
 test("guests can share an event and register through its tracked redirect", async ({ page, request, baseURL }) => {
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("Fixture clipboard denial")) } });
+  });
   await page.goto("/");
-  await page.getByRole("link", { name: "Torneo di prova a Roma", exact: true }).click();
+  await page.getByRole("link", { name: "Dettagli torneo: Torneo di prova a Roma", exact: true }).click();
   await expect(page).toHaveURL(`${baseURL}/events/${id}`);
   await expect(page).toHaveTitle("Torneo di prova a Roma · Bracketly");
   await expect(page.getByRole("heading", { name: "Torneo di prova a Roma" })).toBeVisible();
-  await expect(page.getByLabel("Link all’evento")).toHaveValue(`${baseURL}/events/${id}`);
+  await expect(page.getByLabel("Link all’evento")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   const metrics = async () => (await request.get("http://127.0.0.1:3101/metrics")).json();
@@ -19,6 +22,8 @@ test("guests can share an event and register through its tracked redirect", asyn
 
   const link = page.getByRole("link", { name: "Iscriviti", exact: true });
   await expect(link).toBeInViewport();
+  await page.getByRole("button", { name: "Copia link" }).click();
+  await expect(page.getByLabel("Link all’evento")).toHaveValue(`${baseURL}/events/${id}`);
   await expect(link).toHaveAttribute("href", new RegExp(`^/go/${id}\\?src=direct&t=`));
   const href = await link.getAttribute("href");
   if (!href) throw new Error("Missing registration link.");
@@ -42,7 +47,8 @@ test("the English tournament details expose sharing and tracked registration at 
   );
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("status")).toHaveText("Link copied.");
-  await expect(page.getByLabel("Event link")).toHaveValue(url);
+  await expect(page.getByLabel("Event link")).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
