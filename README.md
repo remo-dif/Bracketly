@@ -143,6 +143,8 @@ The page reads a bounded result set using the anonymous Supabase role. Filter pa
 
 The catalog layout is scoped to its CSS Module and uses the shared arcade palette and locally served Inter, Barlow Condensed and IBM Plex Mono. At 360 px, review the single-column cards and verify that the filter links wrap without horizontal scrolling. At desktop width, check the two-column layout and the placement of the signup action. Card capacity is the organizer's declared total. **Iscriviti** remains the primary action and uses the existing tracked redirect.
 
+The public tournament detail places registration and sharing beside the event title and schedule, with tournament facts in a separate panel. The organizer edit page shows the current event title above a prefilled form, with a single save action. Both pages use CSS Modules and support Italian and English. At 360 px, verify the registration action and share URL on both public routes, then open an owned event and check that its fields fit the viewport and that validation preserves the draft. To repeat these checks with local fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/public-event.spec.ts e2e/new-event.spec.ts e2e/reports.spec.ts`.
+
 ### Public event links
 
 Select an upcoming event's title to open its public page at `/events/[eventId]`. The page uses the anonymous database role, so missing and expired events are unavailable to visitors. Check the game, local start time and timezone, country, format, declared capacity and description. Use **Copia link** to copy the stable page URL. The read-only field provides a manual fallback. The page URL contains no tracking token and can be opened in a private window.

@@ -27,6 +27,13 @@ export function EventForm({ action, initial, options, mode, copy }: {
     if (state.attempt > 0) summary.current?.focus();
   }, [state.attempt]);
 
+  const submit = (
+    <button className={mode === "edit" ? styles.editSave : "auth-button"} disabled={pending} type="submit">
+      {pending ? copy.pending : mode === "create" ? copy.publish : copy.save}
+      {mode === "edit" && <span aria-hidden="true">→</span>}
+    </button>
+  );
+
   return (
     <form action={formAction} className={styles.form} aria-busy={pending}>
       {state.message && <p ref={summary} tabIndex={-1} role="alert">{state.message}</p>}
@@ -60,9 +67,7 @@ export function EventForm({ action, initial, options, mode, copy }: {
           );
         })}
       </fieldset>
-      <button className="auth-button" disabled={pending} type="submit">
-        {pending ? copy.pending : mode === "create" ? copy.publish : copy.save}
-      </button>
+      {mode === "edit" ? <div className={styles.editActions}>{submit}</div> : submit}
     </form>
   );
 }

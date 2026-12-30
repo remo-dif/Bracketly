@@ -132,11 +132,23 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test("the Italian event editor shows prefilled fields and a save action at 360 px", async ({ context, page, baseURL }) => {
+  await signInFixture(context, baseURL!);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/organizer/events/00000000-0000-4000-8000-000000000001");
+  await expect(page.getByRole("heading", { name: "Modifica evento" })).toBeVisible();
+  await expect(page.getByLabel("Titolo", { exact: true })).toHaveValue("Torneo di prova a Roma");
+  await expect(page.getByRole("button", { name: "Salva modifiche" })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test("localizes the event editor and report form in English at 360 px", async ({ context, page, baseURL }) => {
   await signInFixture(context, baseURL!);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000001");
   await expect(page.getByRole("heading", { name: "Edit event" })).toBeVisible();
+  await expect(page.getByLabel("Tournament name")).toHaveValue("Torneo di prova a Roma");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   await page.getByLabel("Registration link").fill("http://example.com");
   await page.getByRole("button", { name: "Save changes" }).click();
