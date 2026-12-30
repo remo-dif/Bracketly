@@ -33,18 +33,25 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   await completed.getByRole("link", { name: "Compila report: Evento concluso" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Compila report" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Da dichiarare");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByLabel("Iscritti dichiarati").fill("0");
   await page.getByLabel("Nota (facoltativa)").fill("Verifica sintetica");
-  await page.getByRole("button", { name: "Salva report" }).click();
+  await page.getByRole("button", { name: "Invia report" }).click();
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   await expect(completed).toContainText("Iscritti dichiarati0");
   await expect(summary).toContainText("Iscritti attribuiti a Bracketly0");
   await expect(summary).toContainText("Report ricevuti: 1 su 2");
 
   await completed.getByRole("link", { name: "Modifica report: Evento concluso" }).click();
+  await expect(page.getByRole("heading", { name: "Modifica report" })).toBeVisible();
+  await expect(page.getByRole("status").getByText("0", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Ultimo numero confermato");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await expect(page.getByLabel("Nota (facoltativa)")).toHaveValue("Verifica sintetica");
   await page.getByLabel("Iscritti dichiarati").fill("3");
-  await page.getByRole("button", { name: "Salva report" }).click();
+  await page.getByRole("button", { name: "Salva modifiche" }).click();
   await expect(completed).toContainText("Iscritti dichiarati3");
   await expect(page.getByText("1 report da compilare")).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -58,10 +65,12 @@ test("a report previews the submitted count and rolls back after a failed save",
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000421/report");
   const status = page.getByRole("status");
-  const confirmed = await status.innerText();
+  await expect(page.getByRole("heading", { name: "Edit report" })).toBeVisible();
+  await expect(status.getByText("0", { exact: true })).toBeVisible();
+  await expect(status).toContainText("Last confirmed count");
   const count = page.getByLabel("Reported registrations");
   const note = page.getByLabel("Note (optional)");
-  const save = page.getByRole("button", { name: "Save report" });
+  const save = page.locator("form").getByRole("button");
 
   const responseGate = Promise.withResolvers<void>();
   await page.route(page.url(), async (route) => {
@@ -72,14 +81,16 @@ test("a report previews the submitted count and rolls back after a failed save",
   await note.fill("Keep this draft");
   try {
     await save.click();
-    await expect(status).toHaveText("Reported registrations 42 · Saving…");
+    await expect(status.getByText("42", { exact: true })).toBeVisible();
+    await expect(status).toContainText("Saving…");
     await expect(save).toBeDisabled();
   } finally {
     responseGate.resolve();
   }
 
   await expect(page.locator("form").getByRole("alert")).toHaveText("The report could not be saved. Try again.");
-  await expect(status).toHaveText(confirmed);
+  await expect(status.getByText("0", { exact: true })).toBeVisible();
+  await expect(status).toContainText("Last confirmed count");
   await expect(count).toHaveValue("42");
   await expect(note).toHaveValue("Keep this draft");
   await expect(save).toBeEnabled();
@@ -143,7 +154,7 @@ test("the Italian event editor shows prefilled fields and a save action at 360 p
 });
 
 test("localizes the event editor and report form in English at 360 px", async ({ context, page, baseURL }) => {
-  await signInFixture(context, baseURL!);
+  await signInFixture(context, baseURL!, Buffer.from("english-report").toString("base64url"));
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000001");
   await expect(page.getByRole("heading", { name: "Edit event" })).toBeVisible();
@@ -155,11 +166,17 @@ test("localizes the event editor and report form in English at 360 px", async ({
   await expect(page.getByText("Enter a valid HTTPS link without credentials.")).toBeVisible();
 
   await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000421/report");
-  await expect(page.getByRole("heading", { name: "Registration report" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Submit report" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Awaiting report");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByLabel("Reported registrations").fill("0");
   await page.getByLabel("Note (optional)").fill("English report");
-  await page.getByRole("button", { name: "Save report" }).click();
+  await page.getByRole("button", { name: "Submit report" }).click();
   await expect(page).toHaveURL(`${baseURL}/en/organizer?status=report-saved`);
   await expect(page.getByRole("status")).toHaveText("Report saved.");
+  await page.getByRole("link", { name: "Edit report: Evento concluso" }).click();
+  await expect(page.getByRole("heading", { name: "Edit report" })).toBeVisible();
+  await expect(page.getByRole("status").getByText("0", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Last confirmed count");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

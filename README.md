@@ -177,6 +177,8 @@ Reports open at the start of the next calendar date in the event's IANA timezone
 
 The report form previews the submitted count immediately and labels it as saving. A failed save restores the last confirmed count in the summary and keeps the submitted values editable for retry. A successful save returns to the dashboard with the server-confirmed count. To verify the pending and rollback states with local fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`.
 
+The report page uses the Figma form-and-summary layout. At 360 px the panels stack, with the summary below the form. On wider screens they sit side by side. In Italian and English, open an unreported event to check the submission view, save an explicit zero, then reopen the same event to check the edit view and its confirmed count. For an event whose report is still locked, the page displays the opening date in the event's time zone.
+
 The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
 
 The organizer dashboard uses a compact Figma-inspired VS banner with **Nuovo evento** as its primary action. At desktop width, event identity, metrics and actions align in rows. On narrow screens, the same content stacks without horizontal scrolling. The list header shows how many events and outstanding reports are on the current page. Use that summary to locate reports ready for submission. The figures never imply live seat occupancy or registration availability.
