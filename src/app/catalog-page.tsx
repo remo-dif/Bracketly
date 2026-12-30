@@ -3,7 +3,7 @@ import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog
 import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
-import { publicEventPath, registrationPath } from "@/events/public-links.mts";
+import { publicEventPath } from "@/events/public-links.mts";
 import { CatalogViewTracker } from "./catalog-view-tracker";
 import { FilterSelect } from "./catalog-filter-select";
 import { ArcadeHeader, VsPoster } from "./arcade-brand";
@@ -144,28 +144,36 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
         <ul className={styles.cards} role="list">
           {events.map((event) => {
             const token = trackingTokens.get(event.id);
+            const detailsHref = localizedCatalogPath(locale, publicEventPath(event.id));
+            const gameMark = event.games.name.trim().split(/\s+/).slice(0, 4)
+              .map((word) => word[0]).join("");
+            const gameTone = Array.from(event.games.name).reduce((sum, char) => sum + char.codePointAt(0)!, 0) % 3;
             return (
               <li key={event.id}>
-                <article className={styles.card} data-event-id={event.id} data-view-token={token}>
-                  <header className={styles.cardHeader}>
-                    <p className={styles.game}>{event.games.name}</p>
-                    <h2><Link href={localizedCatalogPath(locale, publicEventPath(event.id))} prefetch={false}>{event.title}</Link></h2>
-                  </header>
-                  <p className={styles.schedule}>
-                    <time dateTime={event.starts_at}>{formatStart(event.starts_at, event.time_zone)}</time>
-                    <span>{event.time_zone}</span>
-                  </p>
-                  <ul className={styles.details} role="list">
-                    <li>{regions.of(event.country_code) ?? event.country_code}</li>
-                    <li>{copy[event.format]}</li>
-                    <li>{copy.capacity(event.capacity)}</li>
-                  </ul>
-                  <p className={styles.description}>{event.description}</p>
+                <article className={styles.card} data-tone={gameTone} data-event-id={event.id} data-view-token={token}>
+                  <div className={styles.cardBody}>
+                    <span className={styles.gameMark} aria-hidden="true">{gameMark}</span>
+                    <header className={styles.cardHeader}>
+                      <p className={styles.game}>{event.games.name}</p>
+                      <h2><Link href={detailsHref} prefetch={false}>{event.title}</Link></h2>
+                    </header>
+                    <ul className={styles.schedule} role="list">
+                      <li>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18" /></svg>
+                        <time dateTime={event.starts_at}>{formatStart(event.starts_at, event.time_zone)}</time>
+                        <span className={styles.timeZone}>{event.time_zone}</span>
+                      </li>
+                      <li>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                        {regions.of(event.country_code) ?? event.country_code}
+                      </li>
+                    </ul>
+                  </div>
                   <footer className={styles.cardFooter}>
-                    <a className={styles.registration} href={registrationPath(event.id, "catalog", token, locale)}
-                      referrerPolicy="no-referrer" aria-label={copy.registerFor(event.title)}>
-                      {copy.register}<span aria-hidden="true">↗</span>
-                    </a>
+                    <span className={styles.formatBadge}>{copy[event.format]}</span>
+                    <Link className={styles.cardDetails} href={detailsHref} prefetch={false} aria-label={copy.detailsFor(event.title)}>
+                      {copy.eventDetails}<span aria-hidden="true">→</span>
+                    </Link>
                   </footer>
                 </article>
               </li>

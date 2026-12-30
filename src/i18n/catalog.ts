@@ -10,7 +10,7 @@ export const catalogCopy = {
   themeMidnight: "Mezzanotte",
   activeFilters: "Filtri attivi",
   removeFilter: (filter: string, value: string) => `Rimuovi filtro ${filter}: ${value}`,
-  registerFor: (title: string) => `Iscriviti: ${title}`,
+  detailsFor: (title: string) => `Dettagli torneo: ${title}`,
   filters: "Filtra i tornei",
   game: "Gioco",
   country: "Paese",
@@ -43,7 +43,7 @@ export const catalogCopy = {
   eventLink: "Link all’evento",
   copy: "Copia link",
   copied: "Link copiato.",
-  copyFailed: "Puoi copiare il link dal campo qui sopra.",
+  copyFailed: "Puoi copiare il link dal campo qui sotto.",
   in_person: "Dal vivo",
   capacity: (count: number) => count === 1 ? "1 posto" : `${count.toLocaleString("it")} posti`,
 };
@@ -58,7 +58,7 @@ const englishCopy: typeof catalogCopy = {
   themeLight: "Light", themeDark: "Dark", themeMidnight: "Midnight",
   activeFilters: "Active filters",
   removeFilter: (filter, value) => `Remove filter ${filter}: ${value}`,
-  registerFor: (title) => `Register: ${title}`,
+  detailsFor: (title) => `Tournament details: ${title}`,
   filters: "Filter tournaments", game: "Game", country: "Country",
   format: "Format", date: "Event date", all: "All",
   apply: "Apply filters", reset: "Reset filters",
@@ -74,7 +74,7 @@ const englishCopy: typeof catalogCopy = {
   eventCapacity: "Capacity", join: "Join",
   externalRegistration: "Registration is completed on an external website.",
   eventLink: "Event link", copy: "Copy link", copied: "Link copied.",
-  copyFailed: "You can copy the link from the field above.",
+  copyFailed: "You can copy the link from the field below.",
   capacity: (count) => count === 1 ? "1 spot" : `${count.toLocaleString("en")} spots`,
 };
 

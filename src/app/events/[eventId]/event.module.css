@@ -1,7 +1,7 @@
 .page {
-  max-inline-size: 74rem;
+  max-inline-size: 70rem;
   margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 3rem;
+  padding: 1.5rem 1rem;
 }
 
 .back, .register, .copy {
@@ -110,6 +110,8 @@
   border-block-start: 1px solid var(--arcade-edge);
   white-space: pre-line;
   overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.625;
 }
 
 .facts dt, .description, .share p, .shareField label {
@@ -177,18 +179,28 @@
 }
 
 @media (min-width: 40rem) {
+  .page {
+    padding: 2.25rem 2rem;
+  }
+
   .facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 56rem) {
+  .hero {
+    display: grid;
+    align-items: center;
+    min-block-size: 25.75rem;
+  }
+
   .heading {
-    max-inline-size: min(40rem, 66%);
+    max-inline-size: min(40rem, 54%);
   }
 
   .poster {
-    max-inline-size: 45%;
-    opacity: 0.85;
+    max-inline-size: 60%;
+    opacity: 1;
   }
 }

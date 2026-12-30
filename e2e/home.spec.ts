@@ -44,8 +44,8 @@ test("active filters can be removed with the keyboard while keeping the other UR
   await expect(page).toHaveURL(/\/\?game=fixture-fighter&format=in_person$/);
   await expect(activeFilters.getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("article")).toHaveCount(14);
-  await expect(page.getByRole("link", { name: "Iscriviti: Torneo di prova a Roma" }))
-    .toHaveAttribute("href", /^\/go\/.+\?src=catalog&t=/);
+  await expect(page.getByRole("link", { name: "Dettagli torneo: Torneo di prova a Roma" }))
+    .toHaveAttribute("href", "/events/00000000-0000-4000-8000-000000000001");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 

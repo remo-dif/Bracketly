@@ -185,16 +185,56 @@
   margin-block-start: 1rem;
 }
 
-.card, .notice {
+.notice {
   padding: 1rem;
   overflow-wrap: anywhere;
 }
 
 .card {
+  --card-accent: var(--arcade-accent);
   block-size: 100%;
   display: flex;
   flex-direction: column;
-  border-inline-start: 0.22rem solid var(--arcade-accent);
+  border-inline-start: 0.1875rem solid var(--card-accent);
+  border-radius: 0.25rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.card[data-tone="1"] {
+  --card-accent: var(--secondary-accent);
+}
+
+.card[data-tone="2"] {
+  --card-accent: color-mix(in srgb, var(--secondary-accent), var(--arcade-text) 35%);
+}
+
+.cardBody {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  padding: 1rem;
+}
+
+.gameMark {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 7.7rem;
+  block-size: 6.75rem;
+  display: grid;
+  place-items: center end;
+  padding-inline-end: 0.75rem;
+  border-start-end-radius: 0.25rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent) 9%, transparent)),
+    repeating-linear-gradient(130deg, transparent 0 8px, color-mix(in srgb, var(--card-accent) 8%, transparent) 8px 9px);
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--card-accent) 44%, transparent);
+  font: italic 900 4rem / 1 var(--font-display);
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .cardHeader {
@@ -202,15 +242,16 @@
 }
 
 .game {
-  color: var(--arcade-accent);
-  font: 500 0.8rem / 1.4 var(--arcade-mono);
+  color: var(--card-accent);
+  font: 600 0.75rem / 1.4 var(--arcade-mono);
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
 
 .card h2 {
   margin-block-start: 0.25rem;
-  font: 800 clamp(1.85rem, 4vw, 2.45rem) / 1.05 var(--font-display);
+  font: 800 2.0625rem / 1 var(--font-display);
+  text-transform: uppercase;
 }
 
 .card h2 a:hover {
@@ -221,57 +262,69 @@
 .schedule {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.6rem;
-}
-
-.schedule time {
-  font-weight: 700;
-}
-
-.schedule span, .details, .description {
+  gap: 0.5rem 1.25rem;
   color: var(--arcade-muted);
-}
-
-.details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  margin-block-start: 0.4rem;
   font-size: 0.875rem;
 }
 
-.details li + li {
-  border-inline-start: 1px solid var(--border-subtle);
-  padding-inline-start: 0.5rem;
+.schedule li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
 }
 
-.description, .notice, .pagination {
+.schedule svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+.timeZone {
+  font-size: 0.75rem;
+}
+
+.notice, .pagination {
   margin-block-start: 0.75rem;
 }
 
-.description {
-  white-space: pre-line;
-}
-
 .cardFooter {
-  margin-block-start: auto;
-  padding-block-start: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-block-start: 1px solid var(--arcade-edge);
 }
 
-.registration {
+.formatBadge {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--signal-edge);
+  border-radius: 0.25rem;
+  color: var(--arcade-accent);
+  background: var(--signal-tint);
+  font: 600 0.75rem / 1.25 var(--arcade-mono);
+}
+
+.cardDetails {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-block-size: 3rem;
-  padding-inline: 0.85rem;
-  border-radius: var(--radius);
-  background: var(--arcade-accent);
-  color: var(--arcade-bg);
+  min-block-size: 2.75rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-.registration:hover, .actions button:hover {
+.cardDetails:hover {
+  border-color: var(--arcade-accent);
+  color: var(--arcade-accent);
+}
+
+.actions button:hover {
   background: var(--accent-hover);
 }
 
@@ -322,6 +375,26 @@
 
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 40rem) {
+  .cardBody, .cardFooter {
+    padding-inline: 1.5rem;
+  }
+
+  .cardBody {
+    padding-block-start: 1.25rem;
+  }
+
+  .card h2 {
+    font-size: 2.5rem;
+  }
+
+  .gameMark {
+    inline-size: 10rem;
+    padding-inline-end: 1.25rem;
+    font-size: 4.875rem;
   }
 }
 

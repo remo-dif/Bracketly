@@ -12,8 +12,9 @@ test("switches the catalog and event language while preserving links", async ({ 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("IT");
   await expect(page.getByRole("link", { name: "Reset filters" })).toHaveAttribute("href", "/en");
-  await page.getByRole("link", { name: "Torneo di prova a Roma", exact: true }).click();
-  await expect(page.getByLabel("Event link")).toHaveValue(`${baseURL}/en/events/${eventId}`);
+  await page.getByRole("link", { name: "Tournament details: Torneo di prova a Roma", exact: true }).click();
+  await expect(page).toHaveURL(`${baseURL}/en/events/${eventId}`);
+  await expect(page.getByLabel("Event link")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Register", exact: true })).toHaveAttribute(
     "href", new RegExp(`^/go/${eventId}\\?src=direct&t=`),
   );
