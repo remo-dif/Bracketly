@@ -5,6 +5,7 @@ import { appOrigin } from "@/auth/client";
 import { requestLocale, saveLocale } from "@/i18n/request";
 import { localizedCatalogPath } from "@/i18n/routing";
 import { serverAuth } from "@/auth/server";
+import { sessionChangeParam } from "@/auth/session-change";
 
 export async function signInWithDiscord() {
   const locale = await requestLocale();
@@ -28,5 +29,5 @@ export async function signOut() {
 
   const { error } = await auth.auth.signOut({ scope: "local" });
   if (error) redirect(localizedCatalogPath(locale, "/organizer?status=logout-failed"));
-  redirect(localizedCatalogPath(locale, "/"));
+  redirect(localizedCatalogPath(locale, `/?${sessionChangeParam}=signed-out`));
 }
