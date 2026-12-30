@@ -34,7 +34,7 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
       <>
         <ArcadeHeader area="catalog" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", publicEventPath(eventId))} />
         <main className={styles.page}>
-          <Link className={styles.back} href={localizedCatalogPath(locale, "/")}>{copy.backToCatalog}</Link>
+          <Link className={styles.back} href={localizedCatalogPath(locale, "/")}><span aria-hidden="true">←</span> {copy.backToCatalog}</Link>
           <h1>{copy.eventNotFound}</h1>
           <p role="alert">{copy.eventUnavailable}</p>
           <a href={localizedCatalogPath(locale, publicEventPath(eventId))}>{copy.retry}</a>
@@ -56,33 +56,29 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
     <>
       <ArcadeHeader area="catalog" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", publicEventPath(eventId))} />
       <main className={styles.page}>
-        <Link className={styles.back} href={localizedCatalogPath(locale, "/")} prefetch={false}>{copy.backToCatalog}</Link>
+        <Link className={styles.back} href={localizedCatalogPath(locale, "/")} prefetch={false}><span aria-hidden="true">←</span> {copy.backToCatalog}</Link>
         <header className={styles.hero} data-event-id={event.id} data-view-token={token} data-view-source="direct">
+          <VsPoster className={styles.poster} />
           <div className={styles.heading}>
             <p className={styles.game}>{event.games.name}</p>
             <h1>{event.title}</h1>
             <p className={styles.schedule}><time dateTime={event.starts_at}>{date}</time> · {event.time_zone}</p>
+            <ShareLink labels={{ eventLink: copy.eventLink, copy: copy.copy, copied: copy.copied, copyFailed: copy.copyFailed }}
+              href={origin ? new URL(path, origin).href : path} hint={copy.externalRegistration}>
+              <a className={styles.register} href={registrationPath(event.id, "direct", token, locale)}
+                referrerPolicy="no-referrer">{copy.register}<span aria-hidden="true">↗</span></a>
+            </ShareLink>
           </div>
-          <VsPoster className={styles.poster} />
         </header>
-        <div className={styles.content}>
-          <section className={styles.panel} aria-labelledby="event-details">
-            <h2 id="event-details">{copy.eventDetails}</h2>
-            <dl className={styles.facts}>
-              <div><dt>{copy.format}</dt><dd>{copy[event.format]}</dd></div>
-              <div><dt>{copy.country}</dt><dd>{regions.of(event.country_code) ?? event.country_code}</dd></div>
-              <div><dt>{copy.eventCapacity}</dt><dd>{copy.capacity(event.capacity)}</dd></div>
-            </dl>
-            <p className={styles.description}>{event.description}</p>
-          </section>
-          <aside className={styles.panel} aria-labelledby="join-event">
-            <h2 id="join-event">{copy.join}</h2>
-            <p>{copy.externalRegistration}</p>
-            <a className={styles.register} href={registrationPath(event.id, "direct", token, locale)}
-              referrerPolicy="no-referrer">{copy.register}<span aria-hidden="true">↗</span></a>
-            <ShareLink labels={{ eventLink: copy.eventLink, copy: copy.copy, copied: copy.copied, copyFailed: copy.copyFailed }} href={origin ? new URL(path, origin).href : path} />
-          </aside>
-        </div>
+        <section className={styles.panel} aria-labelledby="event-details">
+          <h2 id="event-details">{copy.eventDetails}</h2>
+          <dl className={styles.facts}>
+            <div><dt>{copy.country}</dt><dd>{regions.of(event.country_code) ?? event.country_code}</dd></div>
+            <div><dt>{copy.format}</dt><dd>{copy[event.format]}</dd></div>
+            <div><dt>{copy.eventCapacity}</dt><dd>{copy.capacity(event.capacity)}</dd></div>
+          </dl>
+          <p className={styles.description}>{event.description}</p>
+        </section>
       </main>
       {token && <CatalogViewTracker key={event.id} />}
     </>

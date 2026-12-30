@@ -18,6 +18,7 @@ test("guests can share an event and register through its tracked redirect", asyn
   });
 
   const link = page.getByRole("link", { name: "Iscriviti", exact: true });
+  await expect(link).toBeInViewport();
   await expect(link).toHaveAttribute("href", new RegExp(`^/go/${id}\\?src=direct&t=`));
   const href = await link.getAttribute("href");
   if (!href) throw new Error("Missing registration link.");
@@ -27,6 +28,22 @@ test("guests can share an event and register through its tracked redirect", asyn
   await expect.poll(metrics).toContainEqual({
     kind: "click", event_id: id, src: "direct", visitor_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
   });
+});
+
+test("the English tournament details expose sharing and tracked registration at 360 px", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const url = `${baseURL}/en/events/${id}`;
+  await page.goto(url);
+  await expect(page.getByRole("heading", { name: "Tournament details" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Register", exact: true })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Register", exact: true })).toHaveAttribute(
+    "href", new RegExp(`^/go/${id}\\?src=direct&t=.+&lang=en$`),
+  );
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("status")).toHaveText("Link copied.");
+  await expect(page.getByLabel("Event link")).toHaveValue(url);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("unknown event IDs do not expose a registration action", async ({ page }) => {

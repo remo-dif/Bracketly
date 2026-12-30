@@ -7,6 +7,7 @@ import type { EventValues } from "@/events/form-state";
 import { countryCodes, formatLocalStart, timeZones } from "@/events/validation.mts";
 import { getEventCopy } from "@/i18n/events";
 import { getCatalogCopy } from "@/i18n/catalog";
+import { getAuthMessages } from "@/i18n/auth.mts";
 import type { CatalogLocale } from "@/i18n/routing";
 import { saveEvent } from "./actions";
 import { EventForm } from "./event-form";
@@ -81,10 +82,14 @@ export async function Editor({ id }: { id?: string }) {
   }
 
   return (
-    <main className={styles.page}>
-      <a className="underline" href={back}>{copy.back}</a>
-      <h1>{copy.edit}</h1>
-      {form}
+    <main className={styles.editPage} lang={locale}>
+      <a className={styles.createBack} href={back}><span aria-hidden="true">←</span> {copy.back}</a>
+      <header className={styles.editHeading}>
+        <p>{getAuthMessages(locale).organizer}</p>
+        <h1>{copy.edit}</h1>
+        {row && <p className={styles.editEventTitle}>{row.title}</p>}
+      </header>
+      <div className={styles.editPanel}>{form}</div>
     </main>
   );
 }
