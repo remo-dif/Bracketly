@@ -1,6 +1,7 @@
 import { preferredLocale } from "@/i18n/request";
 import { localizedCatalogPath } from "@/i18n/routing";
 import { serverAuth } from "@/auth/server";
+import { sessionNoticePath } from "@/auth/session-notice";
 import { getAuthMessages } from "@/i18n/auth.mts";
 
 function callbackRedirect(path: string) {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
       { display_name: displayName },
       { onConflict: "user_id", ignoreDuplicates: true },
     );
-    if (!organizerError) return redirectTo("/organizer");
+    if (!organizerError) return redirectTo(await sessionNoticePath("/organizer", "signed-in"));
   }
 
   await auth.auth.signOut({ scope: "local" });

@@ -68,6 +68,23 @@ createServer(async (request, response) => {
   }
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
+  if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "pkce") {
+    const { auth_code, code_verifier } = await readJson(request);
+    if (auth_code !== "tab-sync-fixture" || !code_verifier) return response.writeHead(400).end();
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: user.id, exp })}.Zml4dHVyZQ`;
+    return respond(response, {
+      access_token: token, refresh_token: "tab-sync-fixture", expires_at: exp,
+      expires_in: 3600, token_type: "bearer", user: { ...user, user_metadata: {} },
+    });
+  }
+  if (pathname === "/auth/v1/logout" && request.method === "POST") {
+    return response.writeHead(204).end();
+  }
+  if (pathname === "/rest/v1/users" && request.method === "POST") {
+    return response.writeHead(201).end();
+  }
   if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "refresh_token") {
     const { refresh_token } = await readJson(request);
     if (refresh_token === "expired-fixture") {
