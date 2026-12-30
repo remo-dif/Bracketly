@@ -7,7 +7,7 @@ export const reportCopy = {
   pending: "Da dichiarare",
   missing: "Non disponibile",
   note: "Nota (facoltativa)",
-  help: "Indica quanti iscritti attribuisci a Bracketly.",
+  help: "Inserisci 0 se Bracketly non ha portato iscritti.",
   noteHelp: "Usa al massimo 500 caratteri. Evita nomi o altri dati personali.",
   title: "Report iscritti",
   create: "Compila report",
@@ -42,7 +42,7 @@ export const reportCopy = {
 const english: typeof reportCopy = {
   views: "Views",
   note: "Note (optional)",
-  help: "Enter the number of registrations you attribute to Bracketly.",
+  help: "Enter 0 if Bracketly brought no registrations.",
   noteHelp: "Use up to 500 characters. Avoid names or other personal data.",
   title: "Registration report",
   submit: "Submit report",

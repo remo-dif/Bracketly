@@ -43,16 +43,15 @@ export function ReportForm({ action, initial, copy, submitLabel }: {
   return (
     <form action={formAction} className={styles.reportForm}>
       <div className={styles.panel}>
-        {state.message && <p role="alert" ref={summary} tabIndex={-1}>{state.message}</p>}
         <fieldset key={state.attempt} disabled={pending}>
           <div className={styles.field}>
             <label htmlFor="declared-count">{copy.declared}</label>
             <input required id="declared-count" name="count" type="number" step={1} min={0} max={2147483647}
               defaultValue={state.count} aria-invalid={state.countError ? true : undefined}
               aria-describedby={state.countError ? "count-help count-error" : "count-help"} />
-            <p id="count-help" className={styles.muted}>{copy.help}</p>
             {state.countError && <p id="count-error">{state.countError}</p>}
           </div>
+          <p id="count-help" className={styles.muted}>{copy.help}</p>
           <div className={styles.field}>
             <label htmlFor="report-note">{copy.note}</label>
             <textarea id="report-note" name="note" rows={4} maxLength={500}
@@ -66,6 +65,7 @@ export function ReportForm({ action, initial, copy, submitLabel }: {
           <button className={styles.save} disabled={pending} type="submit">
             {pending ? copy.saving : submitLabel}<span aria-hidden="true">→</span>
           </button>
+          {state.message && <p role="alert" ref={summary} tabIndex={-1}>{state.message}</p>}
         </div>
       </div>
       <ReportCount confirmedCount={initial.count} copy={copy} />

@@ -26,6 +26,17 @@ test("syncs Discord login and logout across Italian and English tabs", async ({ 
   await lateTab.goto("/en/login");
   await expect(lateTab).toHaveURL(`${baseURL}/en/organizer`);
 
+  await otherTab.setViewportSize({ width: 360, height: 800 });
+  await otherTab.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Tournaments" }).click();
+  await expect(otherTab).toHaveURL(`${baseURL}/en`);
+  const organizerArea = otherTab.getByRole("link", { name: "Organizer area", exact: true });
+  await expect(organizerArea).toHaveAttribute("href", "/en/organizer");
+  await otherTab.getByRole("link", { name: "Tournament details: Torneo di prova a Roma", exact: true }).click();
+  await expect(otherTab).toHaveURL(/\/en\/events\//);
+  await organizerArea.click();
+  await expect(otherTab).toHaveURL(`${baseURL}/en/organizer`);
+  await expect(otherTab.getByRole("button", { name: "Sign out" })).toBeVisible();
+
   await page.getByRole("button", { name: "Esci", exact: true }).click();
   await expect(page).toHaveURL(`${baseURL}/`);
   await expect(otherTab).toHaveURL(`${baseURL}/en/login`);
