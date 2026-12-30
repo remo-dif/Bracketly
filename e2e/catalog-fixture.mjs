@@ -43,7 +43,8 @@ async function readJson(request) {
 
 const reportEventId = "00000000-0000-4000-8000-000000000421";
 const lockedEventId = "00000000-0000-4000-8000-000000000422";
-let report = null;
+const failedReportMarker = Buffer.from("report-write-down").toString("base64url");
+const reports = new Map([[failedReportMarker, { note: "Confirmed fixture", count: 0 }]]);
 const respond = (response, body) => response.setHeader("Content-Type", "application/json").end(JSON.stringify(body));
 
 createServer(async (request, response) => {
@@ -68,6 +69,8 @@ createServer(async (request, response) => {
   }
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
+  const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const report = reports.get(dashboardMarker);
   if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "pkce") {
     const { auth_code, code_verifier } = await readJson(request);
     if (auth_code !== "tab-sync-fixture" || !code_verifier) return response.writeHead(400).end();
@@ -113,19 +116,18 @@ createServer(async (request, response) => {
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
-    const dashboardMarker = request.headers.authorization?.split(".").at(-1);
     const dashboardStatus = dashboardMarker ? dashboardStatuses.get(dashboardMarker) : 200;
     if (pathname.endsWith("organizer_dashboard") && dashboardStatus && dashboardStatus !== 200) {
       response.writeHead(dashboardStatus).end();
       return;
     }
     if (pathname.endsWith("save_registration_report")) {
-      if (dashboardMarker === Buffer.from("report-write-down").toString("base64url")) {
+      if (dashboardMarker === failedReportMarker) {
         return response.writeHead(503).end();
       }
       if (args.target_event !== reportEventId) return response.writeHead(403).end();
-      const first = report === null;
-      report = { note: args.report_note, count: args.report_count };
+      const first = !report;
+      reports.set(dashboardMarker, { note: args.report_note, count: args.report_count });
       return respond(response, first);
     }
     if (publishing) {
