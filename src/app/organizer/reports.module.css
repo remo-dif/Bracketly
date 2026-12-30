@@ -46,6 +46,10 @@
   justify-items: start;
 }
 
+.reportCount {
+  overflow-wrap: anywhere;
+}
+
 .reportForm fieldset, .field {
   display: grid;
   gap: 0.35rem;

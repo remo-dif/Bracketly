@@ -14,7 +14,7 @@ export default async function ReportPage({ params }: PageProps<"/organizer/event
   const { auth, locale } = await requireOrganizer();
   const reportCopy = getReportCopy(locale);
   const catalogCopy = getCatalogCopy(locale);
-  const { declared, help, note, noteHelp, saving, save } = reportCopy;
+  const { declared, help, note, noteHelp, pending, saving, save } = reportCopy;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -36,7 +36,7 @@ export default async function ReportPage({ params }: PageProps<"/organizer/event
         <>
           <h2>{event.title}</h2>
           {event.reportOpen ? (
-            <ReportForm copy={{ declared, help, note, noteHelp, saving, save }} action={saveReport.bind(null, id)} initial={{
+            <ReportForm copy={{ declared, help, note, noteHelp, pending, saving, save }} action={saveReport.bind(null, id)} initial={{
               count: event.declaredCount === null ? "" : String(event.declaredCount),
               note: event.note,
               attempt: 0,

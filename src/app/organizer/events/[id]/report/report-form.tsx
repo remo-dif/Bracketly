@@ -1,14 +1,34 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import type { reportCopy } from "@/i18n/reports";
 import styles from "../../../reports.module.css";
 import type { ReportState } from "./actions";
 
+type ReportFormCopy = Pick<typeof reportCopy,
+  "declared" | "help" | "note" | "noteHelp" | "pending" | "saving" | "save">;
+
+function ReportCount({ confirmedCount, copy }: {
+  confirmedCount: string;
+  copy: ReportFormCopy;
+}) {
+  const { pending, data } = useFormStatus();
+  const submittedCount = data?.get("count");
+  const count = pending && typeof submittedCount === "string" ? submittedCount : confirmedCount;
+
+  return (
+    <p className={styles.reportCount} role="status" aria-atomic="true">
+      {count ? <>{copy.declared} <strong>{count}</strong></> : copy.pending}
+      {pending && <span className={styles.muted}> · {copy.saving}</span>}
+    </p>
+  );
+}
+
 export function ReportForm({ action, initial, copy }: {
   action: (previous: ReportState, data: FormData) => Promise<ReportState>;
   initial: ReportState;
-  copy: Pick<typeof reportCopy, "declared" | "help" | "note" | "noteHelp" | "saving" | "save">;
+  copy: ReportFormCopy;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
   const summary = useRef<HTMLParagraphElement>(null);
@@ -17,7 +37,8 @@ export function ReportForm({ action, initial, copy }: {
   }, [state.attempt]);
 
   return (
-    <form action={formAction} className={styles.reportForm} aria-busy={pending}>
+    <form action={formAction} className={styles.reportForm}>
+      <ReportCount confirmedCount={initial.count} copy={copy} />
       {state.message && <p role="alert" ref={summary} tabIndex={-1}>{state.message}</p>}
       <fieldset key={state.attempt} disabled={pending}>
         <div className={styles.field}>
@@ -37,7 +58,7 @@ export function ReportForm({ action, initial, copy }: {
           {state.noteError && <p id="note-error">{state.noteError}</p>}
         </div>
       </fieldset>
-      <button className="auth-button" disabled={pending} type="submit">{pending ? copy.saving : copy.save}</button>
+      <button className="auth-button" disabled={pending} type="submit">{copy.save}</button>
     </form>
   );
 }

@@ -53,6 +53,38 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
 });
 
+test("a report previews the submitted count and rolls back after a failed save", async ({ context, page, baseURL }) => {
+  await signInFixture(context, baseURL!, Buffer.from("report-write-down").toString("base64url"));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000421/report");
+  const status = page.getByRole("status");
+  const confirmed = await status.innerText();
+  const count = page.getByLabel("Reported registrations");
+  const note = page.getByLabel("Note (optional)");
+  const save = page.getByRole("button", { name: "Save report" });
+
+  const responseGate = Promise.withResolvers<void>();
+  await page.route(page.url(), async (route) => {
+    if (route.request().method() === "POST") await responseGate.promise;
+    await route.continue();
+  });
+  await count.fill("42");
+  await note.fill("Keep this draft");
+  try {
+    await save.click();
+    await expect(status).toHaveText("Reported registrations 42 · Saving…");
+    await expect(save).toBeDisabled();
+  } finally {
+    responseGate.resolve();
+  }
+
+  await expect(page.locator("form").getByRole("alert")).toHaveText("The report could not be saved. Try again.");
+  await expect(status).toHaveText(confirmed);
+  await expect(count).toHaveValue("42");
+  await expect(note).toHaveValue("Keep this draft");
+  await expect(save).toBeEnabled();
+});
+
 test("a temporary organizer dashboard failure offers a retry", async ({ context, page, baseURL, request }) => {
   const marker = Buffer.from("dashboard-retry").toString("base64url");
   const control = `http://127.0.0.1:3101/control/dashboard-status?marker=${marker}`;
