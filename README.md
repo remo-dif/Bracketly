@@ -173,6 +173,8 @@ Run `npm test`, `npx supabase test db`, `npm run build` and `npm run test:e2e` t
 
 Reports open at the start of the next calendar date in the event's IANA timezone. The database enforces ownership and eligibility for both submission and corrections. Notes are private to the organizer and should contain no personal data. Declared registrations are self-reported and independent of the tracked click count.
 
+The report form previews the submitted count immediately and labels it as saving. A failed save restores the last confirmed count in the summary and keeps the submitted values editable for retry. A successful save returns to the dashboard with the server-confirmed count. To verify the pending and rollback states with local fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`.
+
 The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
 
 The organizer dashboard uses a compact Figma-inspired VS banner with **Nuovo evento** as its primary action. At desktop width, event identity, metrics and actions align in rows. On narrow screens, the same content stacks without horizontal scrolling. The list header shows how many events and outstanding reports are on the current page. Use that summary to locate reports ready for submission. The figures never imply live seat occupancy or registration availability.

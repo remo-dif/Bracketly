@@ -120,6 +120,9 @@ createServer(async (request, response) => {
       return;
     }
     if (pathname.endsWith("save_registration_report")) {
+      if (dashboardMarker === Buffer.from("report-write-down").toString("base64url")) {
+        return response.writeHead(503).end();
+      }
       if (args.target_event !== reportEventId) return response.writeHead(403).end();
       const first = report === null;
       report = { note: args.report_note, count: args.report_count };
