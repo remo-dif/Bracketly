@@ -1,6 +1,8 @@
 import { requestLocale } from "@/i18n/request";
 import { localizedCatalogPath } from "@/i18n/routing";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { serverAuth } from "@/auth/server";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { ArcadeHeader, VsPoster } from "../arcade-brand";
 import { signInWithDiscord } from "./actions";
@@ -11,6 +13,11 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const locale = await requestLocale();
   const authMessages = getAuthMessages(locale);
   const { status } = await searchParams;
+  if (!status) {
+    const auth = await serverAuth();
+    const result = await auth?.auth.getUser();
+    if (result?.data.user && !result.error) redirect(localizedCatalogPath(locale, "/organizer"));
+  }
   const organizerUnavailable = status === "organizer-unavailable";
   const message = status === "failed" ? authMessages.failed
     : status === "unavailable" ? authMessages.unavailable

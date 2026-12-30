@@ -1,6 +1,8 @@
 export const sessionChangeParam = "session-change";
 export const sessionChannel = "bracketly:session";
 
-export function isSessionChange(value: unknown): value is "signed-in" | "signed-out" {
+export type SessionChange = "signed-in" | "signed-out";
+
+export function isSessionChange(value: unknown): value is SessionChange {
   return value === "signed-in" || value === "signed-out";
 }
