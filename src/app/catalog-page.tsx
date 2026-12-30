@@ -50,7 +50,7 @@ function CatalogFilterForm({ filters, games, locale }: FilterProps) {
         <label>
           {copy.game}
           <FilterSelect name="game" value={filters.game}>
-            <option value="">{copy.all}</option>
+            <option value="">{copy.allGames}</option>
             {unknownGame && <option value={filters.game}>{filters.game}</option>}
             {games.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
           </FilterSelect>
@@ -58,14 +58,14 @@ function CatalogFilterForm({ filters, games, locale }: FilterProps) {
         <label>
           {copy.country}
           <FilterSelect name="country" value={filters.country}>
-            <option value="">{copy.all}</option>
+            <option value="">{copy.allCountries}</option>
             {countryOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </FilterSelect>
         </label>
         <label>
           {copy.format}
           <FilterSelect name="format" value={filters.format}>
-            <option value="">{copy.all}</option>
+            <option value="">{copy.allFormats}</option>
             <option value="online">{copy.online}</option>
             <option value="in_person">{copy.in_person}</option>
           </FilterSelect>
@@ -139,7 +139,11 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
   }
 
   return (
-    <>
+    <section aria-labelledby="catalog-results">
+      <header className={styles.resultsHeading}>
+        <h2 id="catalog-results">{copy.upcoming}</h2>
+        <p>{copy.tournamentCount(events.length, hasNext || filters.page > 1)}</p>
+      </header>
       {events.length ? (
         <ul className={styles.cards} role="list">
           {events.map((event) => {
@@ -155,7 +159,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
                     <span className={styles.gameMark} aria-hidden="true">{gameMark}</span>
                     <header className={styles.cardHeader}>
                       <p className={styles.game}>{event.games.name}</p>
-                      <h2><Link href={detailsHref} prefetch={false}>{event.title}</Link></h2>
+                      <h3><Link href={detailsHref} prefetch={false}>{event.title}</Link></h3>
                     </header>
                     <ul className={styles.schedule} role="list">
                       <li>
@@ -192,7 +196,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
           {hasNext && <a href={localizedCatalogPath(locale, catalogPageUrl(filters, filters.page + 1))}>{copy.next}</a>}
         </nav>
       )}
-    </>
+    </section>
   );
 }
 
@@ -203,10 +207,13 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
     <div className={styles.shell}>
       <ArcadeHeader area="catalog" locale={locale} alternateHref={localizedCatalogPath(alternate, catalogPageUrl(filters, filters.page))} />
       <main className={styles.main}>
-        <div className={styles.hero}>
-          <h1>{copy.titleLead} <em>{copy.titleAccent}</em></h1>
+        <header className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <p className={styles.heroKicker}>{copy.heroKicker}</p>
+            <h1>{copy.titleLead} <span>{copy.titleSubject}</span> <em>{copy.titleAccent}</em></h1>
+          </div>
           <VsPoster className={styles.poster} />
-        </div>
+        </header>
         <CatalogFiltersSection filters={filters} locale={locale} />
         <CatalogResults filters={filters} locale={locale} />
       </main>

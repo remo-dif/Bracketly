@@ -1,6 +1,11 @@
 export const catalogCopy = {
-  titleAccent: "tornei",
-  titleLead: "Prossimi",
+  titleAccent: "in Italia",
+  titleLead: "Tornei di",
+  titleSubject: "picchiaduro",
+  heroKicker: "La scena italiana",
+  upcoming: "Prossimi tornei",
+  tournamentCount: (count: number, paginated: boolean) =>
+    `${count.toLocaleString("it", { minimumIntegerDigits: 2 })} ${count === 1 ? "torneo" : "tornei"}${paginated ? " in questa pagina" : ""}`,
   navigation: "Navigazione principale",
   navTournaments: "Tornei",
   themeLabel: "Tema",
@@ -16,7 +21,9 @@ export const catalogCopy = {
   country: "Paese",
   format: "Formato",
   date: "Data dell’evento",
-  all: "Tutti",
+  allGames: "Tutti i giochi",
+  allCountries: "Tutti i paesi",
+  allFormats: "Tutti i formati",
   apply: "Applica filtri",
   reset: "Azzera filtri",
   unavailable: "Il catalogo non è disponibile al momento.",
@@ -52,7 +59,10 @@ export { localizedCatalogPath, type CatalogLocale } from "./routing";
 import type { CatalogLocale } from "./routing";
 
 const englishCopy: typeof catalogCopy = {
-  titleAccent: "tournaments", titleLead: "Upcoming",
+  titleAccent: "in Italy", titleLead: "Fighting game", titleSubject: "tournaments",
+  heroKicker: "The Italian scene", upcoming: "Upcoming tournaments",
+  tournamentCount: (count, paginated) =>
+    `${count.toLocaleString("en", { minimumIntegerDigits: 2 })} ${count === 1 ? "tournament" : "tournaments"}${paginated ? " on this page" : ""}`,
   navigation: "Main navigation", navTournaments: "Tournaments",
   themeLabel: "Theme", themeSystem: "System (auto)",
   themeLight: "Light", themeDark: "Dark", themeMidnight: "Midnight",
@@ -60,7 +70,8 @@ const englishCopy: typeof catalogCopy = {
   removeFilter: (filter, value) => `Remove filter ${filter}: ${value}`,
   detailsFor: (title) => `Tournament details: ${title}`,
   filters: "Filter tournaments", game: "Game", country: "Country",
-  format: "Format", date: "Event date", all: "All",
+  format: "Format", date: "Event date",
+  allGames: "All games", allCountries: "All countries", allFormats: "All formats",
   apply: "Apply filters", reset: "Reset filters",
   unavailable: "The catalog is currently unavailable.", retry: "Try again",
   gamesUnavailable: "The list of games is currently unavailable.",
