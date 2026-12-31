@@ -13,7 +13,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const locale = await requestLocale();
   const authMessages = getAuthMessages(locale);
   const { status } = await searchParams;
-  if (!status) {
+  if (!status || status === "failed") {
     const auth = await serverAuth();
     const result = await auth?.auth.getUser();
     if (result?.data.user && !result.error) redirect(localizedCatalogPath(locale, "/organizer"));

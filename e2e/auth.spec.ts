@@ -79,13 +79,27 @@ async function setFixtureSession(
 }
 
 for (const language of [
-  { prefix: "", expired: "La sessione è scaduta.", unavailable: "L’area organizzatore è temporaneamente indisponibile.",
+  { prefix: "", failed: "Accesso interrotto. Riprova con Discord.", expired: "La sessione è scaduta.", unavailable: "L’area organizzatore è temporaneamente indisponibile.",
     signIn: "Accedi con Discord", retry: "Riprova", organizer: "Area organizzatore" },
-  { prefix: "/en", expired: "Your session has expired.", unavailable: "The organizer area is temporarily unavailable.",
+  { prefix: "/en", failed: "Sign-in was interrupted. Try again with Discord.", expired: "Your session has expired.", unavailable: "The organizer area is temporarily unavailable.",
     signIn: "Sign in with Discord", retry: "Try again", organizer: "Organizer area" },
 ]) {
   const { prefix } = language;
   const locale = prefix ? "EN" : "IT";
+
+  test(`a failed Discord sign-in URL recovers a valid session in ${locale}`, async ({ page, context, baseURL }) => {
+    const failedLogin = `${baseURL}${prefix}/login?status=failed`;
+    await page.goto(failedLogin);
+    await expect(page).toHaveURL(failedLogin);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(language.failed);
+    await expect(page.getByRole("button", { name: language.signIn })).toBeVisible();
+
+    await setFixtureSession(context, baseURL!, "healthy");
+    await page.reload();
+    await expect(page).toHaveURL(`${baseURL}${prefix}/organizer`);
+    await expect(page.getByRole("heading", { name: language.organizer })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert").filter({ hasText: language.failed })).toHaveCount(0);
+  });
 
   test(`an expired organizer session asks for Discord sign-in in ${locale}`, async ({ page, context, baseURL }) => {
     await setFixtureSession(context, baseURL!, "expired");
