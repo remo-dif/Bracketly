@@ -244,3 +244,64 @@
     justify-self: start;
   }
 }
+
+.hero h1 span {
+  color: var(--primary);
+}
+
+.heroDescription {
+  max-inline-size: 40ch;
+  margin-block-start: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.impact h2 {
+  margin-block-end: 0.75rem;
+}
+
+.dashboardBody {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+}
+
+.section, .insights {
+  min-inline-size: 0;
+  margin-block-start: 0;
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.sectionHeader, .insights {
+  padding: clamp(0.9rem, 2.3vw, 1.35rem);
+}
+
+.events, .notice {
+  border: 0;
+  border-block-start: 1px solid var(--arcade-edge);
+  border-radius: 0;
+  background: transparent;
+}
+
+.insights h2 {
+  margin-block-end: 0.5rem;
+  font: 800 1.6rem / 1.1 var(--font-display);
+}
+
+.pagination {
+  padding-inline: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .poster {
+    max-block-size: 12rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .dashboardBody:has(.insights) {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+}

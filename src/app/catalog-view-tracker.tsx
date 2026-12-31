@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-export function CatalogViewTracker() {
+export function CatalogViewTracker({ credentials }: { credentials: "same-origin" | "omit" }) {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     const remaining = new Set(document.querySelectorAll<HTMLElement>("[data-view-token][data-event-id]"));
@@ -17,7 +17,7 @@ export function CatalogViewTracker() {
       if (observed.length) {
         void fetch("/api/event-views", {
           method: "POST",
-          credentials: "omit",
+          credentials,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(observed),
           keepalive: true,
@@ -40,7 +40,7 @@ export function CatalogViewTracker() {
       observer.disconnect();
       document.removeEventListener("visibilitychange", observeVisiblePage);
     };
-  }, []);
+  }, [credentials]);
 
   return null;
 }

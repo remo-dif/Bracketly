@@ -58,3 +58,19 @@ is Preview and its Git branch is `dev`. Load the authenticated catalog and
 inspect its HTML response in DevTools Network. On a cache miss, look for
 `dub1` in the response's `x-vercel-id` and compare the document's TTFB
 across several reloads.
+
+### Verify dev Preview view tracking and the organizer dashboard
+
+The catalog and public event detail forward same-origin cookies on view requests in the Vercel Preview of the dev branch so Deployment Protection can recognize the authorized browser. Other deployments omit cookies for view requests. Bracketly does not set a tracking cookie.
+
+Run the fixture suites after a local build. In PowerShell, rerun tracking with the simulated Preview settings.
+
+```powershell
+npm run test:e2e -- e2e/tracking.spec.ts e2e/reports.spec.ts
+$env:VERCEL_ENV = 'preview'
+$env:VERCEL_GIT_COMMIT_REF = 'dev'
+npm run test:e2e -- e2e/tracking.spec.ts
+Remove-Item Env:VERCEL_ENV, Env:VERCEL_GIT_COMMIT_REF
+```
+
+On an authorized dev Preview, open the catalog and a tournament detail. Scroll the tracked content into view and check that each POST to /api/event-views returns 204. Compare the organizer dashboard with the Figma layout at 360 px in Italian and English. Check the hero, totals, event actions and the metrics help panel. The totals cover the current page, and a confirmed zero is distinct from a missing report.

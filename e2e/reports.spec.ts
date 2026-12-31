@@ -135,6 +135,7 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await expect(page.getByRole("link", { name: "New event" })).toHaveAttribute("href", "/en/organizer/events/new");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Report saved.");
+  await expect(page.getByRole("complementary", { name: "How to read the data" })).toBeVisible();
   const summary = page.getByRole("region", { name: "Results for events on this page" });
   await expect(summary).toContainText("Registrations attributed to Bracketly");
   await expect(summary).toContainText("Registration clicks");
@@ -149,6 +150,7 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await page.getByRole("link", { name: "Italiano" }).click();
   await expect(page).toHaveURL(`${baseURL}/organizer?status=report-saved`);
   await expect(page.getByRole("heading", { name: "Area organizzatore" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Come leggere i dati" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
