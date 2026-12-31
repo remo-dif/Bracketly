@@ -50,16 +50,17 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
     <main className={styles.page} lang={locale}>
       <header className={styles.hero}>
         <div className={styles.heroContent}>
+          <p className={styles.kicker}>{reportCopy.dashboardKicker}</p>
           <h1>{authMessages.organizer.slice(0, titleAccent)} <span>{authMessages.organizer.slice(titleAccent + 1)}</span></h1>
           <p className={styles.heroDescription}>{reportCopy.dashboardIntro}</p>
-          <div className={styles.heroActions}>
-            <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
-              <span aria-hidden="true">+</span> {eventCopy.create}
-            </a>
-            <form action={signOut}>
-              <button className={styles.logout} type="submit">{authMessages.logout}</button>
-            </form>
-          </div>
+        </div>
+        <div className={styles.heroActions}>
+          <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
+            <span aria-hidden="true">+</span> {eventCopy.create}
+          </a>
+          <form action={signOut}>
+            <button className={styles.logout} type="submit">{authMessages.logout}</button>
+          </form>
         </div>
         <VsPoster className={styles.poster} />
       </header>
@@ -72,12 +73,20 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
         <section className={styles.impact} aria-labelledby="reach-summary">
           <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
           <dl className={styles.impactMetrics}>
-            <div><dt>{reportCopy.views}</dt><dd>{number.format(totals.views)}</dd></div>
-            <div><dt>{reportCopy.clicks}</dt><dd>{number.format(totals.clicks)}</dd></div>
             <div className={styles.impactReported}>
               <dt>{reportCopy.attributed}</dt>
-              <dd>{totals.reports ? number.format(totals.declared) : reportCopy.noDeclarations}</dd>
+              <dd className={totals.reports ? styles.metricValue : `${styles.metricValue} ${styles.noReport}`}>
+                {totals.reports ? number.format(totals.declared) : reportCopy.noDeclarations}
+              </dd>
               <dd className={styles.coverage}>{reportCopy.reportedEvents(totals.reports, events.length)}</dd>
+            </div>
+            <div>
+              <dt>{reportCopy.views}</dt>
+              <dd className={styles.metricValue}>{number.format(totals.views)}</dd>
+            </div>
+            <div>
+              <dt>{reportCopy.clicks}</dt>
+              <dd className={styles.metricValue}>{number.format(totals.clicks)}</dd>
             </div>
           </dl>
         </section>
@@ -110,22 +119,26 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
               {events.map((event) => (
                 <li key={event.id}>
                   <article className={styles.card}>
-                    <header className={styles.eventHeading}>
-                      <h3>{event.title}</h3>
-                      <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
-                    </header>
-                    <dl className={styles.metrics}>
-                      <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
-                      <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
-                      <div className={styles.declared}><dt>{reportCopy.declared}</dt>
-                        <dd className={event.declared_count === null ? styles.missing : undefined}>
-                          {event.declared_count === null
-                            ? event.report_open ? reportCopy.pending : reportCopy.missing
-                            : number.format(event.declared_count)}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className={styles.actions}>
+                    <div className={styles.cardContent}>
+                      <header className={styles.eventHeading}>
+                        <h3>{event.title}</h3>
+                        <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
+                      </header>
+                      <dl className={styles.metrics}>
+                        <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
+                        <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
+                        <div><dt>{reportCopy.declared}</dt>
+                          <dd className={event.declared_count === null ? styles.missing : undefined}>
+                            {event.declared_count === null
+                              ? event.report_open ? reportCopy.pending : reportCopy.missing
+                              : number.format(event.declared_count)}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <footer className={styles.actions}>
+                      <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
+                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
                       {event.report_open ? (
                         <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
                           className={styles.reportAction}
@@ -133,9 +146,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                           {event.declared_count === null ? reportCopy.create : reportCopy.edit}
                         </a>
                       ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-                      <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
-                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
-                    </div>
+                    </footer>
                   </article>
                 </li>
               ))}

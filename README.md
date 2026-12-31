@@ -339,6 +339,18 @@ Every corrected sample had zero measured primary-action movement and no
 horizontal overflow. Playwright attaches the individual measurements and
 prints them in benchmark mode.
 
+### Organizer dashboard layout
+
+The dashboard follows the Figma organizer layout with a compact hero, attributed
+registrations as the first metric, and separate cards with an action footer.
+On mobile the publish button spans the hero, metric summaries stack, and each
+event keeps its metrics together. Summary totals apply to events on the current
+dashboard page. The view uses the existing report and event data.
+
+After a local build, run
+`npm run test:e2e -- e2e/reports.spec.ts e2e/dashboard-contrast.spec.ts e2e/mobile-cls.spec.ts`
+to check localized layout, report actions, contrast, and mobile layout stability.
+
 ### Organizer dashboard contrast
 
 The hero description and sign-out control use a dashboard-specific foreground
