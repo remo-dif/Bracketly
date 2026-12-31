@@ -280,6 +280,42 @@ Run `npm run build`, then `npm run test:e2e -- e2e/home.spec.ts
 e2e/catalog-language.spec.ts`. Use the catalog benchmark described above to
 repeat the layout-shift comparison.
 
+### Mobile organizer and event detail layout check
+
+At narrow widths, the organizer heading uses two explicit lines with room for
+the display font and its fallback. The public event hero uses system fonts
+because organizer-supplied titles can wrap unpredictably when fonts swap.
+
+Build with `npm run build`, then run the Playwright regression with local HTTP
+fixtures. To repeat the seven-sample benchmark in PowerShell, run:
+
+```powershell
+$env:MOBILE_CLS_BENCHMARK = '1'
+npm run test:e2e -- e2e/mobile-cls.spec.ts --workers=1 --reporter=list
+Remove-Item Env:MOBILE_CLS_BENCHMARK
+```
+
+The test holds webfont responses until the primary action is rendered with
+fallback fonts, releases them, then checks the largest initial layout-shift
+session window, action position and horizontal overflow. Without the benchmark
+flag, the regression runs one fresh browser context per scenario.
+
+The table reports median initial CLS before and after the fix, using seven
+fresh contexts per cell, Chromium 161.0.8219.4 on Windows, production builds,
+an 800 px viewport height and local fixtures. The baseline is `493c856`.
+These are controlled lab measurements.
+
+| Route | 320 px | 360 px | 390 px |
+| --- | ---: | ---: | ---: |
+| Organizer IT | 0.0345 → 0.0106 | 0.0363 → 0.0062 | 0.0376 → 0.0063 |
+| Organizer EN | 0.1075 → 0.0053 | 0.1542 → 0.0062 | 0.1594 → 0.0063 |
+| Event detail IT | 0.0534 → 0.0118 | 0.0542 → 0.0127 | 0.0529 → 0.0127 |
+| Event detail EN | 0.0292 → 0.0037 | 0.1409 → 0.0036 | 0.0380 → 0.0127 |
+
+Every corrected sample had zero measured primary-action movement and no
+horizontal overflow. Playwright attaches the individual measurements and
+prints them in benchmark mode.
+
 ### Publication browser tests
 
 Run `npm run build` and then `npm run test:e2e -- e2e/new-event.spec.ts`.

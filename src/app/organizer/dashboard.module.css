@@ -305,3 +305,18 @@
     grid-template-columns: minmax(0, 1fr) 16rem;
   }
 }
+
+@media (max-width: 36rem) {
+  .hero h1 {
+    font-size: clamp(1.5rem, 7.5vw, 2.4rem);
+  }
+
+  /* Keep the same title lines in Barlow and its fallback. */
+  .hero h1 span {
+    display: block;
+  }
+
+  .heroDescription, .heroActions {
+    font-family: system-ui, sans-serif;
+  }
+}
