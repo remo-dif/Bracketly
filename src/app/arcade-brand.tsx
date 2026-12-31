@@ -9,7 +9,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
   const authMessages = getAuthMessages(locale);
   const catalogCopy = getCatalogCopy(locale);
   const home = localizedCatalogPath(locale, "/");
-  const accountHref = area === "organizer" ? "/organizer" : "/login";
+  const accountHref = area === "login" ? "/login" : "/organizer";
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -24,7 +24,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
         <nav className={styles.nav} aria-label={catalogCopy.navigation}>
           <Link href={home} prefetch={false} aria-current={area === "catalog" ? "page" : undefined}>{catalogCopy.navTournaments}</Link>
           <Link href={localizedCatalogPath(locale, accountHref)} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
-            {area === "catalog" ? authMessages.login : authMessages.organizer}
+            {authMessages.organizer}
           </Link>
           {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}
         </nav>

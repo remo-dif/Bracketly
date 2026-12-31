@@ -106,6 +106,8 @@ Open `/login` and `/en/login` in two tabs on the same origin. Sign in from the I
 
 The authentication redirect carries a random identifier. The browser exchanges it for a notification only if it matches a short-lived HttpOnly cookie issued after successful sign-in or sign-out. The exchange clears the cookie, and supported browsers serialize concurrent exchanges across tabs. The URL marker is removed from browser history. No session credentials are included in the notification. Opening the normal login page in a new tab checks the existing session and redirects signed-in users to their localized dashboard. Login error and recovery links remain available.
 
+The public navigation links to the localized organizer area. An active session opens the dashboard directly, and the protected route redirects guests to the localized sign-in page. The catalog and tournament details can render this link without a session lookup.
+
 To exercise both tabs with the local OAuth and data fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/auth-tabs.spec.ts`.
 
 The browser suite covers guest access, callback rejection and the fixed failure destination without provider credentials. A live Discord account and OAuth configuration are required to verify consent, session creation and sign-out end to end. The app copies a bounded display name into its own tables. Review the data Supabase Auth receives from Discord and Discord's terms before launching. See [Supabase's Discord setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-discord).
@@ -179,7 +181,7 @@ Reports open at the start of the next calendar date in the event's IANA timezone
 
 The report form previews the submitted count immediately and labels it as saving. A failed save restores the last confirmed count in the summary and keeps the submitted values editable for retry. A successful save returns to the dashboard with the server-confirmed count. To verify the pending and rollback states with local fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`.
 
-The report page uses the Figma form-and-summary layout. At 360 px the panels stack, with the summary below the form. On wider screens they sit side by side. In Italian and English, open an unreported event to check the submission view, save an explicit zero, then reopen the same event to check the edit view and its confirmed count. For an event whose report is still locked, the page displays the opening date in the event's time zone.
+The report page uses the Figma form-and-summary layout. At 360 px the panels stack, with the summary below the form. From 768 px the summary sits alongside the form in a 300 px column, within a frame capped at 1120 px. In Italian and English, open an unreported event to check the submission view, save an explicit zero, then reopen the same event to check the edit view and its confirmed count. For an event whose report is still locked, the page displays the opening date in the event's time zone.
 
 The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
 

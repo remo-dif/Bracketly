@@ -36,7 +36,7 @@ test("keeps English across protected routes and the Discord callback", async ({ 
   await expect(page).toHaveURL(`${baseURL}/en`);
   await page.goto("/");
   await expect(page).toHaveURL(`${baseURL}/en`);
-  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Organizer area" }).click();
   await expect(page).toHaveURL(`${baseURL}/en/login`);
   await page.goto("/en/organizer/events/new");
   await expect(page).toHaveURL(`${baseURL}/en/login`);

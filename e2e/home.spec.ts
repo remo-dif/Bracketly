@@ -68,7 +68,7 @@ for (const width of [360, 1440]) {
     await page.reload();
     const theme = page.getByRole("combobox", { name: "Tema", exact: true });
     await expect(theme).toBeEnabled();
-    await page.getByRole("link", { name: "Accedi", exact: true }).focus();
+    await page.getByRole("link", { name: "Area organizzatore", exact: true }).focus();
     await page.keyboard.press("Tab");
     const language = page.locator("summary").filter({ hasText: "IT" });
     await expect(language).toBeFocused();

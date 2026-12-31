@@ -49,6 +49,16 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   await expect(page.getByRole("status").getByText("0", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Ultimo numero confermato");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const reportSummary = page.getByRole("complementary", { name: "Riepilogo report" });
+  const saveChanges = page.getByRole("button", { name: "Salva modifiche" });
+  const mobileSummary = (await reportSummary.boundingBox())!;
+  const mobileSave = (await saveChanges.boundingBox())!;
+  expect(mobileSummary.y).toBeGreaterThan(mobileSave.y + mobileSave.height);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const desktopSummary = (await reportSummary.boundingBox())!;
+  expect(desktopSummary.width).toBe(300);
+  expect(desktopSummary.x).toBeGreaterThan((await saveChanges.boundingBox())!.x);
+  await page.setViewportSize({ width: 360, height: 800 });
   await expect(page.getByLabel("Nota (facoltativa)")).toHaveValue("Verifica sintetica");
   await page.getByLabel("Iscritti dichiarati").fill("3");
   await page.getByRole("button", { name: "Salva modifiche" }).click();
