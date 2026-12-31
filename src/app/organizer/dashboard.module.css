@@ -1,16 +1,16 @@
 .page {
+  --muted-on-signal: light-dark(#5b6578, var(--muted-foreground));
   max-inline-size: 82rem;
   margin-inline: auto;
   padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 3rem;
 }
 
 .hero {
-  --hero-muted: light-dark(#5b6578, var(--muted-foreground));
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: center;
-  padding: clamp(1rem, 4vw, 2.25rem);
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
   background: linear-gradient(90deg, var(--primary) 0 4.5rem, transparent 4.5rem) bottom left / 100% 3px no-repeat, var(--signal-surface);
@@ -20,35 +20,44 @@
   min-inline-size: 0;
 }
 
+.kicker {
+  margin-block-end: 0.6rem;
+  color: var(--primary);
+  font: 700 0.8rem / 1.4 ui-monospace, monospace;
+  text-transform: uppercase;
+}
+
 .hero h1 {
-  font: 900 clamp(2.5rem, 1.7rem + 4vw, 5rem) / 0.96 var(--font-display);
+  font: 900 clamp(2.5rem, 1.65rem + 2.5vw, 4rem) / 0.96 var(--font-display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-.heroActions, .sectionHeader, .summary, .actions, .pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1rem;
+.heroDescription {
+  margin-block-start: 0.75rem;
+  color: var(--muted-on-signal);
 }
 
 .heroActions {
-  margin-block-start: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
 }
 
 .create, .logout, .actions a, .pagination a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  min-block-size: 3rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.85rem;
   font-size: 0.875rem;
   font-weight: 700;
 }
 
 .create {
-  padding-inline: 0.85rem;
   border-radius: 0.25rem;
   background: var(--primary);
   color: var(--primary-foreground);
@@ -59,8 +68,9 @@
 }
 
 .logout {
-  padding-inline: 0.5rem;
-  color: var(--hero-muted);
+  background: var(--signal-surface);
+  border-radius: 0.25rem;
+  color: var(--muted-on-signal);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -73,64 +83,104 @@
   display: none;
 }
 
-.section {
+.impact {
   margin-block-start: 1.25rem;
 }
 
-.impact {
-  margin-block-start: 1rem;
-}
-
-.impact h2 {
+.impact h2, .sectionHeader h2, .eventHeading h3, .insights h2 {
   font: 800 2rem / 1.05 var(--font-display);
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-.impact > p {
-  margin-block: 0.35rem 0.75rem;
+.impact h2 {
+  margin-block-end: 0.75rem;
 }
 
 .impactMetrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.65rem;
 }
 
 .impactMetrics > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  align-content: center;
+  align-items: center;
+  min-block-size: 4.75rem;
   min-inline-size: 0;
-  padding: 0.8rem 1rem;
+  gap: 0.2rem 0.6rem;
+  padding: 0.7rem 0.85rem;
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
   background: var(--arcade-panel);
 }
 
-.impactMetrics dt, .impactMetrics .coverage {
-  color: var(--muted-foreground);
-  font-size: 0.85rem;
-}
-
-.impactMetrics dd {
-  font: 900 2.25rem / 1.1 var(--font-display);
-  font-variant-numeric: tabular-nums;
+.impactMetrics dt {
+  font-size: 0.875rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.impactMetrics .coverage {
-  font: 500 0.85rem / 1.4 var(--arcade-mono);
+.metricValue {
+  grid-area: 1 / 2 / span 2;
+  justify-self: end;
+  font: 900 clamp(1.65rem, 3vw, 2.65rem) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.impactReported .metricValue {
+  color: var(--primary);
+}
+
+.impactReported .noReport {
+  font: 700 0.875rem / 1.4 system-ui, sans-serif;
+}
+
+.coverage {
+  color: var(--muted-on-signal);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .impactMetrics .impactReported {
-  border-inline-start: 0.22rem solid var(--primary);
+  border-color: var(--signal-edge);
+  background: var(--signal-tint);
 }
 
-.sectionHeader {
+.dashboardBody {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+}
+
+.section {
+  min-inline-size: 0;
+}
+
+.sectionHeader, .card, .notice, .insights {
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.sectionHeader, .summary, .actions, .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.sectionHeader, .actions {
   justify-content: space-between;
-  padding-block: 0.5rem 0.8rem;
 }
 
-.sectionHeader h2, .eventHeading h3 {
-  font: 800 2rem / 1.05 var(--font-display);
-  overflow-wrap: anywhere;
+.sectionHeader, .notice, .insights, .cardContent, .actions {
+  padding: clamp(0.75rem, 2vw, 1rem);
 }
 
 .summary {
@@ -142,25 +192,22 @@
   color: var(--primary);
 }
 
-.events, .notice {
-  border: 1px solid var(--arcade-edge);
-  border-radius: var(--radius);
-  background: var(--arcade-panel);
-}
-
-.notice {
-  padding: 1rem;
-}
-
-.events > li + li {
-  border-block-start: 1px solid var(--arcade-edge);
-}
-
-.card {
+.events {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.65rem;
+}
+
+.events, .notice, .pagination {
+  margin-block-start: 0.65rem;
+}
+
+.cardContent {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.eventHeading {
   min-inline-size: 0;
-  padding: clamp(0.9rem, 2.3vw, 1.35rem);
 }
 
 .eventHeading h3 {
@@ -180,17 +227,20 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-inline-size: 0;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--background);
 }
 
 .metrics > div {
   min-inline-size: 0;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid transparent;
-  border-radius: 0.25rem;
-  background: var(--background);
+  padding: 0.45rem 0.55rem;
+}
+
+.metrics > div + div {
+  border-inline-start: 1px solid var(--arcade-edge);
 }
 
 .metrics dd {
@@ -199,109 +249,70 @@
   overflow-wrap: anywhere;
 }
 
-.metrics .declared {
-  border-color: var(--border-subtle);
-}
-
 .metrics .missing {
-  font: 600 0.9rem / 1.5 "Inter Variable", system-ui, sans-serif;
+  font: 600 0.8rem / 1.45 system-ui, sans-serif;
 }
 
-.actions a, .pagination a {
+.actions {
+  border-block-start: 1px solid var(--arcade-edge);
+  padding-block: 0.55rem;
+}
+
+.actions a {
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+}
+
+.actions a:hover {
+  border-color: var(--primary);
+}
+
+.reportAction {
+  background: var(--signal-tint);
+}
+
+.pagination a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.pagination {
-  margin-block-start: 0.75rem;
+.insights h2 {
+  margin-block-end: 0.5rem;
+  font-size: 1.6rem;
 }
 
 @media (min-width: 48rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .heroActions {
+    display: grid;
+    justify-items: end;
   }
 
   .poster {
     display: block;
-    inline-size: 100%;
-    max-block-size: 9rem;
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(20rem, 40%);
+    block-size: 100%;
+    opacity: 0.29;
     pointer-events: none;
   }
 }
 
 @media (min-width: 66rem) {
-  .card {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 0.85fr);
+  .cardContent {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: center;
-    gap: 1.2rem;
-  }
-
-  .actions {
-    display: grid;
-    gap: 0;
-  }
-
-  .actions a {
-    justify-self: start;
   }
 }
 
-.hero h1 span {
-  color: var(--primary);
-}
-
-.heroDescription {
-  max-inline-size: 40ch;
-  margin-block-start: 0.75rem;
-  color: var(--hero-muted);
-}
-
-.impact h2 {
-  margin-block-end: 0.75rem;
-}
-
-.dashboardBody {
-  display: grid;
-  align-items: start;
-  gap: 1rem;
-  margin-block-start: 1.25rem;
-}
-
-.section, .insights {
-  min-inline-size: 0;
-  margin-block-start: 0;
-  border: 1px solid var(--arcade-edge);
-  border-radius: var(--radius);
-  background: var(--arcade-panel);
-}
-
-.sectionHeader, .insights {
-  padding: clamp(0.9rem, 2.3vw, 1.35rem);
-}
-
-.events, .notice {
-  border: 0;
-  border-block-start: 1px solid var(--arcade-edge);
-  border-radius: 0;
-  background: transparent;
-}
-
-.insights h2 {
-  margin-block-end: 0.5rem;
-  font: 800 1.6rem / 1.1 var(--font-display);
-}
-
-.pagination {
-  padding-inline: 1rem;
-}
-
-@media (min-width: 48rem) {
-  .poster {
-    max-block-size: 12rem;
-  }
-}
-
-@media (min-width: 80rem) {
+@media (min-width: 74rem) {
   .dashboardBody:has(.insights) {
     grid-template-columns: minmax(0, 1fr) 16rem;
   }
@@ -317,7 +328,15 @@
     display: block;
   }
 
-  .heroDescription, .heroActions {
+  .heroDescription, .heroActions, .impactMetrics, .metrics {
     font-family: system-ui, sans-serif;
+  }
+
+  .heroActions {
+    display: grid;
+  }
+
+  .heroActions form {
+    justify-self: end;
   }
 }

@@ -55,6 +55,8 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   const heading = await completed.getByRole("heading").boundingBox();
   const metrics = await completed.getByText("Visualizzazioni").boundingBox();
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
+  const editAction = await completed.getByRole("link", { name: "Modifica evento: Evento concluso" }).boundingBox();
+  expect(editAction!.y).toBeGreaterThan(metrics!.y + metrics!.height);
 });
 
 test("a failed optimistic report preserves the draft for a retry that survives reload", async ({
@@ -153,7 +155,9 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await expect(page.getByRole("status")).toHaveText("Report saved.");
   await expect(page.getByRole("complementary", { name: "How to read the data" })).toBeVisible();
   const summary = page.getByRole("region", { name: "Results for events on this page" });
-  await expect(summary).toContainText("Registrations attributed to Bracketly");
+  await expect(summary.locator("dt").first()).toHaveText("Registrations attributed to Bracketly");
+  const newEvent = (await page.getByRole("link", { name: "New event" }).boundingBox())!;
+  expect(newEvent.width).toBeGreaterThan(280);
   await expect(summary).toContainText("Registration clicks");
   const locked = page.getByRole("article").filter({ hasText: "Evento di oggi" });
   await expect(locked).toContainText("Report available from February 4, 2035 (Europe/Rome).");
@@ -166,6 +170,12 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await page.getByRole("link", { name: "Italiano" }).click();
   await expect(page).toHaveURL(`${baseURL}/organizer?status=report-saved`);
   await expect(page.getByRole("heading", { name: "Area organizzatore" })).toBeVisible();
+  const italianSummary = page.getByRole("region", { name: "Risultati degli eventi in questa pagina" });
+  await expect(italianSummary.locator("dt").first()).toHaveText("Iscritti attribuiti a Bracketly");
+  const metricCards = italianSummary.locator("dl > div");
+  const firstMetric = (await metricCards.nth(0).boundingBox())!;
+  const secondMetric = (await metricCards.nth(1).boundingBox())!;
+  expect(secondMetric.y).toBeGreaterThanOrEqual(firstMetric.y + firstMetric.height);
   await expect(page.getByRole("complementary", { name: "Come leggere i dati" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
