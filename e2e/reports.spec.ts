@@ -208,3 +208,65 @@ test("localizes the event editor and report form in English at 360 px", async ({
   await expect(page.getByRole("status")).toContainText("Last confirmed count");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("repeated report submissions save one report and emit the creation event once", async ({
+  context, page, baseURL, request,
+}) => {
+  await signInFixture(context, baseURL!, Buffer.from("report-duplicate").toString("base64url"));
+  const stateUrl = "http://127.0.0.1:3101/control/report-duplicates";
+  await expect(await request.post(stateUrl)).toBeOK();
+  const readState = async () => (await request.get(stateUrl)).json();
+  await page.goto("/en/organizer");
+  await page.getByRole("link", { name: "Submit report: Evento concluso" }).click();
+  const reportUrl = page.url();
+  const staleTab = await context.newPage();
+  await staleTab.goto(reportUrl);
+  await expect(staleTab.getByRole("heading", { name: "Submit report" })).toBeVisible();
+
+  const count = 42;
+  const note = "Double-submit fixture";
+  for (const tab of [page, staleTab]) {
+    await tab.getByLabel("Reported registrations").fill(String(count));
+    await tab.getByLabel("Note (optional)").fill(note);
+  }
+
+  const writeGate = Promise.withResolvers<void>();
+  let submissions = 0;
+  await page.route(reportUrl, async (route) => {
+    if (route.request().method() === "POST") {
+      submissions++;
+      await writeGate.promise;
+    }
+    await route.continue();
+  });
+  const save = page.getByRole("button", { name: "Submit report" });
+  try {
+    await save.click({ clickCount: 2 });
+    await expect(page.getByRole("button", { name: "Saving…" })).toBeDisabled();
+    await expect(page.getByLabel("Reported registrations")).toBeDisabled();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => submissions).toBe(1);
+  } finally {
+    writeGate.resolve();
+  }
+  await expect(page.getByRole("status")).toHaveText("Report saved.");
+  const eventId = /\/events\/([^/]+)\/report$/.exec(reportUrl)?.[1];
+  expect(eventId).toBeTruthy();
+  const capture = {
+    event: "registration_report_submitted",
+    properties: expect.objectContaining({ event_id: eventId, declared_count: count }),
+  };
+  await expect.poll(readState).toEqual({ rows: [{ count, note }], writes: 1, captures: [capture] });
+  expect(submissions).toBe(1);
+
+  // The second tab still has the original form and sends a real repeat submission.
+  await staleTab.getByRole("button", { name: "Submit report" }).click();
+  await expect(staleTab.getByRole("status")).toHaveText("Report saved.");
+  await staleTab.reload();
+  const event = staleTab.getByRole("article").filter({ hasText: "Evento concluso" });
+  await expect(event.getByText(String(count), { exact: true })).toBeVisible();
+  await event.getByRole("link", { name: "Edit report: Evento concluso" }).click();
+  await expect(staleTab.getByLabel("Reported registrations")).toHaveValue(String(count));
+  await expect(staleTab.getByLabel("Note (optional)")).toHaveValue(note);
+  expect(await readState()).toEqual({ rows: [{ count, note }], writes: 2, captures: [capture] });
+});

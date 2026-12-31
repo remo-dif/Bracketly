@@ -44,7 +44,11 @@ async function readJson(request) {
 const reportEventId = "00000000-0000-4000-8000-000000000421";
 const lockedEventId = "00000000-0000-4000-8000-000000000422";
 const reportRetryMarker = Buffer.from("report-retry").toString("base64url");
+const duplicateReportMarker = Buffer.from("report-duplicate").toString("base64url");
+const duplicateReportEventId = "00000000-0000-4000-8000-000000000426";
 const reports = new Map();
+const reportCaptures = [];
+let duplicateReportWrites = 0;
 let reportRetryStatus = 200;
 const respond = (response, body) => response.setHeader("Content-Type", "application/json").end(JSON.stringify(body));
 
@@ -76,9 +80,29 @@ createServer(async (request, response) => {
     response.end("ok");
     return;
   }
+  if (pathname === "/control/report-duplicates") {
+    if (request.method === "POST") {
+      reports.delete(duplicateReportMarker);
+      duplicateReportWrites = 0;
+      reportCaptures.length = 0;
+    }
+    const report = reports.get(duplicateReportMarker);
+    return respond(response, { rows: report ? [report] : [], writes: duplicateReportWrites, captures: reportCaptures });
+  }
+  if (pathname === "/posthog/batch" && request.method === "POST") {
+    const { api_key, batch } = await readJson(request);
+    if (api_key !== "playwright-local-posthog" || !Array.isArray(batch)) {
+      return response.writeHead(400).end();
+    }
+    reportCaptures.push(...batch.filter(({ event, properties }) =>
+      event === "registration_report_submitted" && properties.event_id === duplicateReportEventId));
+    return response.writeHead(204).end();
+  }
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const isDuplicateReportSession = dashboardMarker === duplicateReportMarker;
+  const activeReportEventId = isDuplicateReportSession ? duplicateReportEventId : reportEventId;
   const report = reports.get(dashboardMarker);
   if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "pkce") {
     const { auth_code, code_verifier } = await readJson(request);
@@ -121,7 +145,7 @@ createServer(async (request, response) => {
     return respond(response, [publishing ? publishingOrganizer : organizer]);
   }
   if (pathname === "/rest/v1/registration_reports") {
-    return respond(response, report && searchParams.get("event_id") === `eq.${reportEventId}` ? [report] : []);
+    return respond(response, report && searchParams.get("event_id") === `eq.${activeReportEventId}` ? [report] : []);
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
@@ -134,8 +158,10 @@ createServer(async (request, response) => {
       if (dashboardMarker === reportRetryMarker && reportRetryStatus === 503) {
         return response.writeHead(503).end();
       }
-      if (args.target_event !== reportEventId) return response.writeHead(403).end();
-      const first = !report;
+      if (args.target_event !== activeReportEventId) return response.writeHead(403).end();
+      if (isDuplicateReportSession) duplicateReportWrites++;
+      // Match the RPC: creation is determined when the write is applied.
+      const first = !reports.has(dashboardMarker);
       reports.set(dashboardMarker, { note: args.report_note, count: args.report_count });
       return respond(response, first);
     }
@@ -146,7 +172,7 @@ createServer(async (request, response) => {
       })));
     }
     const dashboard = [
-      { id: reportEventId, title: "Evento concluso", starts_at: "2035-02-02T18:00:00+00:00",
+      { id: activeReportEventId, title: "Evento concluso", starts_at: "2035-02-02T18:00:00+00:00",
         time_zone: "Europe/Rome", views: 14, clicks: 6, declared_count: report?.count ?? null,
         opens_on: "2035-02-03", report_open: true },
       { id: lockedEventId, title: "Evento di oggi", starts_at: "2035-02-03T19:00:00+00:00",

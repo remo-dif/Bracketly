@@ -194,6 +194,16 @@ count and note.
 Run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`
 to verify the report flow with local fixtures.
 
+The duplicate-submission test holds the first write while submitting with a
+double-click and Enter. It checks that only one request leaves the form, then
+submits the same draft from a second tab that still has the original form.
+After reload, it verifies the saved count and note, one report in the fixture,
+and one `registration_report_submitted` event across both accepted writes.
+The application builds its normal analytics batch, and the Playwright server
+redirects it to the local fixture. No requests reach PostHog. The fixture
+checks the browser and server action flow. The local pgTAP report suite covers
+the database RPC separately.
+
 The report page uses the Figma form-and-summary layout. At 360 px the panels stack, with the summary below the form. From 768 px the summary sits alongside the form in a 300 px column, within a frame capped at 1120 px. In Italian and English, open an unreported event to check the submission view, save an explicit zero, then reopen the same event to check the edit view and its confirmed count. For an event whose report is still locked, the page displays the opening date in the event's time zone.
 
 The dashboard fetches up to 20 events and one lookahead in a single aggregate RPC after organizer authentication. The database bounds the event page before counting indexed metric rows. The RPC returns counts for the signed-in organizer without granting access to raw analytics rows. The UI uses a mobile-first CSS Module and semantic metric labels.
