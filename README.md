@@ -179,7 +179,20 @@ Run `npm test`, `npx supabase test db`, `npm run build` and `npm run test:e2e` t
 
 Reports open at the start of the next calendar date in the event's IANA timezone. The database enforces ownership and eligibility for both submission and corrections. Notes are private to the organizer and should contain no personal data. Declared registrations are self-reported and independent of the tracked click count.
 
-The report form previews the submitted count immediately and labels it as saving. A failed save restores the last confirmed count in the summary and keeps the submitted values editable for retry. A successful save returns to the dashboard with the server-confirmed count. To verify the pending and rollback states with local fixtures, run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`.
+The report form previews the submitted count immediately and labels it as
+saving. A failed save restores the last confirmed count in the summary and
+keeps the submitted values editable for retry. A successful save returns to
+the dashboard with the server-confirmed count.
+
+The retry test starts with a confirmed count of zero in an isolated local
+fixture. It holds the first submission to check the optimistic state, then
+returns a temporary write failure. It checks rollback and draft preservation,
+restores the fixture, and retries without re-entering the count or note.
+After reloading the dashboard and reopening the report, it verifies the saved
+count and note.
+
+Run `npm run build` followed by `npm run test:e2e -- e2e/reports.spec.ts`
+to verify the report flow with local fixtures.
 
 The report page uses the Figma form-and-summary layout. At 360 px the panels stack, with the summary below the form. From 768 px the summary sits alongside the form in a 300 px column, within a frame capped at 1120 px. In Italian and English, open an unreported event to check the submission view, save an explicit zero, then reopen the same event to check the edit view and its confirmed count. For an event whose report is still locked, the page displays the opening date in the event's time zone.
 

@@ -57,40 +57,69 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
 });
 
-test("a report previews the submitted count and rolls back after a failed save", async ({ context, page, baseURL }) => {
-  await signInFixture(context, baseURL!, Buffer.from("report-write-down").toString("base64url"));
+test("a failed optimistic report preserves the draft for a retry that survives reload", async ({
+  context, page, baseURL, request,
+}) => {
+  const reportPath = "/en/organizer/events/00000000-0000-4000-8000-000000000421/report";
+  const control = "http://127.0.0.1:3101/control/report-retry";
+  const draftNote = "Keep this draft";
+  await signInFixture(context, baseURL!, Buffer.from("report-retry").toString("base64url"));
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/en/organizer/events/00000000-0000-4000-8000-000000000421/report");
+
   const status = page.getByRole("status");
-  await expect(page.getByRole("heading", { name: "Edit report" })).toBeVisible();
-  await expect(status.getByText("0", { exact: true })).toBeVisible();
-  await expect(status).toContainText("Last confirmed count");
   const count = page.getByLabel("Reported registrations");
   const note = page.getByLabel("Note (optional)");
-  const save = page.locator("form").getByRole("button");
-
+  const form = page.locator("form").filter({ has: count });
+  const save = form.getByRole("button");
   const responseGate = Promise.withResolvers<void>();
-  await page.route(page.url(), async (route) => {
-    if (route.request().method() === "POST") await responseGate.promise;
-    await route.continue();
-  });
-  await count.fill("42");
-  await note.fill("Keep this draft");
+  const reportUrl = new URL(reportPath, baseURL).href;
+
+  await expect(await request.get(`${control}?status=503`)).toBeOK();
   try {
-    await save.click();
-    await expect(status.getByText("42", { exact: true })).toBeVisible();
-    await expect(status).toContainText("Saving…");
-    await expect(save).toBeDisabled();
+    await page.goto(reportPath);
+    await expect(page.getByRole("heading", { name: "Edit report" })).toBeVisible();
+    await expect(status.getByText("0", { exact: true })).toBeVisible();
+    await expect(status).toContainText("Last confirmed count");
+    await page.route(reportUrl, async (route) => {
+      if (route.request().method() === "POST") await responseGate.promise;
+      await route.continue();
+    });
+
+    await count.fill("42");
+    await note.fill(draftNote);
+    try {
+      await save.click();
+      await expect(status.getByText("42", { exact: true })).toBeVisible();
+      await expect(status).toContainText("Saving…");
+      await expect(save).toBeDisabled();
+    } finally {
+      responseGate.resolve();
+    }
+
+    await expect(form.getByRole("alert")).toHaveText("The report could not be saved. Try again.");
+    await expect(status.getByText("0", { exact: true })).toBeVisible();
+    await expect(status).toContainText("Last confirmed count");
+    await expect(count).toHaveValue("42");
+    await expect(note).toHaveValue(draftNote);
+    await expect(save).toBeEnabled();
   } finally {
-    responseGate.resolve();
+    await expect(await request.get(`${control}?status=200`)).toBeOK();
   }
 
-  await expect(page.locator("form").getByRole("alert")).toHaveText("The report could not be saved. Try again.");
-  await expect(status.getByText("0", { exact: true })).toBeVisible();
+  await page.unroute(reportUrl);
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText("Report saved.");
+  const event = page.getByRole("article").filter({ hasText: "Evento concluso" });
+  await expect(event.getByText("42", { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(event.getByText("42", { exact: true })).toBeVisible();
+  await event.getByRole("link", { name: "Edit report: Evento concluso" }).click();
+  await expect(page).toHaveURL(reportUrl);
   await expect(status).toContainText("Last confirmed count");
+  await expect(status.getByText("42", { exact: true })).toBeVisible();
   await expect(count).toHaveValue("42");
-  await expect(note).toHaveValue("Keep this draft");
-  await expect(save).toBeEnabled();
+  await expect(note).toHaveValue(draftNote);
 });
 
 test("a temporary organizer dashboard failure offers a retry", async ({ context, page, baseURL, request }) => {
