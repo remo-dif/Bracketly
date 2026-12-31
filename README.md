@@ -339,6 +339,24 @@ Every corrected sample had zero measured primary-action movement and no
 horizontal overflow. Playwright attaches the individual measurements and
 prints them in benchmark mode.
 
+### Organizer dashboard request order
+
+The dashboard validates the session, then calls the ownership-scoped
+`organizer_dashboard` RPC. Event rows already prove ownership. An empty
+successful result requires an organizer lookup to distinguish an empty page
+from a missing profile. A missing profile opens a localized recovery screen
+that allows Discord to provision the profile again. A failed RPC renders the
+dashboard retry state directly. Event editing and report writes still require
+an organizer profile independently.
+
+Run `npm run build` and then
+`npm run test:e2e -- e2e/dashboard-lookup.spec.ts e2e/auth.spec.ts`.
+The local fixture records the RPC and profile calls per synthetic session. The
+tests verify that a populated dashboard or failed RPC makes no profile lookup,
+an empty result triggers the lookup after the RPC, and a missing profile stays
+on its recovery screen after reload in Italian and English. This measures
+request count and order. Hosted latency depends on the deployment and database.
+
 ### Organizer dashboard layout
 
 The dashboard follows the Figma organizer layout with a compact hero, attributed

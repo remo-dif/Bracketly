@@ -5,7 +5,7 @@ import { isExpiredSession } from "./session";
 import { redirect } from "next/navigation";
 import { serverAuth } from "./server";
 
-export async function requireOrganizer() {
+export async function requireOrganizerSession() {
   const locale = await requestLocale();
   const auth = await serverAuth();
   const login = localizedCatalogPath(locale, "/login");
@@ -17,13 +17,23 @@ export async function requireOrganizer() {
     redirect(isExpiredSession(error) ? `${login}?status=session-expired` : unavailable);
   }
   if (!user) redirect(login);
+  return { auth, locale, userId: user.id };
+}
 
-  const { data: organizer, error: organizerError } = await auth.from("organizers")
+type OrganizerSession = Awaited<ReturnType<typeof requireOrganizerSession>>;
+
+export async function requireOrganizerProfile({ auth, locale, userId }: OrganizerSession) {
+  const { data: organizer, error } = await auth.from("organizers")
     .select("id")
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .maybeSingle();
-  if (organizerError) redirect(unavailable);
-  if (!organizer) redirect(localizedCatalogPath(locale, "/login?status=failed"));
+  if (error) redirect(localizedCatalogPath(locale, "/login?status=organizer-unavailable"));
+  if (!organizer) redirect(localizedCatalogPath(locale, "/login?status=organizer-missing"));
+  return organizer.id as string;
+}
 
-  return { auth, locale, organizerId: organizer.id as string };
+export async function requireOrganizer() {
+  const session = await requireOrganizerSession();
+  const organizerId = await requireOrganizerProfile(session);
+  return { auth: session.auth, locale: session.locale, organizerId };
 }

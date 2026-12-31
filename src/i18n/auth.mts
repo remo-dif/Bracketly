@@ -15,6 +15,7 @@ type AuthMessages = {
   logoutFailed: string;
   sessionExpired: string;
   organizerUnavailable: string;
+  organizerMissing: string;
   retryOrganizer: string;
 };
 
@@ -33,6 +34,7 @@ const translations = {
     unavailable: "L’accesso non è disponibile al momento.",
     sessionExpired: "La sessione è scaduta. Accedi di nuovo con Discord.",
     organizerUnavailable: "L’area organizzatore è temporaneamente indisponibile. Riprova tra poco.",
+    organizerMissing: "Il profilo organizzatore non è disponibile. Accedi con Discord per configurarlo.",
     retryOrganizer: "Riprova",
     logoutFailed: "Non è stato possibile uscire. Riprova.",
   },
@@ -50,6 +52,7 @@ const translations = {
     unavailable: "Sign-in is currently unavailable.",
     sessionExpired: "Your session has expired. Sign in with Discord again.",
     organizerUnavailable: "The organizer area is temporarily unavailable. Try again shortly.",
+    organizerMissing: "Your organizer profile is missing. Sign in with Discord to set it up.",
     retryOrganizer: "Try again",
     logoutFailed: "Could not sign out. Try again.",
   },
@@ -67,6 +70,7 @@ const translations = {
     unavailable: "La connexion est actuellement indisponible.",
     sessionExpired: "Votre session a expiré. Reconnectez-vous avec Discord.",
     organizerUnavailable: "L’espace organisateur est temporairement indisponible. Réessayez dans un instant.",
+    organizerMissing: "Votre profil organisateur est manquant. Connectez-vous avec Discord pour le configurer.",
     retryOrganizer: "Réessayer",
     logoutFailed: "La déconnexion a échoué. Réessayez.",
   },

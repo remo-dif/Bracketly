@@ -22,7 +22,8 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   const message = status === "failed" ? authMessages.failed
     : status === "unavailable" ? authMessages.unavailable
       : status === "session-expired" ? authMessages.sessionExpired
-        : organizerUnavailable ? authMessages.organizerUnavailable : null;
+        : status === "organizer-missing" ? authMessages.organizerMissing
+          : organizerUnavailable ? authMessages.organizerUnavailable : null;
 
   return (
     <div className={styles.shell}>
