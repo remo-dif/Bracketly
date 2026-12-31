@@ -43,8 +43,9 @@ async function readJson(request) {
 
 const reportEventId = "00000000-0000-4000-8000-000000000421";
 const lockedEventId = "00000000-0000-4000-8000-000000000422";
-const failedReportMarker = Buffer.from("report-write-down").toString("base64url");
-const reports = new Map([[failedReportMarker, { note: "Confirmed fixture", count: 0 }]]);
+const reportRetryMarker = Buffer.from("report-retry").toString("base64url");
+const reports = new Map();
+let reportRetryStatus = 200;
 const respond = (response, body) => response.setHeader("Content-Type", "application/json").end(JSON.stringify(body));
 
 createServer(async (request, response) => {
@@ -64,6 +65,14 @@ createServer(async (request, response) => {
     const marker = searchParams.get("marker");
     const status = Number(searchParams.get("status") ?? 200);
     if (marker) dashboardStatuses.set(marker, status);
+    response.end("ok");
+    return;
+  }
+  if (pathname === "/control/report-retry") {
+    reportRetryStatus = Number(searchParams.get("status"));
+    if (reportRetryStatus === 503) {
+      reports.set(reportRetryMarker, { note: "Confirmed fixture", count: 0 });
+    }
     response.end("ok");
     return;
   }
@@ -122,7 +131,7 @@ createServer(async (request, response) => {
       return;
     }
     if (pathname.endsWith("save_registration_report")) {
-      if (dashboardMarker === failedReportMarker) {
+      if (dashboardMarker === reportRetryMarker && reportRetryStatus === 503) {
         return response.writeHead(503).end();
       }
       if (args.target_event !== reportEventId) return response.writeHead(403).end();
