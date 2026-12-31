@@ -26,7 +26,19 @@ const retryEvent = {
   title: "Torneo di prova per il retry",
 };
 
+const persistenceEvent = {
+  ...events[0],
+  id: "00000000-0000-4000-8000-000000000430",
+  title: "Torneo di prova per il salvataggio delle view",
+  starts_at: "2035-02-06T19:00:00Z",
+  local_date: "2035-02-06",
+};
+const persistenceMarker = Buffer.from("tracking-persistence").toString("base64url");
 const metrics = [];
+let rejectPersistenceViews = false;
+let rejectedPersistenceWrites = 0;
+const persistenceViews = () => metrics.filter(({ kind, event_id }) =>
+  kind === "view" && event_id === persistenceEvent.id);
 const eventStatuses = new Map();
 const dashboardStatuses = new Map();
 const organizer = { id: "00000000-0000-4000-8000-000000000411" };
@@ -57,6 +69,10 @@ createServer(async (request, response) => {
   if (pathname === "/health") {
     response.end("ok");
     return;
+  }
+  if (pathname === "/control/view-persistence") {
+    if (request.method === "POST") rejectPersistenceViews = searchParams.get("reject") === "1";
+    return respond(response, { views: persistenceViews(), rejected: rejectedPersistenceWrites });
   }
   if (pathname === "/control/events-status") {
     const eventId = searchParams.get("event");
@@ -171,6 +187,14 @@ createServer(async (request, response) => {
         opens_on: starts_at.slice(0, 10), report_open: false,
       })));
     }
+    if (dashboardMarker === persistenceMarker) {
+      const row = {
+        id: persistenceEvent.id, title: persistenceEvent.title, starts_at: persistenceEvent.starts_at,
+        time_zone: persistenceEvent.time_zone, views: persistenceViews().length, clicks: 0,
+        declared_count: null, opens_on: "2035-02-07", report_open: false,
+      };
+      return respond(response, !args.target_event || args.target_event === row.id ? [row] : []);
+    }
     const dashboard = [
       { id: activeReportEventId, title: "Evento concluso", starts_at: "2035-02-02T18:00:00+00:00",
         time_zone: "Europe/Rome", views: 14, clicks: 6, declared_count: report?.count ?? null,
@@ -186,9 +210,12 @@ createServer(async (request, response) => {
     return;
   }
   if (pathname === "/rest/v1/rpc/record_event_metrics" && request.method === "POST") {
-    let body = "";
-    for await (const chunk of request) body += chunk;
-    const { metric_kind, samples } = JSON.parse(body);
+    const { metric_kind, samples } = await readJson(request);
+    if (rejectPersistenceViews && metric_kind === "view" && samples.some(({ event_id }) => event_id === persistenceEvent.id)) {
+      rejectedPersistenceWrites++;
+      response.statusCode = 503;
+      return respond(response, { code: "fixture_unavailable", message: "Synthetic persistence failure" });
+    }
     metrics.push(...samples.map((sample) => ({ kind: metric_kind, ...sample })));
     response.setHeader("Content-Type", "application/json").end(JSON.stringify(samples));
     return;
@@ -232,7 +259,12 @@ createServer(async (request, response) => {
     return respond(response, row ? [row] : []);
   }
 
-  const candidates = eventId === retryEvent.id ? [retryEvent] : events;
+  let candidates = events;
+  if (eventId === retryEvent.id) candidates = [retryEvent];
+  // The tracking event is visible only by ID or through its dedicated catalog date.
+  if (eventId === persistenceEvent.id || searchParams.get("local_date") === `eq.${persistenceEvent.local_date}`) {
+    candidates = [persistenceEvent];
+  }
   const matching = candidates.filter((event) => {
     const fields = {
       "games.slug": games.find(({ id }) => id === event.game_id).slug,

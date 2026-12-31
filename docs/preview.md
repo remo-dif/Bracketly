@@ -73,4 +73,21 @@ npm run test:e2e -- e2e/tracking.spec.ts
 Remove-Item Env:VERCEL_ENV, Env:VERCEL_GIT_COMMIT_REF
 ```
 
-On an authorized dev Preview, open the catalog and a tournament detail. Scroll the tracked content into view and check that each POST to /api/event-views returns 204. Compare the organizer dashboard with the Figma layout at 360 px in Italian and English. Check the hero, totals, event actions and the metrics help panel. The totals cover the current page, and a confirmed zero is distinct from a missing report.
+The local tracking test uses a dedicated event and organizer session. It first
+rejects the metrics RPC and checks that the browser still receives HTTP 204
+while the fixture and dashboard counts stay unchanged. It then restores writes,
+opens the event from the catalog and on its detail page, verifies one stored
+view from each source, and checks that the event count increases by two after
+reloading the dashboard. The fixture stores the rows in memory.
+
+HTTP 204 confirms that the route handled the request. The view write runs
+after the response. To verify an authorized dev Preview separately, record a
+demo event's view count, bring its catalog card and detail page into view,
+check the POST responses, and reload the organizer dashboard to confirm that
+the event count increases. Use a demo event with no concurrent test traffic
+so the count can be attributed to that check.
+
+Compare the organizer dashboard with the Figma layout at 360 px in Italian
+and English. Check the hero, totals, event actions and the metrics help panel.
+The totals cover the current page, and a confirmed zero is distinct from a
+missing report.
