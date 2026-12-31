@@ -204,3 +204,19 @@
     opacity: 1;
   }
 }
+
+@media (max-width: 36rem) {
+  .hero {
+    font-family: system-ui, sans-serif;
+  }
+
+  .hero h1 {
+    /* Event titles are user supplied and can wrap at any width. */
+    font-family: inherit;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
+  .game {
+    font-family: ui-monospace, monospace;
+  }
+}
