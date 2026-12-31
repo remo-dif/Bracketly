@@ -1,5 +1,5 @@
 import { localizedCatalogPath } from "@/i18n/routing";
-import { requireOrganizer } from "@/auth/organizer";
+import { requireOrganizerProfile, requireOrganizerSession } from "@/auth/organizer";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { getEventCopy } from "@/i18n/events";
 import { getReportCopy } from "@/i18n/reports";
@@ -14,7 +14,8 @@ function dashboardUrl(page: number) {
 }
 
 export default async function Organizer({ searchParams }: PageProps<"/organizer">) {
-  const { auth, locale } = await requireOrganizer();
+  const session = await requireOrganizerSession();
+  const { auth, locale } = session;
   const authMessages = getAuthMessages(locale);
   const titleAccent = authMessages.organizer.indexOf(" ");
   const eventCopy = getEventCopy(locale);
@@ -27,6 +28,10 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const currentPage = dashboardPage(page);
   const result = await auth.rpc("organizer_dashboard", { page_offset: (currentPage - 1) * dashboardPageSize });
   const parsed = dashboardRows.safeParse(result.data);
+  // Owned rows prove membership. An empty page may also mean the profile is missing.
+  if (!result.error && parsed.success && parsed.data.length === 0) {
+    await requireOrganizerProfile(session);
+  }
   const events = parsed.success ? parsed.data.slice(0, dashboardPageSize) : [];
   const pendingReports = events.filter((event) => event.report_open && event.declared_count === null).length;
   const totals = events.reduce((sum, event) => ({

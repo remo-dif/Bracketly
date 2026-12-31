@@ -41,6 +41,7 @@ const persistenceViews = () => metrics.filter(({ kind, event_id }) =>
   kind === "view" && event_id === persistenceEvent.id);
 const eventStatuses = new Map();
 const dashboardStatuses = new Map();
+const dashboardLookupScenarios = new Map();
 const organizer = { id: "00000000-0000-4000-8000-000000000411" };
 const user = { id: "00000000-0000-4000-8000-000000000401", aud: "authenticated", role: "authenticated" };
 const publishingOrganizer = { id: "00000000-0000-4000-8000-000000000412" };
@@ -81,6 +82,18 @@ createServer(async (request, response) => {
     response.end("ok");
     return;
   }
+  if (pathname === "/control/dashboard-lookup") {
+    const marker = searchParams.get("marker");
+    if (request.method === "POST") {
+      const mode = searchParams.get("mode");
+      dashboardLookupScenarios.set(marker, { mode, calls: [] });
+    }
+    if (request.method === "DELETE") {
+      dashboardLookupScenarios.delete(marker);
+      return response.writeHead(204).end();
+    }
+    return respond(response, dashboardLookupScenarios.get(marker)?.calls ?? []);
+  }
   if (pathname === "/control/dashboard-status") {
     const marker = searchParams.get("marker");
     const status = Number(searchParams.get("status") ?? 200);
@@ -117,6 +130,7 @@ createServer(async (request, response) => {
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const lookupScenario = dashboardLookupScenarios.get(dashboardMarker);
   const isDuplicateReportSession = dashboardMarker === duplicateReportMarker;
   const activeReportEventId = isDuplicateReportSession ? duplicateReportEventId : reportEventId;
   const report = reports.get(dashboardMarker);
@@ -154,6 +168,8 @@ createServer(async (request, response) => {
     return respond(response, publishing ? publishingUser : user);
   }
   if (pathname === "/rest/v1/organizers") {
+    lookupScenario?.calls.push("organizer");
+    if (lookupScenario?.mode === "missing") return respond(response, []);
     if (request.headers.authorization?.endsWith(`.${Buffer.from("organizer-down").toString("base64url")}`)) {
       response.statusCode = 503;
       return respond(response, { code: "PGRST000", message: "Fixture lookup is unavailable" });
@@ -162,6 +178,11 @@ createServer(async (request, response) => {
   }
   if (pathname === "/rest/v1/registration_reports") {
     return respond(response, report && searchParams.get("event_id") === `eq.${activeReportEventId}` ? [report] : []);
+  }
+  if (pathname === "/rest/v1/rpc/organizer_dashboard" && lookupScenario) {
+    lookupScenario.calls.push("dashboard");
+    if (lookupScenario.mode === "error") return response.writeHead(503).end();
+    if (lookupScenario.mode !== "populated") return respond(response, []);
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
