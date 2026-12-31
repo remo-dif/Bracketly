@@ -8,7 +8,7 @@ import { publicEventPath, registrationPath } from "@/events/public-links.mts";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { ArcadeHeader, VsPoster } from "../../arcade-brand";
-import { CatalogViewTracker } from "../../catalog-view-tracker";
+import { EventViewTracker } from "../../event-view-tracker";
 import { ShareLink } from "./share-link";
 import styles from "./event.module.css";
 
@@ -80,7 +80,7 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
           <p className={styles.description}>{event.description}</p>
         </section>
       </main>
-      {token && <CatalogViewTracker key={event.id} />}
+      {token && <EventViewTracker key={event.id} />}
     </>
   );
 }

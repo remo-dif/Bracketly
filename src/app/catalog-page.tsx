@@ -4,7 +4,7 @@ import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supab
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { publicEventPath } from "@/events/public-links.mts";
-import { CatalogViewTracker } from "./catalog-view-tracker";
+import { EventViewTracker } from "./event-view-tracker";
 import { FilterSelect } from "./catalog-filter-select";
 import { ArcadeHeader, VsPoster } from "./arcade-brand";
 import styles from "./catalog.module.css";
@@ -187,7 +187,7 @@ async function CatalogResults({ filters, locale }: { filters: CatalogFilters; lo
       ) : (
         <p className={styles.notice} role="status">{filters.page > 1 ? copy.noPage : hasFilters ? copy.noMatches : copy.empty}</p>
       )}
-      {trackingSecret && events.length > 0 && <CatalogViewTracker key={catalogPageUrl(filters, filters.page)} />}
+      {trackingSecret && events.length > 0 && <EventViewTracker key={catalogPageUrl(filters, filters.page)} />}
       {(filters.page > 1 || hasNext) && (
         <nav className={styles.pagination} aria-label={copy.pagination}>
           {filters.page > 1 && <a href={localizedCatalogPath(locale, catalogPageUrl(filters, events.length ? filters.page - 1 : 1))}>

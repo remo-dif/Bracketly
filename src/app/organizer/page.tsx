@@ -16,6 +16,7 @@ function dashboardUrl(page: number) {
 export default async function Organizer({ searchParams }: PageProps<"/organizer">) {
   const { auth, locale } = await requireOrganizer();
   const authMessages = getAuthMessages(locale);
+  const titleAccent = authMessages.organizer.indexOf(" ");
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
   const catalogCopy = getCatalogCopy(locale);
@@ -49,7 +50,8 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
     <main className={styles.page} lang={locale}>
       <header className={styles.hero}>
         <div className={styles.heroContent}>
-          <h1>{authMessages.organizer}</h1>
+          <h1>{authMessages.organizer.slice(0, titleAccent)} <span>{authMessages.organizer.slice(titleAccent + 1)}</span></h1>
+          <p className={styles.heroDescription}>{reportCopy.dashboardIntro}</p>
           <div className={styles.heroActions}>
             <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
               <span aria-hidden="true">+</span> {eventCopy.create}
@@ -69,7 +71,6 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
       {events.length > 0 && (
         <section className={styles.impact} aria-labelledby="reach-summary">
           <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
-          <p className={styles.muted}>{reportCopy.reachHelp}</p>
           <dl className={styles.impactMetrics}>
             <div><dt>{reportCopy.views}</dt><dd>{number.format(totals.views)}</dd></div>
             <div><dt>{reportCopy.clicks}</dt><dd>{number.format(totals.clicks)}</dd></div>
@@ -81,71 +82,79 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
           </dl>
         </section>
       )}
-      <section className={styles.section} aria-labelledby="own-events">
-        <div className={styles.sectionHeader}>
-          <h2 id="own-events">{eventCopy.list}</h2>
-          {events.length > 0 && (
-            <div className={styles.summary}>
-              <span>{reportCopy.pageEventCount(events.length)}</span>
-              {pendingReports > 0 && <span className={styles.pending}>{reportCopy.pagePendingReports(pendingReports)}</span>}
-            </div>
-          )}
-        </div>
-        {result.error || !parsed.success ? (
-          <div className={styles.notice} role="alert">
-            <p>{eventCopy.loadError}</p>
-            <a href={localizedCatalogPath(locale, dashboardUrl(currentPage))}>{catalogCopy.retry}</a>
+      <div className={styles.dashboardBody}>
+        <section className={styles.section} aria-labelledby="own-events">
+          <div className={styles.sectionHeader}>
+            <h2 id="own-events">{eventCopy.list}</h2>
+            {events.length > 0 && (
+              <div className={styles.summary}>
+                <span>{reportCopy.pageEventCount(events.length)}</span>
+                {pendingReports > 0 && <span className={styles.pending}>{reportCopy.pagePendingReports(pendingReports)}</span>}
+              </div>
+            )}
           </div>
-        ) : !events.length ? (
-          currentPage === 1 ? (
-            <div className={styles.notice}>
-              <p>{eventCopy.empty}</p>
-              <a href={localizedCatalogPath(locale, "/organizer/events/new")}>{eventCopy.create}</a>
+          {result.error || !parsed.success ? (
+            <div className={styles.notice} role="alert">
+              <p>{eventCopy.loadError}</p>
+              <a href={localizedCatalogPath(locale, dashboardUrl(currentPage))}>{catalogCopy.retry}</a>
             </div>
-          ) : <p className={styles.notice}>{reportCopy.noPage}</p>
-        ) : (
-          <ul className={styles.events} role="list">
-            {events.map((event) => (
-              <li key={event.id}>
-                <article className={styles.card}>
-                  <header className={styles.eventHeading}>
-                    <h3>{event.title}</h3>
-                    <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
-                  </header>
-                  <dl className={styles.metrics}>
-                    <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
-                    <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
-                    <div className={styles.declared}><dt>{reportCopy.declared}</dt>
-                      <dd className={event.declared_count === null ? styles.missing : undefined}>
-                        {event.declared_count === null
-                          ? event.report_open ? reportCopy.pending : reportCopy.missing
-                          : number.format(event.declared_count)}
-                      </dd>
+          ) : !events.length ? (
+            currentPage === 1 ? (
+              <div className={styles.notice}>
+                <p>{eventCopy.empty}</p>
+                <a href={localizedCatalogPath(locale, "/organizer/events/new")}>{eventCopy.create}</a>
+              </div>
+            ) : <p className={styles.notice}>{reportCopy.noPage}</p>
+          ) : (
+            <ul className={styles.events} role="list">
+              {events.map((event) => (
+                <li key={event.id}>
+                  <article className={styles.card}>
+                    <header className={styles.eventHeading}>
+                      <h3>{event.title}</h3>
+                      <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
+                    </header>
+                    <dl className={styles.metrics}>
+                      <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
+                      <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
+                      <div className={styles.declared}><dt>{reportCopy.declared}</dt>
+                        <dd className={event.declared_count === null ? styles.missing : undefined}>
+                          {event.declared_count === null
+                            ? event.report_open ? reportCopy.pending : reportCopy.missing
+                            : number.format(event.declared_count)}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className={styles.actions}>
+                      {event.report_open ? (
+                        <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
+                          className={styles.reportAction}
+                          aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
+                          {event.declared_count === null ? reportCopy.create : reportCopy.edit}
+                        </a>
+                      ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
+                      <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
+                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
                     </div>
-                  </dl>
-                  <div className={styles.actions}>
-                    {event.report_open ? (
-                      <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
-                        className={styles.reportAction}
-                        aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
-                        {event.declared_count === null ? reportCopy.create : reportCopy.edit}
-                      </a>
-                    ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-                    <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
-                      aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(currentPage > 1 || hasNext) && (
+            <nav aria-label={reportCopy.pagination} className={styles.pagination}>
+              {currentPage > 1 && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage - 1))}>{reportCopy.previous}</a>}
+              {hasNext && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage + 1))}>{reportCopy.next}</a>}
+            </nav>
+          )}
+        </section>
+        {events.length > 0 && (
+          <aside className={styles.insights} aria-labelledby="metrics-help">
+            <h2 id="metrics-help">{reportCopy.metricsHelp}</h2>
+            <p className={styles.muted}>{reportCopy.reachHelp}</p>
+          </aside>
         )}
-        {(currentPage > 1 || hasNext) && (
-          <nav aria-label={reportCopy.pagination} className={styles.pagination}>
-            {currentPage > 1 && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage - 1))}>{reportCopy.previous}</a>}
-            {hasNext && <a href={localizedCatalogPath(locale, dashboardUrl(currentPage + 1))}>{reportCopy.next}</a>}
-          </nav>
-        )}
-      </section>
+      </div>
     </main>
   );
 }
