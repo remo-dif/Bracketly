@@ -5,6 +5,7 @@
 }
 
 .hero {
+  --hero-muted: light-dark(#5b6578, var(--muted-foreground));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -59,7 +60,7 @@
 
 .logout {
   padding-inline: 0.5rem;
-  color: var(--muted-foreground);
+  color: var(--hero-muted);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -252,7 +253,7 @@
 .heroDescription {
   max-inline-size: 40ch;
   margin-block-start: 0.75rem;
-  color: var(--muted-foreground);
+  color: var(--hero-muted);
 }
 
 .impact h2 {

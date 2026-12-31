@@ -316,6 +316,20 @@ Every corrected sample had zero measured primary-action movement and no
 horizontal overflow. Playwright attaches the individual measurements and
 prints them in benchmark mode.
 
+### Organizer dashboard contrast
+
+The hero description and sign-out control use a dashboard-specific foreground
+in the light theme. On the hero surface, their text contrast increased from
+4.43:1 to 5.22:1. Dark and Midnight retain their existing muted foreground.
+
+After a local build, run
+`npm run test:e2e -- e2e/dashboard-contrast.spec.ts`. Playwright checks rendered
+dashboard text against its solid background in Light, Dark and Midnight, plus
+System with both OS color preferences. It covers the event cards, metric labels,
+helper text, the publish and sign-out hover states, and a simulated dashboard
+error with its retry link. The test uses 4.5:1 for normal text and 3:1 for large
+text and attaches the computed ratios. It runs with local fixtures.
+
 ### Publication browser tests
 
 Run `npm run build` and then `npm run test:e2e -- e2e/new-event.spec.ts`.
