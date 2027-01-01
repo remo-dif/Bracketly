@@ -93,7 +93,8 @@ for (const { locale, width, theme, failure } of scenarios) {
       await expect(card.getByText(copy.status, { exact: true })).toBeVisible();
       await test.info().attach("cancelled-dashboard-card", { body: await card.screenshot(), contentType: "image/png" });
       await expect(card.getByRole("heading", { name: title })).toBeFocused();
-      await expect(card.getByRole("link")).toHaveCount(0);
+      await expect(card.getByRole("link")).toHaveCount(1);
+      await expect(card.getByRole("link", { name: locale === "it" ? /Duplica evento/ : /Duplicate event/ })).toBeVisible();
       await expect(card.locator("dd")).toHaveText([locale === "it" ? "Non disponibile" : "Unavailable", "2", "3"]);
       expect((await state()).calls).toBe(failure ? 2 : 1);
       await staleEditor.getByRole("button", { name: locale === "it" ? "Salva modifiche" : "Save changes" }).click();

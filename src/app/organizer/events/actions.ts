@@ -11,9 +11,12 @@ import { captureProductEvents } from "@/events/posthog";
 import { getEventCopy } from "@/i18n/events";
 import { getCancellationCopy } from "@/i18n/event-cancellation";
 import { formatLocalStart } from "@/events/validation.mts";
+import { publishDuplicateEvent } from "@/events/duplicate-event.mts";
+import { inspectDuplicationIntent } from "@/events/supabase-event-duplication";
 
 export async function saveEvent(
   mode: EventSaveMode, id: string, originalSchedule: EventSchedule | undefined,
+  duplication: { sourceId: string; organizerId: string } | undefined,
   previous: EventFormState, formData: FormData,
 ): Promise<EventFormState> {
   const { auth, organizerId, locale } = await requireOrganizer();
@@ -26,7 +29,15 @@ export async function saveEvent(
     return [field, typeof value === "string" ? value.slice(0, 4096) : ""];
   })) as EventValues;
   const state = { values, attempt: previous.attempt + 1, scheduleLock: previous.scheduleLock };
-  const result = await saveOrganizerEvent(mode, id, values, supabaseEventWriter(auth, organizerId), originalSchedule);
+  if (duplication && (mode !== "create" || duplication.organizerId !== organizerId)) {
+    return { ...state, message: copy.duplicateUnavailable };
+  }
+  const persist = () => saveOrganizerEvent(mode, id, values, supabaseEventWriter(auth, organizerId), originalSchedule);
+  const result = duplication
+    ? await publishDuplicateEvent(duplication.sourceId, id,
+      (sourceId, eventId) => inspectDuplicationIntent(auth, organizerId, sourceId, eventId), persist)
+    : await persist();
+  if (result.status === "sourceUnavailable") return { ...state, message: copy.duplicateUnavailable };
   if (result.status === "invalid") {
     const errors: EventFormState["errors"] = {};
     for (const key of result.fields) {

@@ -452,6 +452,35 @@ database, run pgTAP against a disposable local Supabase stack and use
 `node scripts/check-event-cancellation-concurrency.mts <disposable-local-port>`
 to verify competing writes and a cancellation waiting across the start instant.
 
+### Duplicate an event
+
+From the organizer dashboard, choose **Duplicate event** on an event you own.
+Upcoming, past, reported, and cancelled events can all be used. The form
+prefills title, game, description, country, format, time zone, and capacity.
+Review the details, enter a future start and the registration link for the new
+edition, then choose **Publish new event**. Select **Cancel** to return to the
+same dashboard page without creating a row. A game that is no longer active
+requires a new selection.
+
+Publication creates a separate occurrence with a new UUID and a missing report.
+The source's cancellation state, external ID, timestamps, report, and tracking
+history remain on the source. Editing or cancelling the source after the form
+opens leaves the prefilled draft independent. At submission the server checks
+the current account and source ownership again.
+
+Each freshly opened form generates an independent candidate UUID. A retry or
+browser history entry that still holds the same form action reuses that ID.
+After a committed publication, retrying that intent returns the existing result
+and ignores changed draft fields. A fresh form is required to create another
+occurrence. There is no stored draft to recover after leaving the form.
+
+Verify with `npm run build` and
+`npm run test:e2e -- e2e/event-duplication.spec.ts --repeat-each=3 --workers=3`.
+The browser suite uses synthetic fixtures and includes a paired 360 px workflow
+sample. For database checks, run the pgTAP suite on a disposable local Supabase
+stack and `node scripts/check-event-duplication-concurrency.mts <disposable-local-port>`.
+Duplication uses the existing schema, grants, publication guards, and tracking.
+
 
 ### Organizer session recovery
 

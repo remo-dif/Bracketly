@@ -13,11 +13,12 @@ const inputOptions: Partial<Record<EventField, ComponentProps<"input">>> = {
   registration_url: { type: "url", maxLength: 2048 },
 };
 
-export function EventForm({ action, initial, options, mode, copy }: {
+export function EventForm({ action, initial, options, mode, copy, hints }: {
   action: (previous: EventFormState, data: FormData) => Promise<EventFormState>;
   initial: EventFormState;
   options: Partial<Record<EventField, Option[]>>;
   mode: "create" | "edit";
+  hints?: Partial<Record<EventField, string>>;
   copy: Pick<typeof eventCopy, "labels" | "choose" | "pending" | "publish" | "save" | "scheduleStarted" | "scheduleReported">;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
@@ -42,14 +43,17 @@ export function EventForm({ action, initial, options, mode, copy }: {
       <fieldset key={state.attempt} disabled={pending} className={styles.fields}>
         {eventFields.map((field) => {
           const error = state.errors?.[field];
+          const hint = hints?.[field];
           const locked = Boolean(lock && (field === "localStart" || field === "time_zone"));
+          const describedBy = [error && `${field}-error`, hint && `${field}-hint`, locked && "event-schedule-lock"]
+            .filter(Boolean).join(" ");
           const attrs = {
             id: field,
             name: field,
             required: true,
             defaultValue: state.values[field],
             "aria-invalid": error ? true : undefined,
-            "aria-describedby": error ? `${field}-error` : locked ? "event-schedule-lock" : undefined,
+            "aria-describedby": describedBy || undefined,
           };
           const choices = options[field];
           return (
@@ -67,6 +71,7 @@ export function EventForm({ action, initial, options, mode, copy }: {
               ) : (
                 <input {...attrs} {...inputOptions[field]} />
               )}
+              {hint && <small id={`${field}-hint`} className={styles.fieldHint}>{hint}</small>}
               {error && <span id={`${field}-error`}>{error}</span>}
             </div>
           );
