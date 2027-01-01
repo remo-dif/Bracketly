@@ -14,33 +14,35 @@ export function LandingPage({ locale }: { locale: CatalogLocale }) {
   const alternate = locale === "it" ? "en" : "it";
   return (
     <>
-      <a className={styles.skipLink} href="#landing-content">{copy.skip}</a>
+      <a className={styles["landing-skip"]} href="#landing-content">{copy.skip}</a>
       <ArcadeHeader area="landing" locale={locale} alternateHref={localizedCatalogPath(alternate, "/welcome")} />
-      <main className={styles.main} id="landing-content" tabIndex={-1}>
-        <section className={styles.hero} aria-labelledby="landing-title">
-          <div className={styles.intro}>
-            <p className={styles.kicker}>{copy.kicker}</p>
-            <h1 id="landing-title">{copy.lead} <em>{copy.accent}</em></h1>
-            <p className={styles.description}>{copy.description}</p>
-            <div className={styles.actions}>
-              <a className={styles.primary} href={localizedCatalogPath(locale, "/")}>
+      <main className={styles.landing} id="landing-content" tabIndex={-1}>
+        <section className={styles["landing__hero"]} aria-labelledby="landing-title">
+          <div className={styles["landing__intro"]}>
+            <p className={styles["landing__kicker"]}>{copy.kicker}</p>
+            <h1 className={styles["landing__title"]} id="landing-title">
+              {copy.lead} <em className={styles["landing__title-accent"]}>{copy.accent}</em>
+            </h1>
+            <p className={styles["landing__description"]}>{copy.description}</p>
+            <div className={styles["landing__actions"]}>
+              <a className={`${styles["landing__cta"]} ${styles["landing__cta--primary"]}`} href={localizedCatalogPath(locale, "/")}>
                 {copy.browse}<span aria-hidden="true">→</span>
               </a>
-              <a className={styles.secondary} href={localizedCatalogPath(locale, "/organizer")}>{copy.organize}</a>
+              <a className={`${styles["landing__cta"]} ${styles["landing__cta--secondary"]}`} href={localizedCatalogPath(locale, "/organizer")}>{copy.organize}</a>
             </div>
           </div>
-          <div className={styles.art} aria-hidden="true"><VsPoster className={styles.poster} /></div>
+          <div className={styles["landing__art"]} aria-hidden="true"><VsPoster className={styles["landing__poster"]} /></div>
         </section>
-        <div className={styles.audiences}>
-          <section aria-labelledby="for-players">
-            <p className={styles.kicker}>{copy.players}</p>
-            <h2 id="for-players">{copy.playerTitle}</h2>
-            <p>{copy.playerDetails}</p>
+        <div className={styles["landing__audiences"]}>
+          <section className={styles["landing__audience"]} aria-labelledby="for-players">
+            <p className={styles["landing__kicker"]}>{copy.players}</p>
+            <h2 className={styles["landing__audience-title"]} id="for-players">{copy.playerTitle}</h2>
+            <p className={styles["landing__audience-description"]}>{copy.playerDetails}</p>
           </section>
-          <section aria-labelledby="for-organizers">
-            <p className={styles.kicker}>{copy.organizers}</p>
-            <h2 id="for-organizers">{copy.organizerTitle}</h2>
-            <p>{copy.organizerDetails}</p>
+          <section className={styles["landing__audience"]} aria-labelledby="for-organizers">
+            <p className={styles["landing__kicker"]}>{copy.organizers}</p>
+            <h2 className={styles["landing__audience-title"]} id="for-organizers">{copy.organizerTitle}</h2>
+            <p className={styles["landing__audience-description"]}>{copy.organizerDetails}</p>
           </section>
         </div>
       </main>

@@ -1,10 +1,11 @@
-.main {
+.landing {
+  container: landing / inline-size;
   max-inline-size: 80rem;
   margin-inline: auto;
   padding: clamp(1.25rem, 3.5vw, 3.5rem) clamp(1rem, 3vw, 2rem) 4rem;
 }
 
-.skipLink {
+.landing-skip {
   position: absolute;
   z-index: 20;
   inset: 0.75rem auto auto 0.75rem;
@@ -14,11 +15,11 @@
   transform: translateY(-200%);
 }
 
-.skipLink:focus-visible {
+.landing-skip:focus-visible {
   transform: none;
 }
 
-.hero {
+.landing__hero {
   display: grid;
   overflow: clip;
   border: 1px solid var(--arcade-edge);
@@ -26,7 +27,7 @@
   background: var(--surface);
 }
 
-.intro {
+.landing__intro {
   position: relative;
   z-index: 1;
   display: grid;
@@ -37,42 +38,43 @@
   padding: clamp(1.25rem, 3.75vw, 3.5rem);
 }
 
-.kicker {
+.landing__kicker {
   color: var(--primary);
   font: 500 0.8125rem / 1.45 var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.intro h1 {
+.landing__title {
   max-inline-size: 12ch;
   color: var(--content);
   font: 900 clamp(3rem, 8.5vw, 6.125rem) / 0.9 var(--font-display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
-.intro em {
+.landing__title-accent {
   display: block;
   color: var(--primary);
   font-weight: 800;
 }
 
-.description {
+.landing__description {
   max-inline-size: 46ch;
   color: var(--content);
   font-size: clamp(1rem, 1.6vw, 1.16rem);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
-.actions {
+.landing__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
 }
 
-.primary,
-.secondary {
+.landing__cta {
   display: inline-flex;
   min-block-size: 2.75rem;
   align-items: center;
@@ -84,20 +86,20 @@
   font-weight: 700;
 }
 
-.primary {
+.landing__cta--primary {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.primary:hover {
+.landing__cta--primary:hover {
   background: var(--accent-hover);
 }
 
-.secondary:hover {
+.landing__cta--secondary:hover {
   background: var(--surface-raised);
 }
 
-.art {
+.landing__art {
   display: grid;
   min-inline-size: 0;
   place-items: center;
@@ -108,46 +110,48 @@
   border-block-start: 1px solid var(--arcade-edge);
 }
 
-.poster {
+.landing__poster {
   display: block;
   inline-size: min(100%, 37rem);
   aspect-ratio: 520 / 295;
 }
 
-.audiences {
+.landing__audiences {
   display: grid;
   gap: clamp(1rem, 3vw, 2rem);
   margin-block-start: clamp(1.25rem, 4vw, 3rem);
 }
 
-.audiences section {
+.landing__audience {
   padding: clamp(1.125rem, 3vw, 2.25rem);
   border-block-start: 2px solid var(--primary);
   background: var(--surface);
 }
 
-.audiences h2 {
+.landing__audience-title {
   margin-block: 0.45rem 0.55rem;
   font: 800 clamp(1.8rem, 4vw, 2.65rem) / 1 var(--font-display);
+  text-wrap: balance;
 }
 
-.audiences section > p:last-child {
+.landing__audience-description {
   max-inline-size: 52ch;
   color: var(--content);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
-@media (min-width: 46rem) {
-  .hero {
+@container landing (inline-size >= 43rem) {
+  .landing__hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   }
 
-  .art {
+  .landing__art {
     border-block-start: 0;
     border-inline-start: 1px solid var(--arcade-edge);
   }
 
-  .audiences {
+  .landing__audiences {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

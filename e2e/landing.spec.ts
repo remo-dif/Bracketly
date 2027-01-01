@@ -54,6 +54,26 @@ test("the public landing works before client hydration", async ({ browser, baseU
   }
 });
 
+test("the landing follows its available width inside a wide viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/welcome");
+  const main = page.getByRole("main");
+  const players = page.getByRole("region", { name: "Find your next match." });
+  const organizers = page.getByRole("region", { name: "Get your tournament seen." });
+
+  const organizersShareRow = async () => {
+    const [left, right] = await Promise.all([players.boundingBox(), organizers.boundingBox()]);
+    return Boolean(left && right && right.x >= left.x + left.width && right.y === left.y);
+  };
+  await expect.poll(organizersShareRow).toBe(true);
+
+  await main.evaluate((element) => { element.style.maxInlineSize = "38rem"; });
+  await expect.poll(organizersShareRow).toBe(false);
+  expect(await main.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
+    await main.evaluate((element) => element.clientWidth),
+  );
+});
+
 test("mobile landing renders without event tracking or large layout shifts", async ({ browser, baseURL }) => {
   const samples = [];
   for (let index = 0; index < 5; index++) {
