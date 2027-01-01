@@ -63,6 +63,8 @@ const reportRetryMarker = Buffer.from("report-retry").toString("base64url");
 const duplicateReportMarker = Buffer.from("report-duplicate").toString("base64url");
 const duplicateReportEventId = "00000000-0000-4000-8000-000000000426";
 const reports = new Map();
+const reportVersions = new Map();
+const reportCapacities = new Map();
 const reportCaptures = [];
 let duplicateReportWrites = 0;
 let reportRetryStatus = 200;
@@ -166,6 +168,7 @@ createServer(async (request, response) => {
     reportRetryStatus = Number(searchParams.get("status"));
     if (reportRetryStatus === 503) {
       reports.set(reportRetryMarker, { note: "Confirmed fixture", count: 0 });
+      reportVersions.set(reportRetryMarker, 1);
     }
     response.end("ok");
     return;
@@ -173,11 +176,26 @@ createServer(async (request, response) => {
   if (pathname === "/control/report-duplicates") {
     if (request.method === "POST") {
       reports.delete(duplicateReportMarker);
+      reportVersions.delete(duplicateReportMarker);
       duplicateReportWrites = 0;
       reportCaptures.length = 0;
     }
     const report = reports.get(duplicateReportMarker);
     return respond(response, { rows: report ? [report] : [], writes: duplicateReportWrites, captures: reportCaptures });
+  }
+  if (pathname === "/control/report-version") {
+    const marker = searchParams.get("marker");
+    if (request.method === "DELETE") {
+      reports.delete(marker);
+      reportVersions.delete(marker);
+      reportCapacities.delete(marker);
+      return response.writeHead(204).end();
+    }
+    if (request.method === "PATCH") {
+      const { capacity } = await readJson(request);
+      reportCapacities.set(marker, capacity);
+    }
+    return respond(response, { report: reports.get(marker) ?? null, version: reportVersions.get(marker) ?? null });
   }
   if (pathname === "/posthog/batch" && request.method === "POST") {
     const { api_key, batch } = await readJson(request);
@@ -268,7 +286,53 @@ createServer(async (request, response) => {
     if (entry.calls === 1 && entry.failure === "after") return response.writeHead(500).end();
     return respond(response, "cancelled");
   }
-  if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
+  if (pathname === "/rest/v1/rpc/read_registration_report" || pathname === "/rest/v1/rpc/save_registration_report") {
+    const args = await readJson(request);
+    const id = lifecycle ? lifecycle.event.id : activeReportEventId;
+    const current = args.target_event === id
+      ? lifecycle
+        ? lifecycle.count === null ? null : { count: lifecycle.count, note: lifecycle.reportNote }
+        : report
+      : null;
+    const capacity = reportCapacities.has(dashboardMarker) ? reportCapacities.get(dashboardMarker) : 32;
+    const version = current ? reportVersions.get(dashboardMarker) ?? 1 : null;
+    const open = lifecycle
+      ? current !== null && current !== undefined || Date.parse(lifecycle.event.starts_at) < Date.now() - 86_400_000
+      : args.target_event === id;
+    if (pathname.endsWith("read_registration_report")) {
+      if (cancellation || duplication || (args.target_event !== id && args.target_event !== lockedEventId)) return respond(response, []);
+      return respond(response, [{
+        title: lifecycle?.event.title ?? (open ? "Evento concluso" : "Evento di oggi"),
+        time_zone: lifecycle?.event.time_zone ?? "Europe/Rome",
+        opens_on: open ? "2035-02-03" : "2035-02-04",
+        report_open: open, capacity, declared_count: current?.count ?? null,
+        note: current?.note ?? null, version,
+      }]);
+    }
+    if (dashboardMarker === reportRetryMarker && reportRetryStatus === 503) return response.writeHead(503).end();
+    if (!open || args.target_event !== id || cancellation || duplication) {
+      response.statusCode = 403;
+      return respond(response, { code: "42501", message: "report_unavailable" });
+    }
+    if (isDuplicateReportSession) duplicateReportWrites++;
+    const intended = { count: args.report_count, note: args.report_note };
+    if (current?.count === intended.count && current?.note === intended.note) {
+      return respond(response, { status: "unchanged", ...current, version, capacity });
+    }
+    if (args.expected_version !== version) {
+      return respond(response, { status: "conflict", ...current, version, capacity });
+    }
+    const nextVersion = (version ?? 0) + 1;
+    reportVersions.set(dashboardMarker, nextVersion);
+    if (lifecycle) {
+      lifecycle.count = intended.count;
+      lifecycle.reportNote = intended.note;
+    } else {
+      reports.set(dashboardMarker, intended);
+    }
+    return respond(response, { status: version === null ? "created" : "updated", ...intended, version: nextVersion, capacity });
+  }
+  if (pathname === "/rest/v1/rpc/organizer_dashboard") {
     const args = await readJson(request);
     if (duplication && pathname.endsWith("organizer_dashboard")) {
       return respond(response, [duplication.source, ...duplication.events].map((event) => {
@@ -288,12 +352,6 @@ createServer(async (request, response) => {
     }
     if (lifecycle) {
       const { event, count } = lifecycle;
-      if (pathname.endsWith("save_registration_report")) {
-        if (args.target_event !== event.id || count === null) return response.writeHead(403).end();
-        lifecycle.count = args.report_count;
-        lifecycle.reportNote = args.report_note;
-        return respond(response, false);
-      }
       const opensOn = new Date(Date.parse(event.starts_at) + 86_400_000).toISOString().slice(0, 10);
       const row = {
         id: event.id, title: event.title, starts_at: event.starts_at, time_zone: event.time_zone,
@@ -306,17 +364,6 @@ createServer(async (request, response) => {
     if (pathname.endsWith("organizer_dashboard") && dashboardStatus && dashboardStatus !== 200) {
       response.writeHead(dashboardStatus).end();
       return;
-    }
-    if (pathname.endsWith("save_registration_report")) {
-      if (dashboardMarker === reportRetryMarker && reportRetryStatus === 503) {
-        return response.writeHead(503).end();
-      }
-      if (args.target_event !== activeReportEventId) return response.writeHead(403).end();
-      if (isDuplicateReportSession) duplicateReportWrites++;
-      // Match the RPC: creation is determined when the write is applied.
-      const first = !reports.has(dashboardMarker);
-      reports.set(dashboardMarker, { note: args.report_note, count: args.report_count });
-      return respond(response, first);
     }
     if (publishing) {
       return respond(response, [...publishedEvents.values()].reverse().map(({ id, title, starts_at, time_zone }) => ({

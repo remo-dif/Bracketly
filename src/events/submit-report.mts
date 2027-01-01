@@ -1,12 +1,18 @@
 import { z } from "zod";
-import { reportSchema } from "./report.mts";
+import { reportSchema, type ReportSnapshot } from "./report.mts";
 
 type ReportInput = { count: string; note: string };
-export type ReportWriter = (eventId: string, count: number, note: string | null) =>
-  Promise<"created" | "updated" | "failed">;
+type WriteResult =
+  | { status: "created" | "updated" | "unchanged" | "conflict"; report: ReportSnapshot; capacity: number | null }
+  | { status: "failed" | "unavailable" };
+export type ReportWriter = (eventId: string, count: number, note: string | null, expectedVersion: number | null) =>
+  Promise<WriteResult>;
 
-export async function submitRegistrationReport(eventId: string, input: ReportInput, write: ReportWriter) {
+export async function submitRegistrationReport(eventId: string, input: ReportInput, expectedVersion: number | null, write: ReportWriter) {
   if (!z.uuid().safeParse(eventId).success) return { status: "failed" } as const;
+  if (expectedVersion !== null && !z.number().int().positive().safeParse(expectedVersion).success) {
+    return { status: "failed" } as const;
+  }
 
   const parsed = reportSchema.safeParse(input);
   if (!parsed.success) {
@@ -17,7 +23,5 @@ export async function submitRegistrationReport(eventId: string, input: ReportInp
     } as const;
   }
 
-  const result = await write(eventId, parsed.data.count, parsed.data.note);
-  if (result === "failed") return { status: "failed" } as const;
-  return { status: "saved", created: result === "created", count: parsed.data.count } as const;
+  return write(eventId, parsed.data.count, parsed.data.note, expectedVersion);
 }

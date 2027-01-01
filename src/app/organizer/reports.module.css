@@ -1,16 +1,17 @@
-.page {
+.report {
+  container: report / inline-size;
   inline-size: 100%;
   max-inline-size: 70rem;
   margin-inline: auto;
   padding: 1.5rem 1rem;
 }
 
-.page :focus-visible {
+.report :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 
-.back {
+.report__back {
   display: inline-flex;
   min-block-size: 2.75rem;
   align-items: center;
@@ -21,44 +22,44 @@
   font-weight: 600;
 }
 
-.back:hover {
+.report__back:hover {
   color: var(--primary);
 }
 
-.heading {
+.report__heading {
   margin-block-end: 1.25rem;
   overflow-wrap: anywhere;
 }
 
-.kicker {
+.report__kicker {
   color: var(--primary);
   font: 600 0.875rem / 1.5 var(--arcade-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.heading h1 {
+.report__heading h1 {
   margin-block: 0.25rem 0.75rem;
   font: 900 3rem / 1 var(--font-display);
   text-transform: uppercase;
 }
 
-.muted {
+.report__muted {
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
 
-.reportForm, .field {
+.report__form, .report__field {
   display: grid;
   min-inline-size: 0;
   gap: 1rem;
 }
 
-.reportForm {
+.report__form {
   align-items: start;
 }
 
-.panel, .reportSummary {
+.report__panel, .report__summary {
   min-inline-size: 0;
   padding: 1rem;
   border: 1px solid var(--arcade-edge);
@@ -66,44 +67,44 @@
   background: var(--arcade-panel);
 }
 
-.panel[role="alert"] a {
+.report__panel[role="alert"] a {
   text-decoration: underline;
 }
 
-.actions > [role="alert"] {
+.report__actions > [role="alert"] {
   margin-block-start: 0.5rem;
 }
 
-.reportSummary {
+.report__summary {
   background: var(--signal-surface);
 }
 
-.reportSummary .kicker {
+.report__summary .report__kicker {
   letter-spacing: normal;
 }
 
-.reportCount {
+.report__count {
   margin-block: 0.5rem 0.25rem;
   font: 800 2.25rem / 1.111 var(--font-display);
   overflow-wrap: anywhere;
 }
 
-.reportForm fieldset {
+.report__form fieldset {
   display: grid;
   min-inline-size: 0;
   gap: 1rem;
 }
 
-.field {
+.report__field {
   gap: 0.5rem;
 }
 
-.field label {
+.report__field label {
   font-size: 0.875rem;
   font-weight: 700;
 }
 
-.field :is(input, textarea) {
+.report__field :is(input, textarea) {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 3rem;
@@ -116,21 +117,21 @@
   line-height: 1.25rem;
 }
 
-.field [aria-invalid="true"] {
+.report__field [aria-invalid="true"] {
   border: 2px solid var(--primary);
 }
 
-.field textarea {
+.report__field textarea {
   resize: vertical;
 }
 
-.actions {
+.report__actions {
   margin-block-start: 1.25rem;
   padding-block-start: 1rem;
   border-block-start: 1px solid var(--arcade-edge);
 }
 
-.save {
+.report__save {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -145,30 +146,68 @@
   cursor: pointer;
 }
 
-.save:enabled:hover {
+.report__save:enabled:hover {
   background: var(--accent-hover);
 }
 
-.save:disabled {
+.report__save:disabled {
   cursor: wait;
 }
 
-@media (min-width: 48rem) {
-  .reportForm {
+.report__warning,
+.report__conflict {
+  padding: 0.75rem;
+  border-inline-start: 2px solid var(--primary);
+  background: var(--signal-surface);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.report__conflict {
+  margin-block-end: 0.75rem;
+}
+
+.report__conflict h2,
+.report__comparison dt {
+  font-weight: 700;
+}
+
+.report__comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.report__comparison dd {
+  white-space: pre-wrap;
+}
+
+.report__reset {
+  min-block-size: 2.75rem;
+  margin-inline-start: 0.75rem;
+  padding-inline: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@container report (inline-size >= 44rem) {
+  .report__form {
     grid-template-columns: minmax(0, 1fr) minmax(0, 18.75rem);
   }
 }
 
 @media (min-width: 40rem) {
-  .page {
+  .report {
     padding: 2.25rem 2rem;
   }
 
-  .heading h1 {
+  .report__heading h1 {
     font-size: 4.5rem;
   }
 
-  .panel, .reportSummary {
+  .report__panel, .report__summary {
     padding: 1.5rem;
   }
 }

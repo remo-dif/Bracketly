@@ -29,7 +29,7 @@ values ('00000000-0000-4000-8000-000000000921', repeat('a',64), 'direct');
 
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000901';
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000921', 0, 'Fixture'), true, 'Source has an explicit zero report');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000921', 0, 'Fixture', null)->>'status'), 'created', 'Source has an explicit zero report');
 select is(public.cancel_event('00000000-0000-4000-8000-000000000922'), 'cancelled', 'Second source is cancelled');
 select is((select count(*) from public.events where organizer_id = '00000000-0000-4000-8000-000000000911' and id in (
   '00000000-0000-4000-8000-000000000921','00000000-0000-4000-8000-000000000922')), 2::bigint,

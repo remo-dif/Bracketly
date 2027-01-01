@@ -14,9 +14,9 @@ select ok(pg_catalog.has_function_privilege('anon', 'public.organizer_dashboard(
   'Guests cannot execute organizer_dashboard');
 select ok(pg_catalog.has_function_privilege('authenticated', 'public.organizer_dashboard(integer,uuid)', 'EXECUTE'),
   'Authenticated users can execute organizer_dashboard');
-select ok(pg_catalog.has_function_privilege('anon', 'public.save_registration_report(uuid,integer,text)', 'EXECUTE') is false,
+select ok(pg_catalog.has_function_privilege('anon', 'public.save_registration_report(uuid,integer,text,bigint)', 'EXECUTE') is false,
   'Guests cannot execute save_registration_report');
-select ok(pg_catalog.has_function_privilege('authenticated', 'public.save_registration_report(uuid,integer,text)', 'EXECUTE'),
+select ok(pg_catalog.has_function_privilege('authenticated', 'public.save_registration_report(uuid,integer,text,bigint)', 'EXECUTE'),
   'Authenticated users can execute save_registration_report');
 select ok(pg_catalog.has_function_privilege('anon', 'public.record_event_metrics(text,jsonb)', 'EXECUTE') is false,
   'Guests cannot execute record_event_metrics');
@@ -91,14 +91,13 @@ select lives_ok($$insert into public.events
     'New event', now() + interval '1 day', 'Europe/Rome', 'IT', 'online', 10, 'https://example.com', 'Fixture')$$,
   'A can publish a manual event');
 select is_empty($$select * from public.registration_reports$$, 'A cannot read B’s report');
-select is_empty($$update public.registration_reports set declared_count = 0
-  where event_id = '00000000-0000-4000-8000-000000000032' returning id$$, 'A cannot change B’s report');
-select throws_ok($$insert into public.registration_reports (event_id, declared_count)
-  values ('00000000-0000-4000-8000-000000000034', 0)$$,
+select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000032', 0, null, 1)$$,
+  '42501', null, 'A cannot change B’s report');
+select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000034', 0, null, null)$$,
   '42501', null, 'A cannot report an upcoming event');
-select lives_ok($$insert into public.registration_reports (event_id, declared_count)
-  values ('00000000-0000-4000-8000-000000000031', 2)$$, 'A can report a past event');
-select results_eq($$update public.registration_reports set declared_count = 3 returning declared_count$$,
+select lives_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000031', 2, null, null)$$,
+  'A can report a past event');
+select results_eq($$select (public.save_registration_report('00000000-0000-4000-8000-000000000031', 3, null, 1)->>'count')::int$$,
   $$values (3)$$, 'A can correct their own report');
 select throws_ok($$select * from public.event_views$$, '42501', null, 'A cannot read raw views');
 select throws_ok($$insert into public.event_clicks (event_id, visitor_hash, src)

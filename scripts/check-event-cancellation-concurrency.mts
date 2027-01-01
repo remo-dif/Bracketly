@@ -100,7 +100,7 @@ try {
       }
       await asOwner(sql);
       if (kind === "edit") return (await sql`update public.events set title = 'Changed' where id = ${id} returning id`).length;
-      return sql`select public.save_registration_report(${id}, 0, null)`;
+      return sql`select public.save_registration_report(${id}, 0, null, null)`;
     });
     if (kind === "report") {
       assert.ok("error" in result);

@@ -72,7 +72,7 @@ test("a failed optimistic report preserves the draft for a retry that survives r
   const count = page.getByLabel("Reported registrations");
   const note = page.getByLabel("Note (optional)");
   const form = page.locator("form").filter({ has: count });
-  const save = form.getByRole("button");
+  const save = form.locator('button[type="submit"]');
   const responseGate = Promise.withResolvers<void>();
   const reportUrl = new URL(reportPath, baseURL).href;
 

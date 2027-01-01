@@ -513,3 +513,11 @@ After building, run `npm run test:e2e -- e2e/auth.spec.ts`. The local fixture
 simulates an expired refresh token, an Auth service error and an organizer
 lookup error. It also checks that the organizer can return to the dashboard
 when the service recovers.
+
+### Verifying registration report corrections
+
+Run `npm run test:e2e -- e2e/report-version.spec.ts` with the local Playwright fixture. The suite covers two organizer tabs editing the same report in Italian and English, retries after a lost response, and an advisory capacity warning. Use two tabs on the same eligible event to verify manually. Save a correction in the first tab, then submit a different count or note from the second. Compare the saved value with your draft. Choosing **Use saved value** loads the confirmed report. Choosing **Save my value** submits against the reviewed version. Reload to verify persistence.
+
+Run `npx supabase test db` against local Supabase for database assertions. The report form handles draft recovery in the hydrated browser. A draft belongs to the current page and is cleared by a full reload or navigation away.
+
+Apply the versioned report migration before deploying the matching app. The migration removes the three-argument save RPC, so older app builds can no longer submit reports once it is applied. Coordinate the database and application rollout to keep that interval short.
