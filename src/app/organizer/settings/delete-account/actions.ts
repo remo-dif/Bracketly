@@ -9,11 +9,11 @@ import { requireOrganizerSession } from "@/auth/organizer";
 import { deletionOAuth } from "@/auth/server";
 import { sessionNoticePath } from "@/auth/session-notice";
 import { saveLocale } from "@/i18n/request";
-import { localizedCatalogPath } from "@/i18n/routing";
+import { deleteAccountPath, localizedCatalogPath } from "@/i18n/routing";
 
 export async function reauthenticateForDeletion() {
   const { userId, locale } = await requireOrganizerSession();
-  const fallback = localizedCatalogPath(locale, "/organizer/account?status=reauth-failed");
+  const fallback = localizedCatalogPath(locale, `${deleteAccountPath}?status=reauth-failed`);
   const auth = await deletionOAuth();
   const origin = appOrigin();
   if (!auth || !origin || !deletionConfigured()) redirect(fallback);
@@ -34,7 +34,7 @@ export async function reauthenticateForDeletion() {
 
 export async function deleteAccount(formData: FormData) {
   const { userId, locale } = await requireOrganizerSession();
-  const account = localizedCatalogPath(locale, "/organizer/account");
+  const account = localizedCatalogPath(locale, deleteAccountPath);
   if (formData.get("confirm") !== "yes" || await deletionProof("confirmed") !== userId) {
     redirect(`${account}?status=confirmation-required`);
   }

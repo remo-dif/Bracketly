@@ -5,7 +5,7 @@ import { signInFixture } from "./organizer-fixture";
 for (const locale of ["it", "en"] as const) {
   test(`deletes only the reverified account in ${locale}`, async ({ page, context, request, baseURL }) => {
     const prefix = locale === "it" ? "" : "/en";
-    const path = `${prefix}/organizer/account`;
+    const path = `${prefix}/organizer/settings/delete-account`;
     const id = randomUUID();
     const otherId = randomUUID();
     const marker = randomUUID();
@@ -88,7 +88,7 @@ test("Discord reauthentication with another account cannot authorize deletion", 
     await signInFixture(context, baseURL!, marker, id);
     await page.route("http://127.0.0.1:3101/auth/v1/authorize?**", (route) =>
       route.fulfill({ status: 303, headers: { location: new URL(`/auth/account-deletion?code=${marker}`, baseURL).href } }));
-    await page.goto("/organizer/account");
+    await page.goto("/organizer/settings/delete-account");
     await page.getByRole("button", { name: "Verifica con Discord" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Verifica Discord non completata." })).toBeVisible();
     expect((await context.cookies()).some(({ name }) => name === "bracketly-deletion-confirmed")).toBe(false);

@@ -1,4 +1,4 @@
-import { localizedCatalogPath } from "@/i18n/routing";
+import { localizedCatalogPath, settingsPath } from "@/i18n/routing";
 import { requireOrganizerProfile, requireOrganizerSession } from "@/auth/organizer";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { getEventCopy } from "@/i18n/events";
@@ -205,7 +205,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
           <h2 id="dashboard-account-settings">{accountCopy.settings}</h2>
           <p>{accountCopy.settingsHint}</p>
         </div>
-        <a href={localizedCatalogPath(locale, "/organizer/account")}>{accountCopy.title}</a>
+        <a href={localizedCatalogPath(locale, settingsPath)}>{accountCopy.settingsAction}</a>
       </section>
     </main>
   );

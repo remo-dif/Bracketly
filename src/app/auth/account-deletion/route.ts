@@ -1,14 +1,14 @@
 import { deletionProof, setDeletionProof } from "@/auth/account-deletion";
 import { deletionOAuth, serverAuth } from "@/auth/server";
 import { preferredLocale } from "@/i18n/request";
-import { localizedCatalogPath } from "@/i18n/routing";
+import { deleteAccountPath, localizedCatalogPath } from "@/i18n/routing";
 
 export async function GET(request: Request) {
   const locale = await preferredLocale();
   const back = (status: string) => new Response(null, {
     status: 303,
     headers: {
-      Location: localizedCatalogPath(locale, `/organizer/account?status=${status}`),
+      Location: localizedCatalogPath(locale, `${deleteAccountPath}?status=${status}`),
       "Cache-Control": "private, no-store",
     },
   });

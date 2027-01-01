@@ -531,3 +531,9 @@ Run `npm run build` and then `npm run test:e2e -- e2e/account-deletion.spec.ts e
 An Auth user deletion queues the affected event UUIDs atomically. Follow the [account deletion policy](docs/account-deletion-policy.md) to process those entries manually. The app does not set provider retention or confirm completion of PostHog cleanup. Confirm the 90-day provider setting and test Discord OAuth with disposable credentials before enabling the flow in a hosted environment.
 
 The account settings entry, deletion form, and completion screen are available in Italian and English. The form shows progress and disables repeated submissions while waiting for the server. Confirmation appears after the server completes the deletion. The landing uses its existing local poster and a CSS grid background. Run `npm run test:e2e -- e2e/account-deletion.spec.ts e2e/landing.spec.ts e2e/mobile-cls.spec.ts e2e/dashboard-contrast.spec.ts` after a local build to verify the visual changes and the pending state.
+
+## User settings
+
+Open the organizer dashboard and select **Open settings**. Settings are available at `/organizer/settings` and `/en/organizer/settings`. The current browser stores the language preference in a cookie and the theme in local storage. Both changes apply immediately. Preferences are independent of the authenticated account.
+
+The account section links to `/organizer/settings/delete-account` and its English equivalent. Existing organizer account URLs redirect there. The Discord return endpoint remains `/auth/account-deletion`. Run `npm run build` and then `npm run test:e2e -- e2e/settings.spec.ts e2e/account-deletion.spec.ts` with local fixtures to verify the two languages, persistence after reload, existing links, and the deletion confirmation.
