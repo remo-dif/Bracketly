@@ -1,5 +1,6 @@
 import { expect, waitFor } from "storybook/test";
 import preview from "../../../../.storybook/preview";
+import * as ThemeSwitcherStories from "../../../components/ThemeSwitcher.stories";
 import { SettingsView } from "./settings-view";
 
 const meta = preview.meta({
@@ -17,7 +18,7 @@ const meta = preview.meta({
 });
 
 export const Italian = meta.story({
-  args: { locale: "it" },
+  args: { locale: ThemeSwitcherStories.Italian.input.args.locale ?? "it" },
   async play({ canvas, userEvent }) {
     const language = canvas.getByRole("group", { name: "Lingua" });
     await expect(language.querySelector("[aria-current='true']")).toHaveTextContent("Italiano");
@@ -40,7 +41,7 @@ export const Italian = meta.story({
 });
 
 export const English = meta.story({
-  args: { locale: "en" },
+  args: { locale: ThemeSwitcherStories.English.input.args.locale ?? "en" },
   async play({ canvas }) {
     await expect(canvas.getByRole("link", { name: "Italiano" })).toHaveAttribute(
       "href", "/language?locale=it&next=%2Forganizer%2Fsettings",
