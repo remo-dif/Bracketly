@@ -17,9 +17,9 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const session = await requireOrganizerSession();
   const { auth, locale } = session;
   const authMessages = getAuthMessages(locale);
-  const titleAccent = authMessages.organizer.indexOf(" ");
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
+  const titleBreak = reportCopy.dashboardTitle.indexOf(" ");
   const catalogCopy = getCatalogCopy(locale);
   const trackingUnavailable = !process.env.SUPABASE_SECRET_KEY || !process.env.TRACKING_SECRET;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
@@ -33,7 +33,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
     await requireOrganizerProfile(session);
   }
   const events = parsed.success ? parsed.data.slice(0, dashboardPageSize) : [];
-  const pendingReports = events.filter((event) => event.report_open && event.declared_count === null).length;
+  const pendingReports = events.filter((event) => event.report_open && event.declared_count === null);
   const totals = events.reduce((sum, event) => ({
     views: sum.views + event.views,
     clicks: sum.clicks + event.clicks,
@@ -54,19 +54,17 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   return (
     <main className={styles.page} lang={locale}>
       <header className={styles.hero}>
+        <p className={styles.kicker}>{reportCopy.dashboardKicker}</p>
+        <form className={styles.logoutForm} action={signOut}>
+          <button className={styles.logout} type="submit">{authMessages.logout}</button>
+        </form>
         <div className={styles.heroContent}>
-          <p className={styles.kicker}>{reportCopy.dashboardKicker}</p>
-          <h1>{authMessages.organizer.slice(0, titleAccent)} <span>{authMessages.organizer.slice(titleAccent + 1)}</span></h1>
+          <h1>{reportCopy.dashboardTitle.slice(0, titleBreak)} <span>{reportCopy.dashboardTitle.slice(titleBreak + 1)}</span></h1>
           <p className={styles.heroDescription}>{reportCopy.dashboardIntro}</p>
         </div>
-        <div className={styles.heroActions}>
-          <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
-            <span aria-hidden="true">+</span> {eventCopy.create}
-          </a>
-          <form action={signOut}>
-            <button className={styles.logout} type="submit">{authMessages.logout}</button>
-          </form>
-        </div>
+        <a className={styles.create} href={localizedCatalogPath(locale, "/organizer/events/new")}>
+          <span aria-hidden="true">+</span> {eventCopy.create}
+        </a>
         <VsPoster className={styles.poster} />
       </header>
       {status === "logout-failed" && <p role="alert">{authMessages.logoutFailed}</p>}
@@ -76,7 +74,10 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
       {trackingUnavailable && <p role="alert">{reportCopy.trackingUnavailable}</p>}
       {events.length > 0 && (
         <section className={styles.impact} aria-labelledby="reach-summary">
-          <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
+          <div className={styles.impactHeading}>
+            <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
+            <p className={styles.muted}>{reportCopy.pageEventCount(events.length)}</p>
+          </div>
           <dl className={styles.impactMetrics}>
             <div className={styles.impactReported}>
               <dt>{reportCopy.attributed}</dt>
@@ -94,6 +95,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
               <dd className={styles.metricValue}>{number.format(totals.clicks)}</dd>
             </div>
           </dl>
+          <p className={styles.impactHelp}>{reportCopy.reachHelp}</p>
         </section>
       )}
       <div className={styles.dashboardBody}>
@@ -101,10 +103,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
           <div className={styles.sectionHeader}>
             <h2 id="own-events">{eventCopy.list}</h2>
             {events.length > 0 && (
-              <div className={styles.summary}>
-                <span>{reportCopy.pageEventCount(events.length)}</span>
-                {pendingReports > 0 && <span className={styles.pending}>{reportCopy.pagePendingReports(pendingReports)}</span>}
-              </div>
+              <p className={styles.summary}>{reportCopy.eventCount(events.length)}</p>
             )}
           </div>
           {result.error || !parsed.success ? (
@@ -123,15 +122,17 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
             <ul className={styles.events} role="list">
               {events.map((event) => (
                 <li key={event.id}>
-                  <article className={styles.card}>
+                  <article className={styles.card} data-report-due={event.report_open && event.declared_count === null}>
                     <div className={styles.cardContent}>
                       <header className={styles.eventHeading}>
+                        <span className={styles.reportState}>
+                          {event.declared_count !== null ? reportCopy.reportSubmitted
+                            : event.report_open ? reportCopy.reportsToSubmit : reportCopy.reportLocked}
+                        </span>
                         <h3>{event.title}</h3>
                         <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
                       </header>
                       <dl className={styles.metrics}>
-                        <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
-                        <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
                         <div><dt>{reportCopy.declared}</dt>
                           <dd className={event.declared_count === null ? styles.missing : undefined}>
                             {event.declared_count === null
@@ -139,11 +140,11 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                               : number.format(event.declared_count)}
                           </dd>
                         </div>
+                        <div><dt>{reportCopy.views}</dt><dd>{number.format(event.views)}</dd></div>
+                        <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
                       </dl>
                     </div>
                     <footer className={styles.actions}>
-                      <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
-                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
                       {event.report_open ? (
                         <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
                           className={styles.reportAction}
@@ -151,6 +152,8 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                           {event.declared_count === null ? reportCopy.create : reportCopy.edit}
                         </a>
                       ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
+                      <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
+                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
                     </footer>
                   </article>
                 </li>
@@ -164,10 +167,20 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
             </nav>
           )}
         </section>
-        {events.length > 0 && (
-          <aside className={styles.insights} aria-labelledby="metrics-help">
-            <h2 id="metrics-help">{reportCopy.metricsHelp}</h2>
-            <p className={styles.muted}>{reportCopy.reachHelp}</p>
+        {pendingReports.length > 0 && (
+          <aside className={styles.insights} aria-labelledby="pending-reports">
+            <h2 id="pending-reports">{reportCopy.pagePendingReports(pendingReports.length)}</h2>
+            <ul className={styles.reportQueue} role="list">
+              {pendingReports.map((event) => (
+                <li key={event.id}>
+                  <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}>
+                    <strong>{event.title}</strong>
+                    <span>{reportCopy.create}</span>
+                    <span className={styles.queueArrow} aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </aside>
         )}
       </div>

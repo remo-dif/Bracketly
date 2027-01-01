@@ -359,15 +359,20 @@ request count and order. Hosted latency depends on the deployment and database.
 
 ### Organizer dashboard layout
 
-The dashboard follows the Figma organizer layout with a compact hero, attributed
-registrations as the first metric, and separate cards with an action footer.
-On mobile the publish button spans the hero, metric summaries stack, and each
-event keeps its metrics together. Summary totals apply to events on the current
-dashboard page. The view uses the existing report and event data.
+The dashboard follows the Figma organizer layout with sign-out above the
+hero title on mobile and the primary publish action below it. The attributed
+registrations summary spans the mobile row, while traffic metrics sit side by
+side. On desktop, the featured summary is wider than each traffic metric.
+
+Event cards show report state, declared registrations first, and a distinct
+action footer. The pending-report panel links to eligible reports from the
+current page. Summary totals and report coverage also apply to that page.
+Report availability follows the event's time zone.
 
 After a local build, run
 `npm run test:e2e -- e2e/reports.spec.ts e2e/dashboard-contrast.spec.ts e2e/mobile-cls.spec.ts`
-to check localized layout, report actions, contrast, and mobile layout stability.
+to verify Italian and English geometry at 360 and 1440 px, report links,
+theme contrast, and mobile layout stability.
 
 ### Organizer dashboard contrast
 

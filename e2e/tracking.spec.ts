@@ -83,7 +83,8 @@ test("204 is independent of view persistence and saved views reach the organizer
   await signInFixture(context, baseURL!, Buffer.from("tracking-persistence").toString("base64url"));
   await dashboard.goto("/organizer");
   const eventCard = dashboard.getByRole("article").filter({ has: dashboard.getByRole("heading", { name: title }) });
-  await expect(eventCard.locator("dd").first()).toHaveText(String(baseline.views.length));
+  const views = eventCard.getByText("Visualizzazioni", { exact: true }).locator("..").locator("dd");
+  await expect(views).toHaveText(String(baseline.views.length));
 
   await expect(await request.post(`${fixture}?reject=1`)).toBeOK();
   try {
@@ -92,7 +93,7 @@ test("204 is independent of view persistence and saved views reach the organizer
     expect((await rejectedView).status()).toBe(204);
     await expect.poll(readState).toEqual({ views: baseline.views, rejected: baseline.rejected + 1 });
     await dashboard.reload();
-    await expect(eventCard.locator("dd").first()).toHaveText(String(baseline.views.length));
+    await expect(views).toHaveText(String(baseline.views.length));
   } finally {
     await expect(await request.post(fixture)).toBeOK();
   }
@@ -116,5 +117,5 @@ test("204 is independent of view persistence and saved views reach the organizer
   });
 
   await dashboard.reload();
-  await expect(eventCard.locator("dd").first()).toHaveText(String(baseline.views.length + 2));
+  await expect(views).toHaveText(String(baseline.views.length + 2));
 });
