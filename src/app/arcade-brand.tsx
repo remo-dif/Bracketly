@@ -3,9 +3,15 @@ import Link from "next/link";
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { languageSwitchHref } from "@/i18n/routing";
 import styles from "./arcade-brand.module.css";
 
-export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "catalog" | "login" | "organizer" | "landing"; locale?: CatalogLocale; alternateHref?: string }) {
+export function ArcadeHeader({ area, locale = "it", alternateHref, showTheme = true }: {
+  area: "catalog" | "login" | "organizer" | "landing";
+  locale?: CatalogLocale;
+  alternateHref?: string;
+  showTheme?: boolean;
+}) {
   const authMessages = getAuthMessages(locale);
   const catalogCopy = getCatalogCopy(locale);
   const home = localizedCatalogPath(locale, "/");
@@ -28,7 +34,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
           </Link>
           {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}
         </nav>
-        <ThemeSwitcher locale={locale} />
+        {showTheme && <ThemeSwitcher locale={locale} />}
       </div>
     </header>
   );
@@ -56,7 +62,7 @@ function LanguagePicker({ locale, alternateHref }: { locale: CatalogLocale; alte
                     {badge}{name}<span className={styles.languageCheck} aria-hidden="true">✓</span>
                   </span>
                 ) : (
-                  <a href={`/language?locale=${option}&next=${encodeURIComponent(alternateHref)}`} hrefLang={option} lang={option}>{badge}{name}</a>
+                  <a href={languageSwitchHref(option, alternateHref)} hrefLang={option} lang={option}>{badge}{name}</a>
                 )}
               </li>
             );

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { localizedCatalogPath, localeCookie, localeCookieOptions } from "@/i18n/routing";
+import { deleteAccountPath, localizedCatalogPath, localeCookie, localeCookieOptions, settingsPath } from "@/i18n/routing";
 
 export function GET(request: Request) {
   const url = new URL(request.url);
@@ -11,6 +11,7 @@ export function GET(request: Request) {
   const path = destination.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
   const allowed = destination.origin === url.origin && (
     path === "/" || path === "/welcome" || path === "/login" || path === "/organizer" ||
+    path === settingsPath || path === deleteAccountPath ||
     /^\/(?:events|organizer\/events)\/[a-zA-Z0-9-]+(?:\/report)?$/.test(path)
   );
   const target = localizedCatalogPath(locale, allowed ? path + destination.search : "/");
