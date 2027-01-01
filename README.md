@@ -390,6 +390,14 @@ text and attaches the computed ratios. It runs with local fixtures.
 
 ### Publication browser tests
 
+The organizer event Server Action reads the form, checks the session, and
+handles localized feedback, redirects, and analytics. The `saveOrganizerEvent`
+use case validates the event and enforces the future-start rule for creation.
+It calls an `EventWriter` supplied by the action. The Supabase adapter uses the
+authenticated organizer's client for writes and ownership checks. It handles
+idempotent publication by event ID and only flags a second publication for
+analytics when the current request inserts the row.
+
 Run `npm run build` and then `npm run test:e2e -- e2e/new-event.spec.ts`.
 Playwright uses a dedicated synthetic organizer in the local HTTP fixture.
 The test submits one publication request twice with the same bound event ID,
