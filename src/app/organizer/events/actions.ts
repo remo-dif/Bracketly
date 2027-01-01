@@ -4,23 +4,28 @@ import { localizedCatalogPath } from "@/i18n/routing";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { requireOrganizer } from "@/auth/organizer";
-import { eventFields, type EventField, type EventFormState, type EventValues } from "@/events/form-state";
+import { eventFields, type EventField, type EventFormState, type EventSchedule, type EventValues } from "@/events/form-state";
 import { saveOrganizerEvent, type EventSaveMode } from "@/events/save-event.mts";
 import { supabaseEventWriter } from "@/events/supabase-event-writer";
 import { captureProductEvents } from "@/events/posthog";
 import { getEventCopy } from "@/i18n/events";
+import { formatLocalStart } from "@/events/validation.mts";
 
 export async function saveEvent(
-  mode: EventSaveMode, id: string, previous: EventFormState, formData: FormData,
+  mode: EventSaveMode, id: string, originalSchedule: EventSchedule | undefined,
+  previous: EventFormState, formData: FormData,
 ): Promise<EventFormState> {
   const { auth, organizerId, locale } = await requireOrganizer();
   const copy = getEventCopy(locale);
   const values = Object.fromEntries(eventFields.map((field) => {
     const value = formData.get(field);
+    if (value === null && originalSchedule && (field === "localStart" || field === "time_zone")) {
+      return [field, originalSchedule[field]];
+    }
     return [field, typeof value === "string" ? value.slice(0, 4096) : ""];
   })) as EventValues;
-  const state = { values, attempt: previous.attempt + 1 };
-  const result = await saveOrganizerEvent(mode, id, values, supabaseEventWriter(auth, organizerId));
+  const state = { values, attempt: previous.attempt + 1, scheduleLock: previous.scheduleLock };
+  const result = await saveOrganizerEvent(mode, id, values, supabaseEventWriter(auth, organizerId), originalSchedule);
   if (result.status === "invalid") {
     const errors: EventFormState["errors"] = {};
     for (const key of result.fields) {
@@ -32,6 +37,18 @@ export async function saveEvent(
 
   if (result.status === "pastStart") {
     return { ...state, errors: { localStart: copy.future }, message: copy.invalid };
+  }
+  if (result.status === "scheduleStarted" || result.status === "scheduleReported") {
+    const { data: currentSchedule } = await auth.from("events").select("starts_at,time_zone")
+      .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
+    const schedule = currentSchedule ? {
+      localStart: formatLocalStart(currentSchedule.starts_at, currentSchedule.time_zone),
+      time_zone: currentSchedule.time_zone,
+    } : originalSchedule;
+    return {
+      ...state, values: { ...values, ...schedule },
+      scheduleLock: result.status, message: copy.scheduleRejected,
+    };
   }
 
   if (result.status === "rateLimited") return { ...state, message: copy.rateLimited };

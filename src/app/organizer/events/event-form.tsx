@@ -18,10 +18,11 @@ export function EventForm({ action, initial, options, mode, copy }: {
   initial: EventFormState;
   options: Partial<Record<EventField, Option[]>>;
   mode: "create" | "edit";
-  copy: Pick<typeof eventCopy, "labels" | "choose" | "pending" | "publish" | "save">;
+  copy: Pick<typeof eventCopy, "labels" | "choose" | "pending" | "publish" | "save" | "scheduleStarted" | "scheduleReported">;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
   const summary = useRef<HTMLParagraphElement>(null);
+  const lock = state.scheduleLock ?? initial.scheduleLock;
 
   useEffect(() => {
     if (state.attempt > 0) summary.current?.focus();
@@ -37,22 +38,26 @@ export function EventForm({ action, initial, options, mode, copy }: {
   return (
     <form action={formAction} className={styles.form} aria-busy={pending}>
       {state.message && <p ref={summary} tabIndex={-1} role="alert">{state.message}</p>}
+      {lock && <p id="event-schedule-lock" className={styles.scheduleNotice}>{copy[lock]}</p>}
       <fieldset key={state.attempt} disabled={pending} className={styles.fields}>
         {eventFields.map((field) => {
           const error = state.errors?.[field];
+          const locked = Boolean(lock && (field === "localStart" || field === "time_zone"));
           const attrs = {
             id: field,
             name: field,
             required: true,
             defaultValue: state.values[field],
             "aria-invalid": error ? true : undefined,
-            "aria-describedby": error ? `${field}-error` : undefined,
+            "aria-describedby": error ? `${field}-error` : locked ? "event-schedule-lock" : undefined,
           };
           const choices = options[field];
           return (
             <div className={styles.field} data-field={field} key={field}>
               <label htmlFor={field}>{copy.labels[field]}</label>
-              {choices ? (
+              {locked ? (
+                <input {...attrs} name={undefined} readOnly {...inputOptions[field]} />
+              ) : choices ? (
                 <select {...attrs}>
                   <option value="">{copy.choose}</option>
                   {choices.map(({ value, label }) => <option value={value} key={value}>{label}</option>)}

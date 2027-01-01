@@ -41,7 +41,7 @@ npm run db:seed:demo -- <local-organizer-id>
 npm run db:test:demo
 ```
 
-The demo commands connect only to the default local Postgres endpoint at `127.0.0.1:54322`. They ignore `DATABASE_URL`, `SUPABASE_URL` and linked project settings. The demo seed loads three fixtures for the selected organizer, using dates relative to the day of execution in `Europe/Rome`. In `/organizer`, check the future event with a locked report, the past event with two views and one click but no report, and the past event with an explicit zero declaration. The upcoming fixture is visible in the local catalog and points to an example URL.
+The demo commands connect only to the default local Postgres endpoint at `127.0.0.1:54322`. They ignore `DATABASE_URL`, `SUPABASE_URL` and linked project settings. On first insert, the seed schedules three fixtures relative to the current date in `Europe/Rome`. Re-running it preserves existing schedules. In `/organizer`, check the future event whose report is still closed, the past event with two views and one click but no report, and the past event with an explicit zero declaration. The upcoming fixture is visible in the local catalog until it starts and points to an example URL.
 
 Rerunning the seed updates the same three demo events and restores their initial report states. Any report entered on these demo events is reset. Other events are unaffected. The verification command uses a temporary organizer inside a transaction, runs the seed twice and rolls back its fixtures after checking owner and guest visibility.
 
@@ -400,6 +400,20 @@ restores the game options immediately while preserving the active country filter
 The assertions use upstream request counts and visible results.
 
 ### Publication browser tests
+
+One event ID represents one tournament occurrence. An upcoming event without
+a report can move to another future instant. At the start instant, or when an
+organizer submits a report (including zero), its schedule is locked. Other
+permitted edits remain available and measurements stay with the original ID.
+Create a new event for a new occurrence. Duplication and cancellation are
+separate workflows reserved for future work.
+
+A first report opens the day after the event in its selected time zone.
+Organizers can still correct a submitted report. To verify the lifecycle in
+Italian and English, run `npm run build` followed by
+`npm run test:e2e -- e2e/event-lifecycle.spec.ts --repeat-each=3 --workers=3`.
+The tests use only synthetic data and attach screenshots of the editor and
+report states.
 
 The organizer event Server Action reads the form, checks the session, and
 handles localized feedback, redirects, and analytics. The `saveOrganizerEvent`

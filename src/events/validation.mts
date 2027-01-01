@@ -9,11 +9,9 @@ const plainText = (max: number) => z.string()
   .transform((value) => value.normalize("NFC").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/g, "").trim())
   .pipe(z.string().min(1).max(max));
 
-export const eventSchema = z.object({
+export const eventDetailsSchema = z.object({
   title: plainText(120),
   game_id: z.uuid(),
-  localStart: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
-  time_zone: z.enum(timeZones),
   country_code: z.enum(countryCodes),
   format: z.enum(["online", "in_person"]),
   capacity: z.string().regex(/^[1-9]\d{0,9}$/).transform(Number).pipe(z.number().max(2147483647)),
@@ -24,6 +22,11 @@ export const eventSchema = z.object({
       return !url.username && !url.password;
     }),
   description: plainText(500),
+});
+
+export const eventSchema = eventDetailsSchema.extend({
+  localStart: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+  time_zone: z.enum(timeZones),
 }).transform(({ localStart, ...fields }, context) => {
   try {
     const instant = Temporal.ZonedDateTime.from(`${localStart}[${fields.time_zone}]`, {
