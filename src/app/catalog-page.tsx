@@ -2,6 +2,7 @@ import Link from "next/link";
 import { catalogCountries, catalogPageUrl, type CatalogFilters } from "@/catalog/filters.mts";
 import { readCatalog, readCatalogGames, type CatalogGame } from "@/catalog/supabase-catalog";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
+import { getLandingCopy } from "@/i18n/landing";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { publicEventPath } from "@/events/public-links.mts";
 import { EventViewTracker } from "./event-view-tracker";
@@ -216,6 +217,9 @@ export function CatalogPage({ filters, locale }: { filters: CatalogFilters; loca
         </header>
         <CatalogFiltersSection filters={filters} locale={locale} />
         <CatalogResults filters={filters} locale={locale} />
+        <footer className={styles.about}>
+          <a href={localizedCatalogPath(locale, "/welcome")}>{getLandingCopy(locale).about}</a>
+        </footer>
       </main>
     </div>
   );
