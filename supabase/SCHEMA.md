@@ -108,3 +108,21 @@ To roll back the application, deploy the previous UI with the migration still
 applied. Retaining the database protections preserves issued cancellations.
 Reversing the schema after cancellations exist requires a product decision on
 those records, because removing the cancellation state would reopen events.
+
+## Event duplication
+
+Duplication has no schema changes or extra RPCs. The organizer-only source read
+projects only reusable form fields and filters by the authenticated organizer.
+It can read an owned cancelled or historical row using existing owner RLS.
+The publication action checks ownership of both the source and any completed
+candidate in one query scoped to that same organizer. The new event is written
+through the existing manual publication adapter with its server-generated UUID.
+The primary key and conflict-ignore insert serialize same-ID writes.
+Post-insert reconciliation returns only an owned event and handles a committed
+result even when a replay hits an existing publication guard.
+
+The database creates fresh row timestamps and a manual source. It calculates
+publication milestones as for ordinary events. The selected game can be reused.
+Registration reports and analytics stay with their original event ID. Source edits and cancellation
+continue to operate on the original ID. The duplication form is an application
+snapshot and does not store a parent-child relationship.

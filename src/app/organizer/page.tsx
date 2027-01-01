@@ -147,21 +147,28 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                         <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
                       </dl>
                     </div>
-                    {!event.cancelled_at && <footer className={styles.actions}>
-                      {event.report_open ? (
-                        <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
-                          className={styles.reportAction}
-                          aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
-                          {event.declared_count === null ? reportCopy.create : reportCopy.edit}
-                        </a>
-                      ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-                      <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
-                        aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
-                      {event.can_cancel && (
-                        <CancelEventControl id={event.id} title={event.title}
-                          schedule={`${displayStart(event.starts_at, event.time_zone)} · ${event.time_zone}`} copy={cancellation} />
+                    <footer className={styles.actions}>
+                      {!event.cancelled_at && (
+                        <>
+                          {event.report_open ? (
+                            <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
+                              className={styles.reportAction}
+                              aria-label={reportCopy.registrationLink(event.title, event.declared_count !== null)}>
+                              {event.declared_count === null ? reportCopy.create : reportCopy.edit}
+                            </a>
+                          ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
+                          <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
+                            aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
+                          {event.can_cancel && (
+                            <CancelEventControl id={event.id} title={event.title}
+                              schedule={`${displayStart(event.starts_at, event.time_zone)} · ${event.time_zone}`} copy={cancellation} />
+                          )}
+                        </>
                       )}
-                    </footer>}
+                      <a className={styles.editAction}
+                        href={localizedCatalogPath(locale, `/organizer/events/${event.id}/duplicate${currentPage > 1 ? `?page=${currentPage}` : ""}`)}
+                        aria-label={`${eventCopy.duplicate}: ${event.title}`}>{eventCopy.duplicate}</a>
+                    </footer>
                   </article>
                 </li>
               ))}

@@ -49,6 +49,7 @@ const publishingUser = { ...user, id: "00000000-0000-4000-8000-000000000402" };
 const publishedEvents = new Map();
 const lifecycleCases = new Map();
 const cancellationCases = new Map();
+const duplicationCases = new Map();
 
 async function readJson(request) {
   let body = "";
@@ -122,6 +123,26 @@ createServer(async (request, response) => {
     }
     return respond(response, cancellationCases.get(id) ?? null);
   }
+  if (pathname === "/control/event-duplication") {
+    const id = searchParams.get("id");
+    if (request.method === "DELETE") {
+      duplicationCases.delete(id);
+      return response.writeHead(204).end();
+    }
+    if (request.method === "POST") {
+      const { marker, lifecycle, failure } = await readJson(request);
+      duplicationCases.set(id, {
+        marker, lifecycle, failure, writes: 0, events: [],
+        source: { ...events[0], id, organizer_id: organizer.id, title: `Duplication source ${id.slice(0, 6)}`,
+          game_id: lifecycle === "legacy" ? "00000000-0000-4000-8000-000000000999" : events[0].game_id,
+          starts_at: lifecycle === "active" ? "2091-02-02T18:00:00Z" : "2025-02-02T18:00:00Z",
+          cancelled_at: lifecycle === "cancelled" ? "2025-02-01T18:00:00Z" : null },
+      });
+    }
+    const entry = duplicationCases.get(id);
+    if (request.method === "PATCH") Object.assign(entry.source, await readJson(request));
+    return respond(response, entry ?? null);
+  }
   if (pathname === "/control/dashboard-lookup") {
     const marker = searchParams.get("marker");
     if (request.method === "POST") {
@@ -170,6 +191,7 @@ createServer(async (request, response) => {
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const duplication = [...duplicationCases.values()].find(({ marker }) => marker === dashboardMarker);
   const cancellation = [...cancellationCases.values()].find(({ marker }) => marker === dashboardMarker);
   const lifecycle = lifecycleCases.get(dashboardMarker);
   const lookupScenario = dashboardLookupScenarios.get(dashboardMarker);
@@ -248,6 +270,15 @@ createServer(async (request, response) => {
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
+    if (duplication && pathname.endsWith("organizer_dashboard")) {
+      return respond(response, [duplication.source, ...duplication.events].map((event) => {
+        const isSource = event.id === duplication.source.id;
+        const declared = duplication.lifecycle === "zero" ? 0 : duplication.lifecycle === "reported" ? 5 : null;
+        return { id: event.id, title: event.title, starts_at: event.starts_at, time_zone: event.time_zone,
+          cancelled_at: event.cancelled_at ?? null, opens_on: "2091-02-03", report_open: isSource && declared !== null,
+          declared_count: isSource ? declared : null, views: isSource ? 3 : 0, clicks: isSource ? 2 : 0 };
+      }));
+    }
     if (cancellation && pathname.endsWith("organizer_dashboard")) {
       const { id, title, starts_at, time_zone, cancelled_at, local_date } = cancellation.event;
       return respond(response, !args.target_event || args.target_event === id ? [{
@@ -341,6 +372,26 @@ createServer(async (request, response) => {
     return;
   }
   const eventId = searchParams.get("id")?.replace(/^eq\./, "");
+  const source = duplicationCases.get(eventId);
+  if (duplication && searchParams.has("organizer_id")) {
+    if (request.method === "GET") {
+      const ids = searchParams.get("id")?.match(/[0-9a-f-]{36}/g) ?? [];
+      return respond(response, [duplication.source, ...duplication.events].filter(({ id }) => ids.includes(id)));
+    }
+  }
+  if (duplication && request.method === "POST") {
+    const row = await readJson(request);
+    if (row.organizer_id !== organizer.id) return response.writeHead(403).end();
+    duplication.writes++;
+    if (duplication.events.some(({ id }) => id === row.id)) return respond(response, []);
+    if (duplication.writes === 1 && duplication.failure === "before") return response.writeHead(500).end();
+    duplication.events.push({ ...row, is_second_publication: false });
+    if (duplication.writes === 1 && duplication.failure === "after") return response.writeHead(500).end();
+    return respond(response, [{ id: row.id }]);
+  }
+  if (source && searchParams.has("organizer_id")) return respond(response, []);
+  const duplicated = eventId && [...duplicationCases.values()].flatMap(({ events }) => events).find(({ id }) => id === eventId);
+  if (duplicated) return respond(response, [{ ...duplicated, games: games.find(({ id }) => id === duplicated.game_id) }]);
   const cancellationById = cancellationCases.get(eventId);
   if (cancellationById) {
     const row = cancellationById.event;
@@ -402,6 +453,12 @@ createServer(async (request, response) => {
   const cancellationByDate = [...cancellationCases.values()].find(({ event }) =>
     searchParams.get("local_date") === `eq.${event.local_date}`);
   if (cancellationByDate) candidates = cancellationByDate.event.cancelled_at ? [] : [cancellationByDate.event];
+  if (searchParams.has("local_date")) {
+    const duplicatesForDate = [...duplicationCases.values()].flatMap(({ events }) => events)
+      .filter(({ starts_at }) => searchParams.get("local_date") === `eq.${starts_at.slice(0, 10)}`)
+      .map((row) => ({ ...row, local_date: row.starts_at.slice(0, 10), games: games.find(({ id }) => id === row.game_id) }));
+    candidates = [...candidates, ...duplicatesForDate];
+  }
   if (eventId === retryEvent.id) candidates = [retryEvent];
   // The tracking event is visible only by ID or through its dedicated catalog date.
   if (eventId === persistenceEvent.id || searchParams.get("local_date") === `eq.${persistenceEvent.local_date}`) {
