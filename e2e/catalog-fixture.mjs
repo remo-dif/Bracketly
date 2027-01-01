@@ -50,6 +50,7 @@ const publishedEvents = new Map();
 const lifecycleCases = new Map();
 const cancellationCases = new Map();
 const duplicationCases = new Map();
+const accountCases = new Map();
 
 async function readJson(request) {
   let body = "";
@@ -75,6 +76,18 @@ createServer(async (request, response) => {
   if (pathname === "/health") {
     response.end("ok");
     return;
+  }
+  if (pathname === "/control/account-deletion") {
+    const marker = searchParams.get("marker");
+    if (request.method === "POST") {
+      const { id, mismatch = false, reject = false } = await readJson(request);
+      accountCases.set(marker, { id, mismatch, reject, deleted: false, calls: [] });
+    }
+    if (request.method === "DELETE") {
+      accountCases.delete(marker);
+      return response.writeHead(204).end();
+    }
+    return respond(response, accountCases.get(marker) ?? null);
   }
   if (pathname === "/control/view-persistence") {
     if (request.method === "POST") rejectPersistenceViews = searchParams.get("reject") === "1";
@@ -209,6 +222,30 @@ createServer(async (request, response) => {
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const account = accountCases.get(dashboardMarker);
+  if (pathname === "/rest/v1/account_analytics_cleanup" && request.method === "HEAD") {
+    return response.writeHead(request.headers.apikey === "local-tracking-fixture" ? 200 : 403).end();
+  }
+  if (pathname.startsWith("/auth/v1/admin/users/")) {
+    const id = pathname.split("/").at(-1);
+    const target = [...accountCases.values()].find((item) => item.id === id);
+    if (request.headers.apikey !== "local-tracking-fixture" || !target) return response.writeHead(403).end();
+    if (request.method === "GET") return respond(response, { user: { ...user, id } });
+    if (request.method !== "DELETE") return response.writeHead(405).end();
+    target.calls.push(id);
+    if (target.reject) {
+      target.reject = false;
+      response.statusCode = 500;
+      return respond(response, { code: "unexpected_failure", message: "Synthetic refusal" });
+    }
+    target.deleted = true;
+    return respond(response, {});
+  }
+  if (account && request.method === "HEAD" &&
+      ["/rest/v1/events", "/rest/v1/registration_reports"].includes(pathname)) {
+    response.setHeader("Content-Range", pathname.endsWith("/events") ? "0-1/2" : "0-0/1");
+    return response.end();
+  }
   const duplication = [...duplicationCases.values()].find(({ marker }) => marker === dashboardMarker);
   const cancellation = [...cancellationCases.values()].find(({ marker }) => marker === dashboardMarker);
   const lifecycle = lifecycleCases.get(dashboardMarker);
@@ -218,13 +255,16 @@ createServer(async (request, response) => {
   const report = reports.get(dashboardMarker);
   if (pathname === "/auth/v1/token" && searchParams.get("grant_type") === "pkce") {
     const { auth_code, code_verifier } = await readJson(request);
-    if (auth_code !== "tab-sync-fixture" || !code_verifier) return response.writeHead(400).end();
+    const oauthAccount = typeof auth_code === "string" ? accountCases.get(auth_code) : undefined;
+    if ((!oauthAccount && auth_code !== "tab-sync-fixture") || !code_verifier) return response.writeHead(400).end();
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-    const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: user.id, exp })}.Zml4dHVyZQ`;
+    const id = oauthAccount ? (oauthAccount.mismatch ? publishingUser.id : oauthAccount.id) : user.id;
+    const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: id, exp })}.${oauthAccount ? auth_code : "Zml4dHVyZQ"}`;
     return respond(response, {
       access_token: token, refresh_token: "tab-sync-fixture", expires_at: exp,
-      expires_in: 3600, token_type: "bearer", user: { ...user, user_metadata: {} },
+      expires_in: 3600, token_type: "bearer", user: { ...user, id, user_metadata: {} },
+      ...(oauthAccount ? { provider_token: "synthetic-discord-token" } : {}),
     });
   }
   if (pathname === "/auth/v1/logout" && request.method === "POST") {
@@ -243,6 +283,11 @@ createServer(async (request, response) => {
     }
   }
   if (pathname === "/auth/v1/user") {
+    if (account?.deleted) {
+      response.statusCode = 404;
+      return respond(response, { code: "user_not_found", message: "Synthetic account deleted" });
+    }
+    if (account) return respond(response, { ...user, id: account.id });
     if (request.headers.authorization?.endsWith(".YXV0aC1kb3du")) {
       response.statusCode = 500;
       return respond(response, { code: "unexpected_failure", message: "Fixture Auth is unavailable" });

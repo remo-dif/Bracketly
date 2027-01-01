@@ -1,0 +1,28 @@
+.account {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 5vw, 3rem);
+  display: grid;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.account__form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.account__confirm {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.account__button {
+  padding: 0.65rem 1rem;
+  min-block-size: 2.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}

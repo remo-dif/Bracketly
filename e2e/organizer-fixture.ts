@@ -1,10 +1,11 @@
 import type { BrowserContext } from "@playwright/test";
 
-export async function signInFixture(context: BrowserContext, baseURL: string, marker = "Zml4dHVyZQ") {
+export async function signInFixture(context: BrowserContext, baseURL: string, marker = "Zml4dHVyZQ",
+  userId = "00000000-0000-4000-8000-000000000401") {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expires = Math.floor(Date.now() / 1000) + 3600;
   const accessToken = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
-    sub: "00000000-0000-4000-8000-000000000401", exp: expires, role: "authenticated",
+    sub: userId, exp: expires, role: "authenticated",
   })}.${marker}`;
   // The fixture API serves a synthetic user. PostgreSQL authorization is tested separately.
   await context.addCookies([{

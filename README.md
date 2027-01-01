@@ -521,3 +521,11 @@ Run `npm run test:e2e -- e2e/report-version.spec.ts` with the local Playwright f
 Run `npx supabase test db` against local Supabase for database assertions. The report form handles draft recovery in the hydrated browser. A draft belongs to the current page and is cleared by a full reload or navigation away.
 
 Apply the versioned report migration before deploying the matching app. The migration removes the three-argument save RPC, so older app builds can no longer submit reports once it is applied. Coordinate the database and application rollout to keep that interval short.
+
+## Account deletion setup and verification
+
+Account deletion is available from the organizer dashboard in Italian and English. Apply the account analytics cleanup migration before enabling the flow. Set a server-only `ACCOUNT_DELETION_SECRET` of at least 32 characters and configure the existing `SUPABASE_SECRET_KEY` for the same project. Add the exact Bracketly URL ending in `/auth/account-deletion` to the Supabase redirect allowlist. The Discord application callback remains the Supabase Auth callback. The separate Bracketly return page requests fresh OAuth consent and checks that the returned user matches the active Bracketly account. The provider may reuse its existing Discord browser session.
+
+Run `npm run build` and then `npm run test:e2e -- e2e/account-deletion.spec.ts e2e/auth.spec.ts`. Playwright exercises both languages at 360 px against a loopback Auth fixture, including an explicit confirmation, an unsuccessful attempt followed by retry, an account mismatch, and a session check after success. Run `npx supabase test db` with local Supabase for the database cascade and cleanup queue assertions.
+
+An Auth user deletion queues the affected event UUIDs atomically. Follow the [account deletion policy](docs/account-deletion-policy.md) to process those entries manually. The app does not set provider retention or confirm completion of PostHog cleanup. Confirm the 90-day provider setting and test Discord OAuth with disposable credentials before enabling the flow in a hosted environment.
