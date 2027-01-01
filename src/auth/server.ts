@@ -12,3 +12,17 @@ export async function serverAuth(writable = false) {
     },
   });
 }
+
+export async function deletionOAuth() {
+  const store = await cookies();
+  const name = "bracketly-deletion-oauth";
+  return authClient({
+    getAll: () => store.getAll(),
+    setAll: (updates) => {
+      for (const { name: key, value, options } of updates) {
+        // The verification exchange may update PKCE storage, never the active session.
+        if (key.startsWith(`${name}-`)) store.set(key, value, { ...options, maxAge: value ? 300 : 0 });
+      }
+    },
+  }, name);
+}

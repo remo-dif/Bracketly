@@ -15,6 +15,7 @@ export default defineConfig({
         SUPABASE_PUBLISHABLE_KEY: "local-catalog-fixture",
         SUPABASE_SECRET_KEY: "local-tracking-fixture",
         TRACKING_SECRET: "playwright-test-only-tracking-secret",
+        ACCOUNT_DELETION_SECRET: "playwright-test-only-account-deletion-secret",
         POSTHOG_PROJECT_KEY: "playwright-local-posthog",
         POSTHOG_REGION: "eu",
         APP_ORIGIN: baseURL,

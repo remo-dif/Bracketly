@@ -19,7 +19,7 @@ export function appOrigin() {
   }
 }
 
-export function authClient(cookies: CookieMethodsServer) {
+export function authClient(cookies: CookieMethodsServer, storageName?: string) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key || !appOrigin()) return null;
@@ -27,6 +27,7 @@ export function authClient(cookies: CookieMethodsServer) {
   return createServerClient(url, key, {
     cookies,
     cookieOptions: {
+      name: storageName,
       httpOnly: true,
       sameSite: "lax",
       secure: appOrigin()?.startsWith("https:"),

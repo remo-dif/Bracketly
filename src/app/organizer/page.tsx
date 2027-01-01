@@ -9,6 +9,7 @@ import { getCatalogCopy } from "@/i18n/catalog";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
 import { VsPoster } from "../arcade-brand";
 import { signOut } from "../login/actions";
+import { getDeletionCopy } from "@/i18n/account-deletion";
 import styles from "./dashboard.module.css";
 
 function dashboardUrl(page: number) {
@@ -198,6 +199,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
           </aside>
         )}
       </div>
+      <a href={localizedCatalogPath(locale, "/organizer/account")}>{getDeletionCopy(locale).title}</a>
     </main>
   );
 }
