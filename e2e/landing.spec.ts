@@ -23,6 +23,19 @@ for (const copy of languages) {
       await expect(main.getByRole("link", { name: copy.organize })).toHaveAttribute("href", copy.organizer);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const hero = main.getByRole("region", { name: copy.heading });
+      const heading = await hero.getByRole("heading").boundingBox();
+      const primary = await hero.getByRole("link", { name: copy.browse }).boundingBox();
+      const secondary = await hero.getByRole("link", { name: copy.organize }).boundingBox();
+      const poster = await hero.locator("svg[viewBox='0 0 520 295']").boundingBox();
+      expect(heading && primary && secondary && poster).toBeTruthy();
+      if (width === 360) {
+        expect(secondary!.y).toBeGreaterThanOrEqual(primary!.y + primary!.height);
+        expect(poster!.y).toBeGreaterThanOrEqual(secondary!.y + secondary!.height);
+      } else {
+        expect(secondary!.y).toBe(primary!.y);
+        expect(poster!.x).toBeGreaterThanOrEqual(heading!.x + heading!.width);
+      }
       await test.info().attach("landing", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: copy.locale === "it" ? "Vai al contenuto" : "Skip to content" })).toBeFocused();

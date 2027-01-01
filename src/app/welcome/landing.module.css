@@ -21,26 +21,25 @@
 
 .landing__hero {
   --landing-grid-line: color-mix(in srgb, var(--content) 7%, transparent);
+  --landing-hero-inset: clamp(1.25rem, 5cqi, 4.5rem);
   display: grid;
-  overflow: clip;
+  gap: clamp(1.5rem, 4cqi, 3.75rem);
+  padding: clamp(1.5rem, 6cqi, 5.5rem) var(--landing-hero-inset);
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
   background:
-    radial-gradient(ellipse at 75% 15%, var(--signal-tint), transparent 68%),
+    radial-gradient(ellipse at 80% 6%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 64%),
     linear-gradient(var(--landing-grid-line) 1px, transparent 1px) 0 0 / 2.75rem 2.75rem,
     linear-gradient(90deg, var(--landing-grid-line) 1px, transparent 1px) 0 0 / 2.75rem 2.75rem,
     var(--surface);
 }
 
 .landing__intro {
-  position: relative;
-  z-index: 1;
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: clamp(0.8rem, 2vw, 1.4rem);
+  gap: clamp(1rem, 2cqi, 1.6rem);
   min-inline-size: 0;
-  padding: clamp(1.25rem, 3.75vw, 3.5rem);
 }
 
 .landing__kicker {
@@ -50,10 +49,29 @@
   text-transform: uppercase;
 }
 
+.landing__kicker--hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--surface-base);
+}
+
+.landing__kicker--hero::before {
+  content: "";
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .landing__title {
-  max-inline-size: 12ch;
+  max-inline-size: 14ch;
   color: var(--content);
-  font: 900 clamp(3rem, 8.5vw, 6.125rem) / 0.9 var(--font-display);
+  font: 900 clamp(2.85rem, 8.5cqi, 6.65rem) / 0.88 var(--font-display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   text-wrap: balance;
@@ -61,12 +79,14 @@
 
 .landing__title-accent {
   display: block;
+  margin-block-start: 0.1em;
   color: var(--primary);
   font-weight: 800;
+  text-wrap: balance;
 }
 
 .landing__description {
-  max-inline-size: 46ch;
+  max-inline-size: 43ch;
   color: var(--content);
   font-size: clamp(1rem, 1.6vw, 1.16rem);
   line-height: 1.6;
@@ -77,16 +97,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-  margin-block-start: 0.35rem;
+  margin-block-start: 0.5rem;
 }
 
 .landing__cta {
   display: inline-flex;
-  min-block-size: 2.75rem;
+  min-block-size: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  padding: 0.65rem 1rem;
+  padding: 0.65rem clamp(1rem, 2cqi, 1.5rem);
   border: 1px solid var(--primary);
   border-radius: 0.3rem;
   font-weight: 700;
@@ -95,6 +115,10 @@
 .landing__cta--primary {
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.landing__cta--secondary {
+  background: var(--surface);
 }
 
 .landing__cta--primary:hover {
@@ -109,17 +133,51 @@
   display: grid;
   min-inline-size: 0;
   place-items: center;
-  min-block-size: 9rem;
-  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+.landing__frame {
+  position: relative;
+  inline-size: min(100%, 38rem);
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 65% 45%, var(--signal-tint), transparent 72%), var(--surface-base);
+  box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--surface-base) 70%, transparent);
+}
+
+.landing__frame::before,
+.landing__frame::after {
+  content: "";
+  position: absolute;
+  inline-size: clamp(1.25rem, 5cqi, 3rem);
+  block-size: clamp(0.9rem, 3cqi, 1.75rem);
+  pointer-events: none;
+}
+
+.landing__frame::before {
+  inset: -0.3rem -0.3rem auto auto;
+  border-block-start: 2px solid var(--primary);
+  border-inline-end: 2px solid var(--primary);
+  border-start-end-radius: var(--radius);
+}
+
+.landing__frame::after {
+  inset: auto auto -0.3rem -0.3rem;
+  border-block-end: 2px solid var(--primary);
+  border-inline-start: 2px solid var(--primary);
+  border-end-start-radius: var(--radius);
 }
 
 .landing__poster {
   display: block;
-  inline-size: min(100%, 37rem);
+  inline-size: 100%;
   aspect-ratio: 520 / 295;
-  border: 1px solid var(--arcade-edge);
-  border-radius: var(--radius);
-  background: radial-gradient(ellipse at 65% 45%, var(--signal-tint), transparent 72%), var(--surface-base);
+}
+
+@container landing (inline-size < 26rem) {
+  .landing__actions {
+    display: grid;
+    inline-size: 100%;
+  }
 }
 
 .landing__audiences {
@@ -151,7 +209,7 @@
 
 @container landing (inline-size >= 43rem) {
   .landing__hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .landing__audiences {

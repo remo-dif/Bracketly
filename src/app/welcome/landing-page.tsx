@@ -19,7 +19,7 @@ export function LandingPage({ locale }: { locale: CatalogLocale }) {
       <main className={styles.landing} id="landing-content" tabIndex={-1}>
         <section className={styles["landing__hero"]} aria-labelledby="landing-title">
           <div className={styles["landing__intro"]}>
-            <p className={styles["landing__kicker"]}>{copy.kicker}</p>
+            <p className={`${styles["landing__kicker"]} ${styles["landing__kicker--hero"]}`}>{copy.kicker}</p>
             <h1 className={styles["landing__title"]} id="landing-title">
               {copy.lead} <em className={styles["landing__title-accent"]}>{copy.accent}</em>
             </h1>
@@ -31,7 +31,11 @@ export function LandingPage({ locale }: { locale: CatalogLocale }) {
               <a className={`${styles["landing__cta"]} ${styles["landing__cta--secondary"]}`} href={localizedCatalogPath(locale, "/organizer")}>{copy.organize}</a>
             </div>
           </div>
-          <div className={styles["landing__art"]} aria-hidden="true"><VsPoster className={styles["landing__poster"]} /></div>
+          <div className={styles["landing__art"]} aria-hidden="true">
+            <div className={styles["landing__frame"]}>
+              <VsPoster className={styles["landing__poster"]} />
+            </div>
+          </div>
         </section>
         <div className={styles["landing__audiences"]}>
           <section className={styles["landing__audience"]} aria-labelledby="for-players">
