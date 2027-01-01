@@ -1,5 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EventWriter } from "./save-event.mts";
+import { scheduleLock } from "./lifecycle.mts";
+
+export async function readEventForEditing(auth: SupabaseClient, organizerId: string, id: string) {
+  const { data, error } = await auth.from("events")
+    .select("title,game_id,starts_at,time_zone,country_code,format,capacity,registration_url,description,registration_reports(event_id)")
+    .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
+  const report = data?.registration_reports;
+  const hasReport = Array.isArray(report) ? report.length > 0 : Boolean(report);
+  return { data, error, lock: data ? scheduleLock(data.starts_at, hasReport, Date.now()) : undefined };
+}
 
 export function supabaseEventWriter(auth: SupabaseClient, organizerId: string): EventWriter {
   return async (mode, id, event) => {
@@ -12,6 +22,9 @@ export function supabaseEventWriter(auth: SupabaseClient, organizerId: string): 
 
     if (result.error?.message === "publication_rate_limit") return { status: "rateLimited" };
     if (result.error?.message === "inactive_event_game") return { status: "gameUnavailable" };
+    if (result.error?.message === "event_schedule_started") return { status: "scheduleStarted" };
+    if (result.error?.message === "event_schedule_reported") return { status: "scheduleReported" };
+    if (result.error?.message === "event_schedule_future") return { status: "pastStart" };
     if (result.error || (mode === "edit" && !result.data)) return { status: "failed" };
 
     if (mode === "edit") return { status: "saved", secondPublication: false };

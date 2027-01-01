@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import type { EventValues } from "@/events/form-state";
+import { readEventForEditing } from "@/events/supabase-event-writer";
 import { countryCodes, formatLocalStart, timeZones } from "@/events/validation.mts";
 import { getEventCopy } from "@/i18n/events";
 import { getCatalogCopy } from "@/i18n/catalog";
 import { getAuthMessages } from "@/i18n/auth.mts";
+import { getReportCopy } from "@/i18n/reports";
 import type { CatalogLocale } from "@/i18n/routing";
 import { saveEvent } from "./actions";
 import { EventForm } from "./event-form";
@@ -27,9 +29,8 @@ export async function Editor({ id }: { id?: string }) {
 
   const gamesQuery = auth.from("games").select("id,name").eq("is_active", true).order("sort_order").order("name");
   const eventQuery = id
-    ? auth.from("events").select("title,game_id,starts_at,time_zone,country_code,format,capacity,registration_url,description")
-      .eq("id", id).eq("organizer_id", organizerId).maybeSingle()
-    : Promise.resolve({ data: null, error: null });
+    ? readEventForEditing(auth, organizerId, id)
+    : Promise.resolve({ data: null, error: null, lock: undefined });
   const [games, event] = await Promise.all([gamesQuery, eventQuery]);
   const loadError = Boolean(games.error || event.error);
   if (id && !loadError && !event.data) notFound();
@@ -50,14 +51,16 @@ export async function Editor({ id }: { id?: string }) {
     gameOptions.unshift({ value: row.game_id, label: copy.gameUnavailable });
   }
   const mode = id ? "edit" : "create";
+  const lock = event.lock;
+  const originalSchedule = row ? { localStart: values.localStart, time_zone: values.time_zone } : undefined;
 
   const retryHref = localizedCatalogPath(locale, id ? `/organizer/events/${id}` : "/organizer/events/new");
   const form = loadError ? (
     <div role="alert"><p>{copy.loadError}</p><a href={retryHref}>{catalogCopy.retry}</a></div>
   ) : (
-    <EventForm mode={mode} initial={{ values, attempt: 0 }}
-      copy={{ labels: copy.labels, choose: copy.choose, pending: mode === "create" && locale === "en" ? "Publishing…" : copy.pending, publish: copy.publish, save: copy.save }}
-      action={saveEvent.bind(null, mode, id ?? randomUUID())}
+    <EventForm mode={mode} initial={{ values, attempt: 0, scheduleLock: lock }}
+      copy={{ labels: copy.labels, choose: copy.choose, pending: mode === "create" && locale === "en" ? "Publishing…" : copy.pending, publish: copy.publish, save: copy.save, scheduleStarted: copy.scheduleStarted, scheduleReported: copy.scheduleReported }}
+      action={saveEvent.bind(null, mode, id ?? randomUUID(), originalSchedule)}
       options={{
         game_id: gameOptions, country_code: countryOptions(locale), time_zone: zones,
         format: [
@@ -89,7 +92,14 @@ export async function Editor({ id }: { id?: string }) {
         <h1>{copy.edit}</h1>
         {row && <p className={styles.editEventTitle}>{row.title}</p>}
       </header>
-      <div className={styles.editPanel}>{form}</div>
+      <div className={styles.editPanel}>
+        {lock === "scheduleReported" && (
+          <a className={styles.createBack} href={localizedCatalogPath(locale, `/organizer/events/${id}/report`)}>
+            {getReportCopy(locale).edit}
+          </a>
+        )}
+        {form}
+      </div>
     </main>
   );
 }

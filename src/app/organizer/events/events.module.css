@@ -182,3 +182,7 @@
     grid-column: 1 / -1;
   }
 }
+.scheduleNotice {
+  margin-block: 0 1rem;
+  overflow-wrap: anywhere;
+}

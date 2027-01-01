@@ -47,6 +47,7 @@ const user = { id: "00000000-0000-4000-8000-000000000401", aud: "authenticated",
 const publishingOrganizer = { id: "00000000-0000-4000-8000-000000000412" };
 const publishingUser = { ...user, id: "00000000-0000-4000-8000-000000000402" };
 const publishedEvents = new Map();
+const lifecycleCases = new Map();
 
 async function readJson(request) {
   let body = "";
@@ -74,6 +75,25 @@ createServer(async (request, response) => {
   if (pathname === "/control/view-persistence") {
     if (request.method === "POST") rejectPersistenceViews = searchParams.get("reject") === "1";
     return respond(response, { views: persistenceViews(), rejected: rejectedPersistenceWrites });
+  }
+  if (pathname === "/control/event-lifecycle") {
+    const marker = searchParams.get("marker");
+    if (request.method === "DELETE") {
+      lifecycleCases.delete(marker);
+      return response.writeHead(204).end();
+    }
+    if (request.method === "POST") {
+      const { id, startsAt, count } = await readJson(request);
+      lifecycleCases.set(marker, {
+        event: { ...events[0], id, title: "Lifecycle tournament", starts_at: startsAt, time_zone: "UTC" },
+        count, writes: [], reportNote: null,
+      });
+    }
+    if (request.method === "PATCH") {
+      const { startsAt } = await readJson(request);
+      lifecycleCases.get(marker).event.starts_at = startsAt;
+    }
+    return respond(response, lifecycleCases.get(marker) ?? null);
   }
   if (pathname === "/control/events-status") {
     const eventId = searchParams.get("event");
@@ -130,6 +150,7 @@ createServer(async (request, response) => {
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const lifecycle = lifecycleCases.get(dashboardMarker);
   const lookupScenario = dashboardLookupScenarios.get(dashboardMarker);
   const isDuplicateReportSession = dashboardMarker === duplicateReportMarker;
   const activeReportEventId = isDuplicateReportSession ? duplicateReportEventId : reportEventId;
@@ -177,6 +198,9 @@ createServer(async (request, response) => {
     return respond(response, [publishing ? publishingOrganizer : organizer]);
   }
   if (pathname === "/rest/v1/registration_reports") {
+    if (lifecycle && searchParams.get("event_id") === `eq.${lifecycle.event.id}`) {
+      return respond(response, lifecycle.count === null ? [] : [{ note: lifecycle.reportNote }]);
+    }
     return respond(response, report && searchParams.get("event_id") === `eq.${activeReportEventId}` ? [report] : []);
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" && lookupScenario) {
@@ -186,6 +210,22 @@ createServer(async (request, response) => {
   }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
+    if (lifecycle) {
+      const { event, count } = lifecycle;
+      if (pathname.endsWith("save_registration_report")) {
+        if (args.target_event !== event.id || count === null) return response.writeHead(403).end();
+        lifecycle.count = args.report_count;
+        lifecycle.reportNote = args.report_note;
+        return respond(response, false);
+      }
+      const opensOn = new Date(Date.parse(event.starts_at) + 86_400_000).toISOString().slice(0, 10);
+      const row = {
+        id: event.id, title: event.title, starts_at: event.starts_at, time_zone: event.time_zone,
+        views: 2, clicks: 3, declared_count: count, opens_on: opensOn,
+        report_open: count !== null || new Date().toISOString().slice(0, 10) >= opensOn,
+      };
+      return respond(response, !args.target_event || args.target_event === event.id ? [row] : []);
+    }
     const dashboardStatus = dashboardMarker ? dashboardStatuses.get(dashboardMarker) : 200;
     if (pathname.endsWith("organizer_dashboard") && dashboardStatus && dashboardStatus !== 200) {
       response.writeHead(dashboardStatus).end();
@@ -250,6 +290,24 @@ createServer(async (request, response) => {
     return;
   }
   const eventId = searchParams.get("id")?.replace(/^eq\./, "");
+  if (lifecycle && eventId === lifecycle.event.id) {
+    const { event, count, writes } = lifecycle;
+    if (request.method === "PATCH") {
+      const updates = await readJson(request);
+      writes.push(updates);
+      const changed = updates.starts_at !== undefined && updates.starts_at !== event.starts_at ||
+        updates.time_zone !== undefined && updates.time_zone !== event.time_zone;
+      const reason = count !== null ? "event_schedule_reported"
+        : Date.parse(event.starts_at) <= Date.now() ? "event_schedule_started" : null;
+      if (changed && reason) {
+        response.statusCode = 400;
+        return respond(response, { code: "P0001", message: reason });
+      }
+      Object.assign(event, updates);
+      return respond(response, [{ id: event.id }]);
+    }
+    return respond(response, [{ ...event, registration_reports: count === null ? null : { event_id: event.id } }]);
+  }
   const eventStatus = eventId ? eventStatuses.get(eventId) : 200;
   if (eventStatus && eventStatus !== 200) {
     response.writeHead(eventStatus).end();

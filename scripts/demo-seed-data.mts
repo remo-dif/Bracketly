@@ -50,8 +50,8 @@ export async function seedDemoEvents(db: TransactionSql, organizerId: string) {
         'Evento dimostrativo per lo sviluppo locale.', now() - interval '2 hours'
       )
       on conflict (id) do update set
-        game_id = excluded.game_id, title = excluded.title, starts_at = excluded.starts_at,
-        time_zone = excluded.time_zone, country_code = excluded.country_code, format = excluded.format,
+        game_id = excluded.game_id, title = excluded.title,
+        country_code = excluded.country_code, format = excluded.format,
         capacity = excluded.capacity, registration_url = excluded.registration_url,
         description = excluded.description
       where events.organizer_id = excluded.organizer_id

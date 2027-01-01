@@ -28,3 +28,48 @@ Deleting an Auth account through a trusted server operation cascades to its prof
 ## Privacy decisions before launch
 
 The schema does not compute visitor hashes or collect analytics. Before enabling collection, confirm input data, retention, third-party analytics settings and deletion procedures. The presence of the future `startgg` source does not authorize importing data. Confirm platform terms before adding any import.
+## Event lifecycle integrity
+
+Migration `20270101120000_event_lifecycle_integrity.sql` installs the schedule
+guard before updates to `starts_at` or `time_zone`. The trigger compares
+timestamps as instants and uses the database clock at execution. It permits
+exactly unchanged schedule values and locks changed schedules on started or
+reported events. A separate trigger locks the owning event row before an
+initial report and checks the local calendar day against the row it locked.
+Both operations serialize on the event row. Report corrections update only
+the report row. The trigger functions need definer privileges to inspect report
+existence and lock the event without granting those privileges to API roles.
+Direct execution by API roles is revoked.
+
+The report RPC retains its invoker privileges and checks RLS. It attempts an
+authorized correction before an insert. The insert policy still applies the
+next-local-day rule. The dashboard returns `report_open` for existing reports,
+including zero, regardless of the stored schedule. No rows, dates or
+measurements are rewritten. Legacy future events with reports can be corrected
+and cannot be rescheduled. Their existing public visibility is governed by the
+unchanged catalog policy. Deciding how to resolve their public visibility
+requires an explicit product decision and a reliable original schedule.
+
+Authorized administrators can identify legacy candidates with this read-only
+query. The result indicates inconsistent records only, without inferring their
+original dates.
+
+```sql
+select e.id, e.starts_at, e.time_zone, r.created_at as reported_at
+from public.events e
+join public.registration_reports r on r.event_id = e.id
+where e.starts_at > now();
+```
+
+Apply the forward migration before releasing the updated editor. Existing
+RPC signatures and grants are preserved. Installing triggers and changing
+the report policy takes DDL locks, so apply during a quiet write window.
+Write-time locking is limited to the target event on initial report creation.
+To verify, apply migrations to an isolated local stack, run
+`npx --no-install supabase test db` against that stack, and run
+`node scripts/check-event-lifecycle-concurrency.mts <disposable-local-port>`.
+The concurrency check observes the actual event row lock before releasing the
+report transaction, then verifies persisted state. To roll back, use a new
+forward migration to restore the previous policy and RPC definitions and remove
+the two triggers and trigger functions. Rolling back reintroduces the original
+lifecycle defects and requires no data restoration.
