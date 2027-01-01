@@ -532,3 +532,17 @@
     min-block-size: 2.75rem;
   }
 }
+.about {
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--arcade-edge);
+  font-size: 0.875rem;
+}
+
+.about a {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

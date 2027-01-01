@@ -5,7 +5,7 @@ import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import styles from "./arcade-brand.module.css";
 
-export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "catalog" | "login" | "organizer"; locale?: CatalogLocale; alternateHref?: string }) {
+export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "catalog" | "login" | "organizer" | "landing"; locale?: CatalogLocale; alternateHref?: string }) {
   const authMessages = getAuthMessages(locale);
   const catalogCopy = getCatalogCopy(locale);
   const home = localizedCatalogPath(locale, "/");
@@ -13,7 +13,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link className={styles.brand} href={home} prefetch={false}>
+        <Link className={styles.brand} href={area === "landing" ? localizedCatalogPath(locale, "/welcome") : home} prefetch={false}>
           <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
             <path fill="var(--primary)" d="M1 1h30v30H1z" />
             <path fill="var(--accent-contrast)" d="M8 7h6v5H8zm0 13h6v5H8zm11-6h6v5h-6z" />
@@ -23,7 +23,7 @@ export function ArcadeHeader({ area, locale = "it", alternateHref }: { area: "ca
         </Link>
         <nav className={styles.nav} aria-label={catalogCopy.navigation}>
           <Link href={home} prefetch={false} aria-current={area === "catalog" ? "page" : undefined}>{catalogCopy.navTournaments}</Link>
-          <Link href={localizedCatalogPath(locale, accountHref)} prefetch={false} aria-current={area !== "catalog" ? "page" : undefined}>
+          <Link href={localizedCatalogPath(locale, accountHref)} prefetch={false} aria-current={area === "organizer" || area === "login" ? "page" : undefined}>
             {authMessages.organizer}
           </Link>
           {alternateHref && <LanguagePicker locale={locale} alternateHref={alternateHref} />}

@@ -481,6 +481,25 @@ sample. For database checks, run the pgTAP suite on a disposable local Supabase
 stack and `node scripts/check-event-duplication-concurrency.mts <disposable-local-port>`.
 Duplication uses the existing schema, grants, publication guards, and tracking.
 
+### Public landing page
+
+Open `/welcome` in Italian or `/en/welcome` in English. Each page links to the
+localized tournament catalog and organizer area. The catalog keeps its existing
+URLs at `/` and `/en` and links back to the landing from its footer.
+
+The page uses Server Components, local brand artwork, and native links. It
+does not query event data or send event views. To verify the page, run
+`npm run build` and `npm run test:e2e -- e2e/landing.spec.ts`. The suite covers
+mobile and desktop layouts in both languages, keyboard focus, language
+switching, navigation without JavaScript, and five mobile layout-shift samples.
+The hero and audience grid switch to two columns when the landing container has
+enough space. The base layout is a single column. The suite also checks this
+transition with a constrained container inside a wide browser viewport.
+
+Use BEM for new or updated CSS Modules. Keep selectors local to the module and
+apply the base element alongside its modifier, as in `landing__cta` and
+`landing__cta--primary`.
+
 
 ### Organizer session recovery
 

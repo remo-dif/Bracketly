@@ -10,7 +10,7 @@ export function GET(request: Request) {
   const destination = new URL(URL.canParse(requested, url.origin) ? requested : "/", url.origin);
   const path = destination.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
   const allowed = destination.origin === url.origin && (
-    path === "/" || path === "/login" || path === "/organizer" ||
+    path === "/" || path === "/welcome" || path === "/login" || path === "/organizer" ||
     /^\/(?:events|organizer\/events)\/[a-zA-Z0-9-]+(?:\/report)?$/.test(path)
   );
   const target = localizedCatalogPath(locale, allowed ? path + destination.search : "/");
