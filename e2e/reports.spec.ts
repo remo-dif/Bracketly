@@ -8,7 +8,7 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   await expect(page.getByRole("link", { name: "Nuovo evento" })).toBeInViewport();
   await expect(page.getByText("2 eventi in questa pagina")).toBeVisible();
   await expect(page.getByText("1 report da compilare")).toBeVisible();
-  const summary = page.getByRole("region", { name: "Risultati degli eventi in questa pagina" });
+  const summary = page.getByRole("region", { name: "Risultati promozione" });
   await expect(summary).toContainText("Nessun report");
   const completed = page.getByRole("article").filter({ hasText: "Evento concluso" });
   await expect(completed).toContainText("Visualizzazioni14");
@@ -54,7 +54,7 @@ test("the organizer sees aggregate counts and can submit and correct a report", 
   await page.setViewportSize({ width: 1440, height: 900 });
   const heading = await completed.getByRole("heading").boundingBox();
   const metrics = await completed.getByText("Visualizzazioni").boundingBox();
-  expect(metrics!.x).toBeGreaterThan(heading!.x + heading!.width);
+  expect(metrics!.y).toBeGreaterThan(heading!.y + heading!.height);
   const editAction = await completed.getByRole("link", { name: "Modifica evento: Evento concluso" }).boundingBox();
   expect(editAction!.y).toBeGreaterThan(metrics!.y + metrics!.height);
 });
@@ -141,20 +141,23 @@ test("a temporary organizer dashboard failure offers a retry", async ({ context,
   await page.getByRole("link", { name: "Riprova" }).click();
   await expect(page).toHaveURL(`${baseURL}/organizer`);
   await expect(page.getByRole("heading", { name: "Evento concluso", exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Risultati degli eventi in questa pagina" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Risultati promozione" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Riprova" })).toHaveCount(0);
 });
 
 test("localizes the organizer dashboard at 360 px", async ({ context, page, baseURL }) => {
-  await signInFixture(context, baseURL!);
+  await signInFixture(context, baseURL!, Buffer.from("dashboard-layout-mobile").toString("base64url"));
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/en/organizer?status=report-saved");
-  await expect(page.getByRole("heading", { name: "Organizer area" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Organizer dashboard" })).toBeVisible();
   await expect(page.getByRole("link", { name: "New event" })).toHaveAttribute("href", "/en/organizer/events/new");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Report saved.");
-  await expect(page.getByRole("complementary", { name: "How to read the data" })).toBeVisible();
-  const summary = page.getByRole("region", { name: "Results for events on this page" });
+  const englishQueue = page.getByRole("complementary", { name: "1 report to submit" });
+  await expect(englishQueue.getByRole("link", { name: "Evento concluso Submit report" })).toHaveAttribute(
+    "href", "/en/organizer/events/00000000-0000-4000-8000-000000000421/report",
+  );
+  const summary = page.getByRole("region", { name: "Promotion results" });
   await expect(summary.locator("dt").first()).toHaveText("Registrations attributed to Bracketly");
   const newEvent = (await page.getByRole("link", { name: "New event" }).boundingBox())!;
   expect(newEvent.width).toBeGreaterThan(280);
@@ -169,14 +172,20 @@ test("localizes the organizer dashboard at 360 px", async ({ context, page, base
   await page.locator("summary").filter({ hasText: "EN" }).click();
   await page.getByRole("link", { name: "Italiano" }).click();
   await expect(page).toHaveURL(`${baseURL}/organizer?status=report-saved`);
-  await expect(page.getByRole("heading", { name: "Area organizzatore" })).toBeVisible();
-  const italianSummary = page.getByRole("region", { name: "Risultati degli eventi in questa pagina" });
+  await expect(page.getByRole("heading", { name: "Area organizzatori" })).toBeVisible();
+  const italianSummary = page.getByRole("region", { name: "Risultati promozione" });
   await expect(italianSummary.locator("dt").first()).toHaveText("Iscritti attribuiti a Bracketly");
   const metricCards = italianSummary.locator("dl > div");
   const firstMetric = (await metricCards.nth(0).boundingBox())!;
   const secondMetric = (await metricCards.nth(1).boundingBox())!;
+  const thirdMetric = (await metricCards.nth(2).boundingBox())!;
+  expect(thirdMetric.y).toBe(secondMetric.y);
+  expect(firstMetric.width).toBeGreaterThan(secondMetric.width);
   expect(secondMetric.y).toBeGreaterThanOrEqual(firstMetric.y + firstMetric.height);
-  await expect(page.getByRole("complementary", { name: "Come leggere i dati" })).toBeVisible();
+  const italianQueue = page.getByRole("complementary", { name: "1 report da compilare" });
+  await expect(italianQueue.getByRole("link", { name: "Evento concluso Compila report" })).toHaveAttribute(
+    "href", "/organizer/events/00000000-0000-4000-8000-000000000421/report",
+  );
   await expect(page.getByRole("status")).toHaveText("Report salvato.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
@@ -280,3 +289,32 @@ test("repeated report submissions save one report and emit the creation event on
   await expect(staleTab.getByLabel("Note (optional)")).toHaveValue(note);
   expect(await readState()).toEqual({ rows: [{ count, note }], writes: 2, captures: [capture] });
 });
+
+for (const { prefix, title, summaryName, queueName, declared, report } of [
+  { prefix: "", title: "Area organizzatori", summaryName: "Risultati promozione", queueName: "1 report da compilare",
+    declared: "Iscritti dichiarati", report: "Compila report" },
+  { prefix: "/en", title: "Organizer dashboard", summaryName: "Promotion results", queueName: "1 report to submit",
+    declared: "Reported registrations", report: "Submit report" },
+]) {
+  test(`organizer metrics and report links align at 1440 px on ${prefix}/organizer`, async ({ page, context, baseURL }) => {
+    await signInFixture(context, baseURL!, Buffer.from(`dashboard-layout-${prefix}`).toString("base64url"));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${prefix}/organizer`);
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+
+    const metricCards = page.getByRole("region", { name: summaryName }).locator("dl > div");
+    const featured = (await metricCards.nth(0).boundingBox())!;
+    const supporting = (await metricCards.nth(1).boundingBox())!;
+    expect(featured.y).toBe(supporting.y);
+    expect(featured.width).toBeGreaterThan(supporting.width);
+
+    const queue = page.getByRole("complementary", { name: queueName });
+    const card = page.getByRole("article").filter({ hasText: "Evento concluso" });
+    await expect(card.locator("dt").first()).toHaveText(declared);
+    await expect(queue.getByRole("link", { name: `Evento concluso ${report}` })).toHaveAttribute(
+      "href", `${prefix}/organizer/events/00000000-0000-4000-8000-000000000421/report`,
+    );
+    expect((await queue.boundingBox())!.x).toBeGreaterThan((await card.boundingBox())!.x);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+  });
+}

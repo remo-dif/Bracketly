@@ -80,9 +80,9 @@ async function setFixtureSession(
 
 for (const language of [
   { prefix: "", failed: "Accesso interrotto. Riprova con Discord.", expired: "La sessione è scaduta.", unavailable: "L’area organizzatore è temporaneamente indisponibile.",
-    signIn: "Accedi con Discord", retry: "Riprova", organizer: "Area organizzatore" },
+    signIn: "Accedi con Discord", retry: "Riprova", organizer: "Area organizzatori" },
   { prefix: "/en", failed: "Sign-in was interrupted. Try again with Discord.", expired: "Your session has expired.", unavailable: "The organizer area is temporarily unavailable.",
-    signIn: "Sign in with Discord", retry: "Try again", organizer: "Organizer area" },
+    signIn: "Sign in with Discord", retry: "Try again", organizer: "Organizer dashboard" },
 ]) {
   const { prefix } = language;
   const locale = prefix ? "EN" : "IT";

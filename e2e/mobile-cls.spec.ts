@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { signInFixture } from "./organizer-fixture";
 
 const measurements = [
-  { path: "/organizer", title: "Area organizzatore", action: "Nuovo evento", organizer: true },
-  { path: "/en/organizer", title: "Organizer area", action: "New event", organizer: true },
+  { path: "/organizer", title: "Area organizzatori", action: "Nuovo evento", organizer: true },
+  { path: "/en/organizer", title: "Organizer dashboard", action: "New event", organizer: true },
   { path: "/events/00000000-0000-4000-8000-000000000001", title: "Torneo di prova a Roma", action: "Iscriviti", organizer: false },
   { path: "/en/events/00000000-0000-4000-8000-000000000001", title: "Torneo di prova a Roma", action: "Register", organizer: false },
 ];
