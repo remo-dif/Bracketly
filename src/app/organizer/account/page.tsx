@@ -3,6 +3,7 @@ import { requireOrganizerSession } from "@/auth/organizer";
 import { getDeletionCopy } from "@/i18n/account-deletion";
 import { localizedCatalogPath } from "@/i18n/routing";
 import { deleteAccount, reauthenticateForDeletion } from "./actions";
+import { AccountSubmit } from "./account-submit";
 import styles from "./account.module.css";
 
 export default async function Account({ searchParams }: PageProps<"/organizer/account">) {
@@ -25,25 +26,27 @@ export default async function Account({ searchParams }: PageProps<"/organizer/ac
 
   return (
     <main className={styles.account}>
-      <a href={localizedCatalogPath(locale, "/organizer")}>{copy.back}</a>
-      <h1>{copy.title}</h1>
-      {enabled ? <p>{copy.impact(events.count!, reports.count!)}</p> : <p role="alert">{copy.unavailable}</p>}
-      <p>{copy.external}</p>
-      <p>{copy.analytics}</p>
-      {error && <p role="alert">{error}</p>}
-      {enabled && (proof === userId ? (
-        <form className={styles.account__form} action={deleteAccount}>
-          <p role="status">{copy.review}</p>
-          <label className={styles.account__confirm}>
-            <input name="confirm" type="checkbox" value="yes" required /> {copy.confirm}
-          </label>
-          <button className={styles.account__button} type="submit">{copy.submit}</button>
-        </form>
-      ) : (
-        <form className={styles.account__form} action={reauthenticateForDeletion}>
-          <button className={styles.account__button} type="submit">{copy.reauth}</button>
-        </form>
-      ))}
+      <a className={styles.account__back} href={localizedCatalogPath(locale, "/organizer")}>{copy.back}</a>
+      <section className={styles.account__panel} aria-labelledby="account-title">
+        <h1 id="account-title" className={styles.account__title}>{copy.title}</h1>
+        {enabled ? <p className={styles.account__impact}>{copy.impact(events.count!, reports.count!)}</p> : <p role="alert">{copy.unavailable}</p>}
+        <p>{copy.external}</p>
+        <p>{copy.analytics}</p>
+        {error && <p className={styles.account__error} role="alert">{error}</p>}
+        {enabled && (proof === userId ? (
+          <form className={styles.account__form} action={deleteAccount}>
+            <p role="status">{copy.review}</p>
+            <label className={styles.account__confirm}>
+              <input name="confirm" type="checkbox" value="yes" required /> {copy.confirm}
+            </label>
+            <AccountSubmit label={copy.submit} pendingLabel={copy.pending} destructive />
+          </form>
+        ) : (
+          <form className={styles.account__form} action={reauthenticateForDeletion}>
+            <AccountSubmit label={copy.reauth} pendingLabel={copy.verifying} />
+          </form>
+        ))}
+      </section>
     </main>
   );
 }

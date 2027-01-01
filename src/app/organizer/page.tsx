@@ -20,6 +20,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const session = await requireOrganizerSession();
   const { auth, locale } = session;
   const authMessages = getAuthMessages(locale);
+  const accountCopy = getDeletionCopy(locale);
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
   const cancellation = getCancellationCopy(locale);
@@ -199,7 +200,13 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
           </aside>
         )}
       </div>
-      <a href={localizedCatalogPath(locale, "/organizer/account")}>{getDeletionCopy(locale).title}</a>
+      <section className={styles["dashboard__account"]} aria-labelledby="dashboard-account-settings">
+        <div>
+          <h2 id="dashboard-account-settings">{accountCopy.settings}</h2>
+          <p>{accountCopy.settingsHint}</p>
+        </div>
+        <a href={localizedCatalogPath(locale, "/organizer/account")}>{accountCopy.title}</a>
+      </section>
     </main>
   );
 }

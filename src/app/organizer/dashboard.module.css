@@ -461,3 +461,32 @@
 .cancelButtons button[type="submit"] {
   font-weight: 700;
 }
+
+.dashboard__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--arcade-panel);
+}
+
+.dashboard__account h2 {
+  font: 800 1.5rem / 1.1 var(--font-display);
+}
+
+.dashboard__account p {
+  margin-block-start: 0.3rem;
+  color: var(--muted-foreground);
+}
+
+.dashboard__account a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -17,6 +17,10 @@ const messages = {
     failed: "Non è stato possibile confermare la cancellazione. Riprova.",
     deleted: "Account Bracketly cancellato",
     catalog: "Vai al catalogo",
+    settings: "Impostazioni account",
+    settingsHint: "Gestisci la cancellazione del tuo account Bracketly.",
+    pending: "Cancellazione in corso…",
+    verifying: "Apertura di Discord…",
   },
   en: {
     title: "Delete account",
@@ -34,6 +38,10 @@ const messages = {
     failed: "We could not confirm the deletion. Try again.",
     deleted: "Bracketly account deleted",
     catalog: "Go to the catalog",
+    settings: "Account settings",
+    settingsHint: "Manage deletion of your Bracketly account.",
+    pending: "Deleting account…",
+    verifying: "Opening Discord…",
   },
 };
 
