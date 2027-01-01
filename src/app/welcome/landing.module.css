@@ -20,11 +20,16 @@
 }
 
 .landing__hero {
+  --landing-grid-line: color-mix(in srgb, var(--content) 7%, transparent);
   display: grid;
   overflow: clip;
   border: 1px solid var(--arcade-edge);
   border-radius: var(--radius);
-  background: var(--surface);
+  background:
+    radial-gradient(ellipse at 75% 15%, var(--signal-tint), transparent 68%),
+    linear-gradient(var(--landing-grid-line) 1px, transparent 1px) 0 0 / 2.75rem 2.75rem,
+    linear-gradient(90deg, var(--landing-grid-line) 1px, transparent 1px) 0 0 / 2.75rem 2.75rem,
+    var(--surface);
 }
 
 .landing__intro {
@@ -72,6 +77,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
+  margin-block-start: 0.35rem;
 }
 
 .landing__cta {
@@ -104,16 +110,16 @@
   min-inline-size: 0;
   place-items: center;
   min-block-size: 9rem;
-  background:
-    radial-gradient(ellipse at 65% 45%, var(--signal-tint), transparent 70%),
-    var(--surface-base);
-  border-block-start: 1px solid var(--arcade-edge);
+  padding: clamp(0.75rem, 3vw, 2rem);
 }
 
 .landing__poster {
   display: block;
   inline-size: min(100%, 37rem);
   aspect-ratio: 520 / 295;
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 65% 45%, var(--signal-tint), transparent 72%), var(--surface-base);
 }
 
 .landing__audiences {
@@ -124,6 +130,8 @@
 
 .landing__audience {
   padding: clamp(1.125rem, 3vw, 2.25rem);
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
   border-block-start: 2px solid var(--primary);
   background: var(--surface);
 }
@@ -144,11 +152,6 @@
 @container landing (inline-size >= 43rem) {
   .landing__hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  }
-
-  .landing__art {
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--arcade-edge);
   }
 
   .landing__audiences {

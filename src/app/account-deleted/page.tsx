@@ -8,9 +8,11 @@ export default async function AccountDeleted() {
   const copy = getDeletionCopy(locale);
   return (
     <main className={styles.account}>
-      <h1>{copy.deleted}</h1>
-      <p>{copy.analytics}</p>
-      <a href={localizedCatalogPath(locale, "/")}>{copy.catalog}</a>
+      <section className={styles.account__panel} aria-labelledby="account-deleted-title">
+        <h1 id="account-deleted-title" className={styles.account__title}>{copy.deleted}</h1>
+        <p>{copy.analytics}</p>
+        <a className={styles.account__button} href={localizedCatalogPath(locale, "/")}>{copy.catalog}</a>
+      </section>
     </main>
   );
 }

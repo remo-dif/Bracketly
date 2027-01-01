@@ -7,22 +7,90 @@
   overflow-wrap: anywhere;
 }
 
+.account__back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.account__panel {
+  display: grid;
+  gap: 0.875rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--content);
+}
+
+.account__title {
+  font: 900 clamp(2.4rem, 7vw, 4rem) / 0.98 var(--font-display);
+  text-wrap: balance;
+}
+
+.account__impact {
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--primary);
+  background: var(--signal-surface);
+  font-weight: 650;
+}
+
+.account__error {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid light-dark(#9e241c, #ffa199);
+}
+
 .account__form {
   display: grid;
   gap: 1rem;
   justify-items: start;
+  padding-block-start: 0.5rem;
 }
 
 .account__confirm {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
+  min-block-size: 2.75rem;
+}
+
+.account__confirm input {
+  flex: none;
+  accent-color: var(--primary);
 }
 
 .account__button {
-  padding: 0.65rem 1rem;
+  display: inline-grid;
+  place-items: center;
+  justify-self: start;
+  max-inline-size: 100%;
   min-block-size: 2.75rem;
-  border: 1px solid currentColor;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
   border-radius: 0.35rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  text-align: center;
   cursor: pointer;
+}
+
+.account__button:disabled {
+  cursor: wait;
+}
+
+.account__button--danger {
+  background: light-dark(#a32721, #ffaaa1);
+  color: light-dark(#fff, #290a08);
+}
+
+.account__buttonLabel {
+  grid-area: 1 / 1;
+}
+
+.account__buttonLabel[data-active="false"] {
+  visibility: hidden;
 }

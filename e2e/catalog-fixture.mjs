@@ -233,6 +233,7 @@ createServer(async (request, response) => {
     if (request.method === "GET") return respond(response, { user: { ...user, id } });
     if (request.method !== "DELETE") return response.writeHead(405).end();
     target.calls.push(id);
+    await new Promise((resolve) => setTimeout(resolve, 450));
     if (target.reject) {
       target.reject = false;
       response.statusCode = 500;

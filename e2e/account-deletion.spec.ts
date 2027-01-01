@@ -15,6 +15,7 @@ for (const locale of ["it", "en"] as const) {
     const verify = locale === "it" ? "Verifica con Discord" : "Verify with Discord";
     const submit = locale === "it" ? "Cancella definitivamente" : "Permanently delete account";
     const done = locale === "it" ? "Account Bracketly cancellato" : "Bracketly account deleted";
+    const pending = locale === "it" ? "Cancellazione in corso…" : "Deleting account…";
     await expect(await request.post(fixture(marker), { data: { id, reject: locale === "en" } })).toBeOK();
     await expect(await request.post(fixture(otherMarker), { data: { id: otherId } })).toBeOK();
 
@@ -25,6 +26,7 @@ for (const locale of ["it", "en"] as const) {
         url: baseURL!, name: "bracketly-deletion-confirmed", value: `${id}:${Date.now() + 300000}:${"a".repeat(64)}`,
       }]);
       await page.goto(`${path}?status=review`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       await expect(page.getByText(locale === "it" ? "Eventi da rimuovere: 2. Report da rimuovere: 1." : "Events to remove: 2. Reports to remove: 1.", { exact: false })).toBeVisible();
       await expect(page.getByRole("button", { name: submit, exact: true })).toHaveCount(0);
       expect((await state()).calls).toEqual([]);
@@ -48,6 +50,8 @@ for (const locale of ["it", "en"] as const) {
 
       await confirm.check();
       await page.getByRole("button", { name: submit, exact: true }).click();
+      await expect(page.getByRole("button", { name: pending, exact: true })).toBeDisabled();
+      await expect(page.getByRole("heading", { name: done })).toHaveCount(0);
       if (locale === "en") {
         await expect(page.getByRole("alert").filter({ hasText: "We could not confirm the deletion. Try again." })).toBeVisible();
         expect((await state()).deleted).toBe(false);
@@ -56,6 +60,7 @@ for (const locale of ["it", "en"] as const) {
       }
 
       await expect(page.getByRole("heading", { name: done })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(await state()).toMatchObject({ deleted: true, calls: locale === "en" ? [id, id] : [id] });
       expect((await context.cookies()).map(({ name }) => name).filter((name) => name.startsWith("sb-127-auth-token"))).toEqual([]);
       await page.goto(path);
