@@ -434,6 +434,24 @@ They are isolated from the seeded catalog and report scenarios. Real database
 constraints and organizer isolation are covered separately by the local pgTAP
 suite.
 
+### Event cancellation
+
+Organizers can permanently cancel their own upcoming events without a submitted
+report. In the dashboard, choose **Cancel event**, check the event and its
+scheduled date, then confirm. The dashboard keeps the cancelled event and its
+historical metrics. Editing, rescheduling, reporting, and registration are
+unavailable. The event leaves the public catalog, while its shared detail link
+shows a localized cancellation notice. Previously copied external registration
+URLs and redirects already issued to a browser are outside Bracketly's control.
+
+Run `npm run build` and
+`npm run test:e2e -- e2e/event-cancellation.spec.ts --repeat-each=3 --workers=3`.
+The tests exercise the real Server Action with a local synthetic backend,
+including an error before writing and a lost response after writing. For the
+database, run pgTAP against a disposable local Supabase stack and use
+`node scripts/check-event-cancellation-concurrency.mts <disposable-local-port>`
+to verify competing writes and a cancellation waiting across the start instant.
+
 
 ### Organizer session recovery
 

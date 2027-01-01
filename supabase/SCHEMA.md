@@ -73,3 +73,38 @@ report transaction, then verifies persisted state. To roll back, use a new
 forward migration to restore the previous policy and RPC definitions and remove
 the two triggers and trigger functions. Rolling back reintroduces the original
 lifecycle defects and requires no data restoration.
+
+## Event cancellation
+
+Apply `20270102120000_event_cancellation.sql` before deploying the cancellation
+interface. The nullable `events.cancelled_at` column is the canonical state.
+The migration has no backfill. Existing event identities, reports, ownership and
+metrics remain intact.
+
+The authenticated `cancel_event` RPC validates ownership and locks the event
+row before checking the database clock and report existence. Its definer rights
+allow exactly this transition without granting API clients write privileges on
+the cancellation column. Unauthorized IDs return the same unavailable result
+as missing IDs. Repeated owner requests return the existing outcome without
+changing the timestamp. RLS excludes cancelled events from public reads and
+owner edits. Initial report triggers use the same event row lock. Existing
+report correction rules remain intact.
+
+Metric inserts take the existing ordered tracking advisory locks first, then
+the event row lock in the insert trigger. Metrics ordered before cancellation
+are retained. Metrics ordered after cancellation are skipped before insertion.
+Cancellation never takes the tracking advisory lock, so the two paths do not
+acquire those locks in reverse order. A redirect that resolved before a
+cancellation committed can still reach the external site.
+
+The public `cancelled_event_notice` RPC returns only the event ID, title and
+original schedule. Anonymous table reads still exclude the event. Authorization
+and response contracts for the existing tracking and report RPCs are retained.
+The dashboard RPC now also returns cancellation state and eligibility, using the
+same ownership scope, page size and ordering. The catalog games cache keeps its
+existing policy.
+
+To roll back the application, deploy the previous UI with the migration still
+applied. Retaining the database protections preserves issued cancellations.
+Reversing the schema after cancellations exist requires a product decision on
+those records, because removing the cancellation state would reopen events.
