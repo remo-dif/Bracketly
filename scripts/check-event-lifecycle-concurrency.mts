@@ -33,8 +33,8 @@ try {
   const report = db.begin(async (sql) => {
     await sql`set local role authenticated`;
     await sql`select set_config('request.jwt.claim.sub', ${userId}, true)`;
-    const [row] = await sql`select public.save_registration_report(${eventId}, 0, null) as created, pg_backend_pid() as pid`;
-    assert.equal(row.created, true);
+    const [row] = await sql`select public.save_registration_report(${eventId}, 0, null, null)->>'status' as status, pg_backend_pid() as pid`;
+    assert.equal(row.status, "created");
     reportInserted(row.pid);
     await commitAllowed;
   });

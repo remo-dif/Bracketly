@@ -41,15 +41,15 @@ select '00000000-0000-4000-8000-000000000721', lpad(to_hex(n), 64, '0'), 'catalo
 
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000701';
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000721', 0, null), true, 'An initial zero report is created');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000721', 0, null, null)->>'status'), 'created', 'An initial zero report is created');
 select throws_ok($$update public.events set starts_at = now() + interval '7 days' where title = 'Reported'$$,
   'P0001', 'event_schedule_reported', 'Zero locks rescheduling');
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000721', 4, null), false, 'Zero can be corrected to four');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000721', 4, null, 1)->>'status'), 'updated', 'Zero can be corrected to four');
 select throws_ok($$update public.events set starts_at = now() + interval '7 days' where title = 'Reported'$$,
   'P0001', 'event_schedule_reported', 'A positive report also locks rescheduling');
 select results_eq($$select views, clicks, declared_count, report_open from public.organizer_dashboard()
   where title = 'Reported'$$, $$values (2::bigint, 3::bigint, 4, true)$$, 'Historical metrics and correction action remain intact');
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000721', 5, null), false, 'The same report remains correctable');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000721', 5, null, 2)->>'status'), 'updated', 'The same report remains correctable');
 select results_eq($$select declared_count from public.registration_reports where event_id = '00000000-0000-4000-8000-000000000721'$$,
   $$values (5)$$, 'Exactly one report retains the corrected value');
 select throws_ok($$update public.events set starts_at = now() - interval '1 second' where title = 'Upcoming'$$,
@@ -65,9 +65,9 @@ select lives_ok($$update public.events set description = 'Updated', starts_at = 
   'An unchanged schedule permits descriptive edits');
 select results_eq($$select time_zone, local_date from public.events where title = 'Reported' and description = 'Updated'$$,
   $$select 'UTC'::text, (now() at time zone 'UTC')::date - 1$$, 'The original timezone and local date are preserved');
-select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000725', 0, null)$$,
+select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000725', 0, null, null)$$,
   '42501', null, 'Initial reports stay closed on the scheduled local day');
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000724', 2, null), false, 'A legacy future report remains correctable');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000724', 2, null, 1)->>'status'), 'updated', 'A legacy future report remains correctable');
 select throws_ok($$update public.events set starts_at = starts_at + interval '1 day' where title = 'Legacy'$$,
   'P0001', 'event_schedule_reported', 'A legacy future event cannot move again');
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000702';

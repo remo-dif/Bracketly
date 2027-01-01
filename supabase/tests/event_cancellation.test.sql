@@ -49,7 +49,7 @@ select is(public.cancel_event('00000000-0000-4000-8000-000000000821'), 'unavaila
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000801';
 select is(public.cancel_event('00000000-0000-4000-8000-000000000822'), 'already_started', 'The start instant is inclusive');
 select is(public.cancel_event('00000000-0000-4000-8000-000000000823'), 'report_exists', 'An existing zero prevents cancellation');
-select is(public.save_registration_report('00000000-0000-4000-8000-000000000823', 4, null), false, 'The legacy report remains correctable');
+select is((public.save_registration_report('00000000-0000-4000-8000-000000000823', 4, null, 1)->>'status'), 'updated', 'The legacy report remains correctable');
 select is(public.cancel_event('00000000-0000-4000-8000-000000000823'), 'report_exists', 'A positive report also prevents cancellation');
 select throws_ok($$update public.events set cancelled_at = now() where title = 'To cancel'$$,
   '42501', null, 'Owner cannot write the cancellation column directly');
@@ -67,9 +67,9 @@ select is_empty($$update public.events set title = 'Should not change' where tit
   'Owner cannot edit the cancelled event');
 select is_empty($$update public.events set starts_at = now() + interval '7 days' where title = 'To cancel' returning id$$,
   'Owner cannot reschedule the cancelled event');
-select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000821', 0, null)$$,
+select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000821', 0, null, null)$$,
   '42501', 'report_unavailable', 'A cancelled event cannot acquire a report');
-select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000825', 0, null)$$,
+select throws_ok($$select public.save_registration_report('00000000-0000-4000-8000-000000000825', 0, null, null)$$,
   '42501', 'report_unavailable', 'A cancelled event cannot acquire a report even after the reporting day opens');
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000802';
 select is(public.cancel_event('00000000-0000-4000-8000-000000000821'), 'unavailable', 'Foreign retries still disclose no state');

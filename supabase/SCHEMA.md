@@ -126,3 +126,9 @@ publication milestones as for ordinary events. The selected game can be reused.
 Registration reports and analytics stay with their original event ID. Source edits and cancellation
 continue to operate on the original ID. The duplication form is an application
 snapshot and does not store a parent-child relationship.
+
+### Versioned registration reports
+
+Existing reports start at version 1. The owner-only `read_registration_report` RPC returns the count, note, version, and event capacity without loading dashboard traffic totals. The save RPC accepts the expected version, with null meaning the organizer expects to create the first report. It checks identity and ownership and serializes writes on the event row. Identical counts and normalized notes reconcile as unchanged, including retries after a lost response. A stale write with different data returns the confirmed report for review. A successful correction increments the version and preserves the original creation timestamp.
+
+Authenticated clients save through the versioned RPC. Direct table writes and the old unversioned save RPC are disabled. The first report still opens on the following calendar day in the event time zone. A count of zero is a saved report. Counts above capacity are valid and show a warning in the editor. Corrections and unchanged retries do not emit a new report-created analytics event.
