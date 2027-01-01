@@ -7,7 +7,7 @@ export type EventSaveMode = "create" | "edit";
 
 type EventWriteResult =
   | { status: "saved"; secondPublication: boolean }
-  | { status: "failed" | "rateLimited" | "gameUnavailable" | "pastStart" | ScheduleLock };
+  | { status: "failed" | "rateLimited" | "gameUnavailable" | "pastStart" | "cancelled" | ScheduleLock };
 
 export type EventWriter = (
   mode: EventSaveMode,

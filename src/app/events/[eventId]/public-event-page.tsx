@@ -7,6 +7,7 @@ import { readPublicEvent } from "@/catalog/supabase-catalog";
 import { publicEventPath, registrationPath } from "@/events/public-links.mts";
 import { issueTrackingToken } from "@/events/tracking-token.mts";
 import { getCatalogCopy, localizedCatalogPath, type CatalogLocale } from "@/i18n/catalog";
+import { getCancellationCopy } from "@/i18n/event-cancellation";
 import { ArcadeHeader, VsPoster } from "../../arcade-brand";
 import { EventViewTracker } from "../../event-view-tracker";
 import { ShareLink } from "./share-link";
@@ -18,6 +19,10 @@ export async function eventMetadata(eventId: string, locale: CatalogLocale) {
   const copy = getCatalogCopy(locale);
   if (!z.uuid().safeParse(eventId).success) return { title: copy.eventNotFound };
   const event = await getEvent(eventId).catch(() => null);
+  if (event?.status === "cancelled") {
+    const cancellation = getCancellationCopy(locale);
+    return { title: `${event.title} · ${cancellation.status}`, description: cancellation.notice, robots: { index: false } };
+  }
   return event ? { title: `${event.title} · Bracketly`, description: event.description } : { title: copy.eventNotFound };
 }
 
@@ -44,11 +49,27 @@ export async function PublicEventPage({ eventId, locale }: { eventId: string; lo
   }
   if (!event) notFound();
 
-  const secret = process.env.SUPABASE_SECRET_KEY ? process.env.TRACKING_SECRET : undefined;
-  const token = secret ? issueTrackingToken(event.id, secret) : undefined;
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "long", timeStyle: "short", timeZone: event.time_zone,
   }).format(new Date(event.starts_at));
+  if (event.status === "cancelled") {
+    return (
+      <>
+        <ArcadeHeader area="catalog" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", publicEventPath(eventId))} />
+        <main className={styles.page}>
+          <Link className={styles.back} href={localizedCatalogPath(locale, "/")}>{copy.backToCatalog}</Link>
+          <section className={styles.panel} aria-labelledby="cancelled-event-title">
+            <h1 id="cancelled-event-title">{event.title}</h1>
+            <p>{getCancellationCopy(locale).notice}</p>
+            <p><time dateTime={event.starts_at}>{date}</time> · {event.time_zone}</p>
+          </section>
+        </main>
+      </>
+    );
+  }
+
+  const secret = process.env.SUPABASE_SECRET_KEY ? process.env.TRACKING_SECRET : undefined;
+  const token = secret ? issueTrackingToken(event.id, secret) : undefined;
   const path = localizedCatalogPath(locale, publicEventPath(event.id));
   const origin = appOrigin();
 

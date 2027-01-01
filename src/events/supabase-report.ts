@@ -11,7 +11,7 @@ export async function readReportPage(auth: SupabaseClient, eventId: string) {
   if (dashboard.error || report.error || !parsed.success) return { status: "failed" } as const;
 
   const event = parsed.data[0];
-  if (!event) return { status: "missing" } as const;
+  if (!event || event.cancelled_at) return { status: "missing" } as const;
 
   return {
     status: "found",

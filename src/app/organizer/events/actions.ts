@@ -9,6 +9,7 @@ import { saveOrganizerEvent, type EventSaveMode } from "@/events/save-event.mts"
 import { supabaseEventWriter } from "@/events/supabase-event-writer";
 import { captureProductEvents } from "@/events/posthog";
 import { getEventCopy } from "@/i18n/events";
+import { getCancellationCopy } from "@/i18n/event-cancellation";
 import { formatLocalStart } from "@/events/validation.mts";
 
 export async function saveEvent(
@@ -52,6 +53,7 @@ export async function saveEvent(
   }
 
   if (result.status === "rateLimited") return { ...state, message: copy.rateLimited };
+  if (result.status === "cancelled") return { ...state, message: getCancellationCopy(locale).notice };
   if (result.status === "gameUnavailable") {
     return { ...state, errors: { game_id: copy.gameUnavailable }, message: copy.invalid };
   }

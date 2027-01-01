@@ -26,4 +26,6 @@ export const dashboardRows = z.array(z.object({
   declared_count: z.number().int().nonnegative().nullable(),
   opens_on: z.iso.date(),
   report_open: z.boolean(),
+  cancelled_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  can_cancel: z.boolean().optional(),
 }));

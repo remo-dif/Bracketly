@@ -3,6 +3,8 @@ import { requireOrganizerProfile, requireOrganizerSession } from "@/auth/organiz
 import { getAuthMessages } from "@/i18n/auth.mts";
 import { getEventCopy } from "@/i18n/events";
 import { getReportCopy } from "@/i18n/reports";
+import { getCancellationCopy } from "@/i18n/event-cancellation";
+import { CancelEventControl } from "./cancel-event-control";
 import { getCatalogCopy } from "@/i18n/catalog";
 import { dashboardMaxPage, dashboardPage, dashboardPageSize, dashboardRows } from "@/events/report.mts";
 import { VsPoster } from "../arcade-brand";
@@ -19,6 +21,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
   const authMessages = getAuthMessages(locale);
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
+  const cancellation = getCancellationCopy(locale);
   const titleBreak = reportCopy.dashboardTitle.indexOf(" ");
   const catalogCopy = getCatalogCopy(locale);
   const trackingUnavailable = !process.env.SUPABASE_SECRET_KEY || !process.env.TRACKING_SECRET;
@@ -126,10 +129,10 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                     <div className={styles.cardContent}>
                       <header className={styles.eventHeading}>
                         <span className={styles.reportState}>
-                          {event.declared_count !== null ? reportCopy.reportSubmitted
+                          {event.cancelled_at ? cancellation.status : event.declared_count !== null ? reportCopy.reportSubmitted
                             : event.report_open ? reportCopy.reportsToSubmit : reportCopy.reportLocked}
                         </span>
-                        <h3>{event.title}</h3>
+                        <h3 id={`organizer-event-${event.id}`} tabIndex={-1}>{event.title}</h3>
                         <time dateTime={event.starts_at}>{displayStart(event.starts_at, event.time_zone)} · {event.time_zone}</time>
                       </header>
                       <dl className={styles.metrics}>
@@ -144,7 +147,7 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                         <div><dt>{reportCopy.clicks}</dt><dd>{number.format(event.clicks)}</dd></div>
                       </dl>
                     </div>
-                    <footer className={styles.actions}>
+                    {!event.cancelled_at && <footer className={styles.actions}>
                       {event.report_open ? (
                         <a href={localizedCatalogPath(locale, `/organizer/events/${event.id}/report`)}
                           className={styles.reportAction}
@@ -154,7 +157,11 @@ export default async function Organizer({ searchParams }: PageProps<"/organizer"
                       ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
                       <a className={styles.editAction} href={localizedCatalogPath(locale, `/organizer/events/${event.id}`)}
                         aria-label={`${eventCopy.edit}: ${event.title}`}>{eventCopy.edit}</a>
-                    </footer>
+                      {event.can_cancel && (
+                        <CancelEventControl id={event.id} title={event.title}
+                          schedule={`${displayStart(event.starts_at, event.time_zone)} · ${event.time_zone}`} copy={cancellation} />
+                      )}
+                    </footer>}
                   </article>
                 </li>
               ))}

@@ -4,7 +4,7 @@ import { scheduleLock } from "./lifecycle.mts";
 
 export async function readEventForEditing(auth: SupabaseClient, organizerId: string, id: string) {
   const { data, error } = await auth.from("events")
-    .select("title,game_id,starts_at,time_zone,country_code,format,capacity,registration_url,description,registration_reports(event_id)")
+    .select("title,game_id,starts_at,time_zone,country_code,format,capacity,registration_url,description,cancelled_at,registration_reports(event_id)")
     .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
   const report = data?.registration_reports;
   const hasReport = Array.isArray(report) ? report.length > 0 : Boolean(report);
@@ -25,7 +25,12 @@ export function supabaseEventWriter(auth: SupabaseClient, organizerId: string): 
     if (result.error?.message === "event_schedule_started") return { status: "scheduleStarted" };
     if (result.error?.message === "event_schedule_reported") return { status: "scheduleReported" };
     if (result.error?.message === "event_schedule_future") return { status: "pastStart" };
-    if (result.error || (mode === "edit" && !result.data)) return { status: "failed" };
+    if (result.error) return { status: "failed" };
+    if (mode === "edit" && !result.data) {
+      const { data } = await auth.from("events").select("cancelled_at")
+        .eq("id", id).eq("organizer_id", organizerId).maybeSingle();
+      return { status: data?.cancelled_at ? "cancelled" : "failed" };
+    }
 
     if (mode === "edit") return { status: "saved", secondPublication: false };
 

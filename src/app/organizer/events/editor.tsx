@@ -33,7 +33,7 @@ export async function Editor({ id }: { id?: string }) {
     : Promise.resolve({ data: null, error: null, lock: undefined });
   const [games, event] = await Promise.all([gamesQuery, eventQuery]);
   const loadError = Boolean(games.error || event.error);
-  if (id && !loadError && !event.data) notFound();
+  if (id && !loadError && (!event.data || event.data.cancelled_at)) notFound();
 
   const copy = getEventCopy(locale);
   const catalogCopy = getCatalogCopy(locale);

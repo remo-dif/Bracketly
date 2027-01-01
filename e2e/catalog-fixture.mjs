@@ -48,6 +48,7 @@ const publishingOrganizer = { id: "00000000-0000-4000-8000-000000000412" };
 const publishingUser = { ...user, id: "00000000-0000-4000-8000-000000000402" };
 const publishedEvents = new Map();
 const lifecycleCases = new Map();
+const cancellationCases = new Map();
 
 async function readJson(request) {
   let body = "";
@@ -102,6 +103,25 @@ createServer(async (request, response) => {
     response.end("ok");
     return;
   }
+  if (pathname === "/control/event-cancellation") {
+    const id = searchParams.get("id");
+    if (request.method === "DELETE") {
+      cancellationCases.get(id)?.release();
+      cancellationCases.delete(id);
+      return response.writeHead(204).end();
+    }
+    if (request.method === "PATCH") cancellationCases.get(id)?.release();
+    if (request.method === "POST") {
+      const { marker, failure, localDate } = await readJson(request);
+      const { promise: waitForRelease, resolve: release } = Promise.withResolvers();
+      cancellationCases.set(id, {
+        marker, failure, calls: 0, rejectedMetrics: 0, waitForRelease, release,
+        event: { ...events[0], id, title: `Cancellation tournament ${localDate}`,
+          local_date: localDate, starts_at: `${localDate}T18:00:00Z`, cancelled_at: null },
+      });
+    }
+    return respond(response, cancellationCases.get(id) ?? null);
+  }
   if (pathname === "/control/dashboard-lookup") {
     const marker = searchParams.get("marker");
     if (request.method === "POST") {
@@ -150,6 +170,7 @@ createServer(async (request, response) => {
   // Only the synthetic publication session sees and writes its isolated event set.
   const publishing = request.headers.authorization?.endsWith(".cHVibGlzaGluZw");
   const dashboardMarker = request.headers.authorization?.split(".").at(-1);
+  const cancellation = [...cancellationCases.values()].find(({ marker }) => marker === dashboardMarker);
   const lifecycle = lifecycleCases.get(dashboardMarker);
   const lookupScenario = dashboardLookupScenarios.get(dashboardMarker);
   const isDuplicateReportSession = dashboardMarker === duplicateReportMarker;
@@ -208,8 +229,32 @@ createServer(async (request, response) => {
     if (lookupScenario.mode === "error") return response.writeHead(503).end();
     if (lookupScenario.mode !== "populated") return respond(response, []);
   }
+  if (pathname === "/rest/v1/rpc/cancel_event" || pathname === "/rest/v1/rpc/cancelled_event_notice") {
+    const { target_event } = await readJson(request);
+    const entry = cancellationCases.get(target_event);
+    if (pathname.endsWith("cancelled_event_notice")) {
+      if (!entry?.event.cancelled_at) return respond(response, []);
+      const { id, title, starts_at, time_zone } = entry.event;
+      return respond(response, [{ id, title, starts_at, time_zone }]);
+    }
+    if (!entry || entry !== cancellation) return respond(response, "unavailable");
+    entry.calls++;
+    if (entry.calls === 1) await entry.waitForRelease;
+    if (entry.event.cancelled_at) return respond(response, "already_cancelled");
+    if (entry.calls === 1 && entry.failure === "before") return response.writeHead(500).end();
+    entry.event.cancelled_at = new Date().toISOString();
+    if (entry.calls === 1 && entry.failure === "after") return response.writeHead(500).end();
+    return respond(response, "cancelled");
+  }
   if (pathname === "/rest/v1/rpc/organizer_dashboard" || pathname === "/rest/v1/rpc/save_registration_report") {
     const args = await readJson(request);
+    if (cancellation && pathname.endsWith("organizer_dashboard")) {
+      const { id, title, starts_at, time_zone, cancelled_at, local_date } = cancellation.event;
+      return respond(response, !args.target_event || args.target_event === id ? [{
+        id, title, starts_at, time_zone, cancelled_at, can_cancel: !cancelled_at,
+        opens_on: local_date, report_open: false, declared_count: null, views: 2, clicks: 3,
+      }] : []);
+    }
     if (lifecycle) {
       const { event, count } = lifecycle;
       if (pathname.endsWith("save_registration_report")) {
@@ -277,8 +322,14 @@ createServer(async (request, response) => {
       response.statusCode = 503;
       return respond(response, { code: "fixture_unavailable", message: "Synthetic persistence failure" });
     }
-    metrics.push(...samples.map((sample) => ({ kind: metric_kind, ...sample })));
-    response.setHeader("Content-Type", "application/json").end(JSON.stringify(samples));
+    const accepted = samples.filter(({ event_id }) => {
+      const entry = cancellationCases.get(event_id);
+      if (!entry?.event.cancelled_at) return true;
+      entry.rejectedMetrics++;
+      return false;
+    });
+    metrics.push(...accepted.map((sample) => ({ kind: metric_kind, ...sample })));
+    return respond(response, accepted);
     return;
   }
   if (pathname === "/metrics") {
@@ -290,6 +341,15 @@ createServer(async (request, response) => {
     return;
   }
   const eventId = searchParams.get("id")?.replace(/^eq\./, "");
+  const cancellationById = cancellationCases.get(eventId);
+  if (cancellationById) {
+    const row = cancellationById.event;
+    if (request.method === "PATCH") return respond(response, []);
+    if (row.cancelled_at && (cancellationById !== cancellation || searchParams.has("cancelled_at"))) {
+      return respond(response, []);
+    }
+    return respond(response, [row]);
+  }
   if (lifecycle && eventId === lifecycle.event.id) {
     const { event, count, writes } = lifecycle;
     if (request.method === "PATCH") {
@@ -339,6 +399,9 @@ createServer(async (request, response) => {
   }
 
   let candidates = events;
+  const cancellationByDate = [...cancellationCases.values()].find(({ event }) =>
+    searchParams.get("local_date") === `eq.${event.local_date}`);
+  if (cancellationByDate) candidates = cancellationByDate.event.cancelled_at ? [] : [cancellationByDate.event];
   if (eventId === retryEvent.id) candidates = [retryEvent];
   // The tracking event is visible only by ID or through its dedicated catalog date.
   if (eventId === persistenceEvent.id || searchParams.get("local_date") === `eq.${persistenceEvent.local_date}`) {
