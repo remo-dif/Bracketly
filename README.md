@@ -388,6 +388,17 @@ helper text, the publish and sign-out hover states, and a simulated dashboard
 error with its retry link. The test uses 4.5:1 for normal text and 3:1 for large
 text and attaches the computed ratios. It runs with local fixtures.
 
+### Catalog games cache regression
+
+Run `npm run build` and then `npm run test:e2e -- e2e/catalog-games-cache.spec.ts`.
+Each scenario starts an isolated copy of the production server with an empty
+Next.js Data Cache and a synthetic HTTP backend on loopback. The suite checks
+that separate Italian and English browser contexts share one games read while
+each catalog request fetches current events. It also checks that a cold-cache
+games 503 leaves events visible in both languages and that the localized retry
+restores the game options immediately while preserving the active country filter.
+The assertions use upstream request counts and visible results.
+
 ### Publication browser tests
 
 The organizer event Server Action reads the form, checks the session, and
