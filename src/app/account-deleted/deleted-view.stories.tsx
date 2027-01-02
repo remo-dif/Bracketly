@@ -19,6 +19,7 @@ const meta = preview.meta({
 export const Italian = meta.story({
   args: { locale: "it" },
   async play({ canvas }) {
+    await expect(canvas.getByText("Cancellazione completata")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Vai al catalogo" })).toHaveAttribute("href", "/");
   },
 });
@@ -26,6 +27,7 @@ export const Italian = meta.story({
 export const English = meta.story({
   args: { locale: "en" },
   async play({ canvas }) {
+    await expect(canvas.getByText("Deletion complete")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Go to the catalog" })).toHaveAttribute("href", "/en");
   },
 });

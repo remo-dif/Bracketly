@@ -25,7 +25,8 @@ const meta = preview.meta({
 export const ItalianVerificationRequired = meta.story({
   args: { locale: "it" },
   async play({ args, canvas, userEvent }) {
-    await expect(canvas.queryByRole("checkbox")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("checkbox")).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Cancella definitivamente" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Verifica con Discord" }));
     await expect(args.reauthenticateForDeletion).toHaveBeenCalledTimes(1);
     await expect(args.deleteAccount).not.toHaveBeenCalled();
@@ -35,6 +36,8 @@ export const ItalianVerificationRequired = meta.story({
 export const EnglishVerificationRequired = meta.story({
   args: { locale: "en" },
   async play({ args, canvas, userEvent }) {
+    await expect(canvas.getByRole("checkbox")).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Permanently delete account" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Verify with Discord" }));
     await expect(args.reauthenticateForDeletion).toHaveBeenCalledTimes(1);
     await expect(args.deleteAccount).not.toHaveBeenCalled();
@@ -47,7 +50,7 @@ export const ItalianConfirmation = meta.story({
     const confirmation = canvas.getByRole("checkbox");
     const submit = canvas.getByRole("button", { name: "Cancella definitivamente" });
     await expect(confirmation).toBeRequired();
-    await userEvent.click(submit);
+    await expect(submit).toBeDisabled();
     await expect(args.deleteAccount).not.toHaveBeenCalled();
     await userEvent.click(confirmation);
     await userEvent.click(submit);
@@ -106,7 +109,8 @@ export const EnglishConfirmationRequired = meta.story({
 export const ItalianUnavailable = meta.story({
   args: { locale: "it", impact: null },
   async play({ args, canvas }) {
-    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Verifica con Discord" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Cancella definitivamente" })).toBeDisabled();
     await expect(args.reauthenticateForDeletion).not.toHaveBeenCalled();
     await expect(args.deleteAccount).not.toHaveBeenCalled();
   },

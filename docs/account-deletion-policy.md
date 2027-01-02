@@ -26,3 +26,25 @@ Status: approved for implementation. Evidence: [local account deletion audit](ac
 ## Manual PostHog cleanup runbook
 
 Read pending entries in `public.account_analytics_cleanup` using an authorized server-side role. In the corresponding PostHog project, preview matches against the queued Bracketly event UUIDs in `properties.event_id` and the four event names listed in the audit. Submit the specific event deletion request after checking the match count. Follow up on requests that fail or are still pending. Recheck for deliveries that arrived while the deletion was processing, then remove the processed queue row. Keep the queue entry until verification succeeds. Access to the queue is restricted to operational roles. No integration calls PostHog automatically.
+
+## Account deletion screens
+
+The settings flow shows the data affected by deletion alongside two ordered
+steps on desktop. On mobile, the data summary appears above both steps.
+The confirmation control is visible from the start. It becomes available
+after Discord reverification, and the final button requires explicit consent.
+The UI shows a pending message while the server processes deletion. The
+successful action redirects to the localized account-deleted screen.
+
+To verify the redesign against local fixtures:
+
+```sh
+npm run build
+npm run test:e2e -- e2e/account-deletion.spec.ts
+npm run test:storybook -- src/app/organizer/settings/delete-account/deletion-view.stories.tsx src/app/account-deleted/deleted-view.stories.tsx
+```
+
+Playwright covers Italian and English at 360 and 1440 CSS pixels. It checks
+panel placement, horizontal overflow, verification, explicit confirmation,
+the pending state, retry, and the localized catalog link after completion.
+Each test uses synthetic accounts and a local Discord callback fixture.
