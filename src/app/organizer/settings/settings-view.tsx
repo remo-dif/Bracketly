@@ -12,8 +12,11 @@ export function SettingsView({ locale }: { locale: CatalogLocale }) {
 
   return (
     <main className={styles.settings}>
-      <a className={styles.settings__back} href={localizedCatalogPath(locale, "/organizer")}>{copy.back}</a>
-      <h1 className={styles.settings__title}>{copy.title}</h1>
+      <a className={styles.settings__back} href={localizedCatalogPath(locale, "/organizer")}><span aria-hidden="true">←</span> {copy.back}</a>
+      <header className={styles.settings__intro}>
+        <p className={styles.settings__eyebrow}>{copy.area}</p>
+        <h1 className={styles.settings__title}>{copy.title}</h1>
+      </header>
       <section className={styles.settings__panel} aria-labelledby="settings-preferences">
         <h2 id="settings-preferences">{copy.preferences}</h2>
         <p>{copy.local}</p>
@@ -25,14 +28,16 @@ export function SettingsView({ locale }: { locale: CatalogLocale }) {
               <a href={languageSwitchHref(alternate, settingsPath)} hrefLang={alternate} lang={alternate}>{languages[alternate]}</a>
             </div>
           </div>
-          <ThemeSwitcher locale={locale} />
+          <div className={styles.settings__theme}>
+            <ThemeSwitcher locale={locale} />
+          </div>
         </div>
       </section>
       <section className={styles.settings__panel} aria-labelledby="settings-account">
         <h2 id="settings-account">{copy.account}</h2>
         <p>{copy.deletion}</p>
         <a className={styles.settings__delete} href={localizedCatalogPath(locale, deleteAccountPath)}>
-          {getDeletionCopy(locale).title}
+          {getDeletionCopy(locale).title} <span aria-hidden="true">→</span>
         </a>
       </section>
     </main>

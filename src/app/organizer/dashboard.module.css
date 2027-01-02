@@ -38,7 +38,7 @@
   color: var(--muted-on-signal);
 }
 
-.create, .logout, .actions a, .pagination a {
+.create, .logout, .dashboard__settingsLink, .actions a, .pagination a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -47,6 +47,28 @@
   padding-inline: 0.85rem;
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+.dashboard__heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  justify-self: start;
+}
+
+.dashboard__settingsLink {
+  min-inline-size: 0;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--arcade-panel);
+  color: var(--foreground);
+  text-align: center;
+}
+
+.dashboard__settingsLink:hover {
+  border-color: var(--accent);
 }
 
 .create {
@@ -332,12 +354,12 @@
 @media (min-width: 48rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "kicker logout" "title create";
+    grid-template-areas: "kicker actions" "title create";
     align-items: center;
   }
 
   .kicker { grid-area: kicker; }
-  .logoutForm { grid-area: logout; justify-self: end; }
+  .dashboard__heroActions { grid-area: actions; justify-self: end; }
   .heroContent { grid-area: title; }
   .create { grid-area: create; justify-self: end; }
 
@@ -395,13 +417,10 @@
     display: block;
   }
 
-  .heroDescription, .create, .logout, .impactMetrics, .metrics {
+  .heroDescription, .create, .logout, .dashboard__settingsLink, .impactMetrics, .metrics {
     font-family: system-ui, sans-serif;
   }
 
-  .logoutForm {
-    justify-self: start;
-  }
 
   .logout {
     padding-inline: 0;
@@ -460,33 +479,4 @@
 
 .cancelButtons button[type="submit"] {
   font-weight: 700;
-}
-
-.dashboard__account {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--arcade-edge);
-  border-radius: var(--radius);
-  background: var(--arcade-panel);
-}
-
-.dashboard__account h2 {
-  font: 800 1.5rem / 1.1 var(--font-display);
-}
-
-.dashboard__account p {
-  margin-block-start: 0.3rem;
-  color: var(--muted-foreground);
-}
-
-.dashboard__account a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }

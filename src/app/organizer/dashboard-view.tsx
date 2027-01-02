@@ -8,7 +8,7 @@ import { CancelEventControl } from "./cancel-event-control";
 import { getCatalogCopy } from "@/i18n/catalog";
 import { type dashboardRows } from "@/events/report.mts";
 import { VsPoster } from "../arcade-brand";
-import { getDeletionCopy } from "@/i18n/account-deletion";
+import { getSettingsCopy } from "@/i18n/settings";
 import styles from "./dashboard.module.css";
 
 function dashboardUrl(page: number) {
@@ -26,7 +26,7 @@ export function DashboardView({ locale, status, currentPage, events, failed, has
   signOut: () => Promise<void>;
 }) {
   const authMessages = getAuthMessages(locale);
-  const accountCopy = getDeletionCopy(locale);
+  const settingsCopy = getSettingsCopy(locale);
   const eventCopy = getEventCopy(locale);
   const reportCopy = getReportCopy(locale);
   const cancellation = getCancellationCopy(locale);
@@ -55,9 +55,14 @@ export function DashboardView({ locale, status, currentPage, events, failed, has
     <main className={styles.page} lang={locale}>
       <header className={styles.hero}>
         <p className={styles.kicker}>{reportCopy.dashboardKicker}</p>
-        <form className={styles.logoutForm} action={signOut}>
-          <button className={styles.logout} type="submit">{authMessages.logout}</button>
-        </form>
+        <div className={styles.dashboard__heroActions}>
+          <a className={styles.dashboard__settingsLink} href={localizedCatalogPath(locale, settingsPath)}>
+            {settingsCopy.title}
+          </a>
+          <form action={signOut}>
+            <button className={styles.logout} type="submit">{authMessages.logout}</button>
+          </form>
+        </div>
         <div className={styles.heroContent}>
           <h1>{reportCopy.dashboardTitle.slice(0, titleBreak)} <span>{reportCopy.dashboardTitle.slice(titleBreak + 1)}</span></h1>
           <p className={styles.heroDescription}>{reportCopy.dashboardIntro}</p>
@@ -195,13 +200,6 @@ export function DashboardView({ locale, status, currentPage, events, failed, has
           </aside>
         )}
       </div>
-      <section className={styles["dashboard__account"]} aria-labelledby="dashboard-account-settings">
-        <div>
-          <h2 id="dashboard-account-settings">{accountCopy.settings}</h2>
-          <p>{accountCopy.settingsHint}</p>
-        </div>
-        <a href={localizedCatalogPath(locale, settingsPath)}>{accountCopy.settingsAction}</a>
-      </section>
     </main>
   );
 }

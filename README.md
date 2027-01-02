@@ -535,9 +535,11 @@ The account settings entry, deletion form, and completion screen are available i
 
 ## User settings
 
-Open the organizer dashboard and select **Open settings**. Settings are available at `/organizer/settings` and `/en/organizer/settings`. The current browser stores the language preference in a cookie and the theme in local storage. Both changes apply immediately. Preferences are independent of the authenticated account.
+Select **Account settings** next to **Sign out** in the organizer dashboard header. Settings are available at `/organizer/settings` and `/en/organizer/settings`. The current browser stores the language preference in a cookie and the theme in local storage. Both changes apply immediately. Preferences are independent of the authenticated account.
 
-The account section links to `/organizer/settings/delete-account` and its English equivalent. Existing organizer account URLs redirect there. The Discord return endpoint remains `/auth/account-deletion`. Run `npm run build` and then `npm run test:e2e -- e2e/settings.spec.ts e2e/account-deletion.spec.ts` with local fixtures to verify the two languages, persistence after reload, existing links, and the deletion confirmation.
+The account section links to `/organizer/settings/delete-account` and its English equivalent. Existing organizer account URLs redirect there. The Discord return endpoint remains `/auth/account-deletion`. Run `npm run build` and then `npm run test:e2e -- e2e/settings.spec.ts e2e/account-deletion.spec.ts` with local fixtures to verify both languages at 360 and 1440 CSS pixels, preference persistence after reload, and the link to the deletion flow. Language and theme appear in two columns when space permits and stack on mobile.
+
+The organizer dashboard layout-shift check uses `e2e/mobile-cls.spec.ts`. After a production build, run `npm run test:e2e -- e2e/mobile-cls.spec.ts --grep organizer --workers=1`. Set `MOBILE_CLS_BENCHMARK=1` for seven fresh contexts per language and viewport. In local Chromium 161.0.8219.4 at 320, 360, and 390 CSS pixels, the six dashboard median CLS values matched the base revision `e05857d` after moving the link. Median CLS ranged from 0.0034 to 0.0147, and the New event action did not move during the font swap.
 
 ## Storybook
 

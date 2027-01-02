@@ -20,6 +20,7 @@ const meta = preview.meta({
 export const Italian = meta.story({
   args: { locale: ThemeSwitcherStories.Italian.input.args.locale ?? "it" },
   async play({ canvas, userEvent }) {
+    await expect(canvas.getByRole("heading", { name: "Impostazioni account", level: 1 })).toBeVisible();
     const language = canvas.getByRole("group", { name: "Lingua" });
     await expect(language.querySelector("[aria-current='true']")).toHaveTextContent("Italiano");
     await expect(canvas.getByRole("link", { name: "English" })).toHaveAttribute(
@@ -43,6 +44,7 @@ export const Italian = meta.story({
 export const English = meta.story({
   args: { locale: ThemeSwitcherStories.English.input.args.locale ?? "en" },
   async play({ canvas }) {
+    await expect(canvas.getByRole("heading", { name: "Account settings", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Italiano" })).toHaveAttribute(
       "href", "/language?locale=it&next=%2Forganizer%2Fsettings",
     );

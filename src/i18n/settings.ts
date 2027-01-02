@@ -1,22 +1,24 @@
 import type { CatalogLocale } from "./routing";
 
 const english = {
-  title: "Settings",
+  title: "Account settings",
+  area: "Account area",
   preferences: "Preferences",
   local: "Language and theme apply to this browser.",
   language: "Language",
   account: "Account",
-  deletion: "Permanently remove your Bracketly account and its events and reports.",
+  deletion: "Review the data affected before permanently deleting your Bracketly account.",
   back: "Back to organizer dashboard",
 };
 
 const italian: typeof english = {
-  title: "Impostazioni",
+  title: "Impostazioni account",
+  area: "Area account",
   preferences: "Preferenze",
   local: "Lingua e tema si applicano a questo browser.",
   language: "Lingua",
   account: "Account",
-  deletion: "Rimuovi definitivamente il tuo account Bracketly, i tuoi eventi e i report.",
+  deletion: "Controlla quali dati verranno rimossi prima di cancellare definitivamente il tuo account Bracketly.",
   back: "Torna alla dashboard organizzatore",
 };
 
