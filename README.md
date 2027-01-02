@@ -555,3 +555,11 @@ The settings stories require no Supabase, Discord, or PostHog credentials. Story
 In the Storybook sidebar, open **Deletion View** for Italian and English variants of verification, confirmation, failure, and unavailability. The confirmation stories verify that the checkbox is required and show the disabled submit button while the simulated request is pending. **Deleted View** shows the completion page in both languages and verifies that the catalog link preserves the locale.
 
 Run `npx storybook tools test run deletion-view.stories.tsx deleted-view.stories.tsx` to exercise these stories in local Chromium with accessibility checks enabled. The actions are Storybook callback spies. Use the application Playwright fixtures to test the separate route, session, and deletion integration.
+
+### Login and organizer dashboard stories
+
+Open **Login View** for Italian and English sign-in variants, including pending, interrupted sign-in, expired session, unavailable organizer area, unavailable sign-in, and missing organizer profile. The injected sign-in action is a Storybook callback spy. The story checks the disabled pending button without starting an OAuth request.
+
+Open **Dashboard View** for Italian and English empty and populated dashboards, retry states, and a tracking warning. Synthetic events distinguish an outstanding report from a submitted report with zero registrations. Sign-out is simulated. Event cancellation, route navigation, and server behavior are exercised separately by the application Playwright fixtures.
+
+Run `npx storybook tools test run login-view.stories.tsx dashboard-view.stories.tsx` to exercise these component stories and their accessibility checks in local Chromium. The login stories also render the shared header and report its existing accessible-name warning.
