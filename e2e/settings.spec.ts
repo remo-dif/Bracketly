@@ -30,9 +30,11 @@ for (const { prefix, width, title, dashboardLink, theme, language, alternate, ne
     await page.getByRole("link", { name: deletion, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${alternate}/organizer/settings/delete-account$`));
     await expect(page.getByRole("heading", { name: deletion, exact: true })).toBeVisible();
-    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByRole("checkbox")).toBeVisible();
+    await expect(page.getByRole("checkbox")).toBeDisabled();
     await page.goto(`${alternate}/organizer/account?status=review`);
     await expect(page).toHaveURL(new RegExp(`${alternate}/organizer/settings/delete-account\\?status=review$`));
-    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByRole("checkbox")).toBeVisible();
+    await expect(page.getByRole("checkbox")).toBeDisabled();
   });
 }
