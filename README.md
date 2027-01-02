@@ -537,3 +537,15 @@ The account settings entry, deletion form, and completion screen are available i
 Open the organizer dashboard and select **Open settings**. Settings are available at `/organizer/settings` and `/en/organizer/settings`. The current browser stores the language preference in a cookie and the theme in local storage. Both changes apply immediately. Preferences are independent of the authenticated account.
 
 The account section links to `/organizer/settings/delete-account` and its English equivalent. Existing organizer account URLs redirect there. The Discord return endpoint remains `/auth/account-deletion`. Run `npm run build` and then `npm run test:e2e -- e2e/settings.spec.ts e2e/account-deletion.spec.ts` with local fixtures to verify the two languages, persistence after reload, existing links, and the deletion confirmation.
+
+## Storybook
+
+Storybook uses the repository's Next.js/Vite integration, CSS Modules, application styles, local fonts, and theme provider. The preview toolbar switches between light, dark, and midnight.
+
+- Install dependencies with `npm ci`. If Chromium is missing, run `npx playwright install chromium`.
+- Run `npm run storybook -- --ci --host 127.0.0.1` and open `http://127.0.0.1:6006`.
+- Open **App / Organizer / Settings / Settings View** for the Italian and English variants. The stories render the production settings view with an explicit locale. The theme selector is interactive. The language and account controls expose their real destinations for inspection. Use the Next.js app and the Playwright fixture to exercise routing, authentication, and account deletion end to end.
+- Run `npm run test:storybook` for render, interaction, and accessibility checks in local Chromium. Run `npm run build-storybook` to produce the static preview in `storybook-static/`.
+- Use `npx storybook tools docs list` to find story and component IDs and `npx storybook tools docs show --id <id>` to inspect props and usage.
+
+The settings stories require no Supabase, Discord, or PostHog credentials. Storybook is a local component preview.
