@@ -64,6 +64,9 @@ export const EnglishEmpty = meta.story({
 export const ItalianPopulated = meta.story({
   args: { locale: "it", events },
   async play({ canvas }) {
+    const settings = canvas.getByRole("link", { name: "Impostazioni account" });
+    await expect(settings).toHaveAttribute("href", "/organizer/settings");
+    await expect(settings.closest("header")).toContainElement(canvas.getByRole("button", { name: "Esci" }));
     await expect(canvas.getByRole("link", { name: "Compila report: Milano Matchpoint" })).toHaveAttribute(
       "href", `/organizer/events/${pendingEvent.id}/report`,
     );
@@ -77,6 +80,9 @@ export const ItalianPopulated = meta.story({
 export const EnglishPopulated = meta.story({
   args: { locale: "en", events },
   async play({ canvas }) {
+    const settings = canvas.getByRole("link", { name: "Account settings" });
+    await expect(settings).toHaveAttribute("href", "/en/organizer/settings");
+    await expect(settings.closest("header")).toContainElement(canvas.getByRole("button", { name: "Sign out" }));
     await expect(canvas.getByRole("link", { name: "Submit report: Milano Matchpoint" })).toHaveAttribute(
       "href", `/en/organizer/events/${pendingEvent.id}/report`,
     );
