@@ -7,7 +7,7 @@ const meta = preview.meta({
   tags: ["ai-generated"],
   parameters: {
     layout: "fullscreen",
-    // The full page also renders ArcadeHeader, whose existing a11y warnings are tracked separately.
+    a11y: { test: "error" },
     docs: {
       description: {
         component: "The sign-in screen accepts an injected action. These stories use a local callback and exercise the visible login states without starting Discord OAuth.",
@@ -23,6 +23,7 @@ export const Italian = meta.story({
     const action = Promise.withResolvers<void>();
     mocked(args.signInWithDiscord).mockImplementationOnce(() => action.promise);
     try {
+      await expect(canvas.getByText("Area account", { exact: true })).toBeVisible();
       await userEvent.click(canvas.getByRole("button", { name: "Accedi con Discord" }));
       await expect(await canvas.findByRole("button", { name: "Accesso in corso…" })).toBeDisabled();
       await expect(args.signInWithDiscord).toHaveBeenCalledTimes(1);
@@ -36,6 +37,7 @@ export const Italian = meta.story({
 export const English = meta.story({
   args: { locale: "en" },
   async play({ args, canvas, userEvent }) {
+    await expect(canvas.getByText("Account area", { exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sign in with Discord" }));
     await expect(args.signInWithDiscord).toHaveBeenCalledTimes(1);
   },

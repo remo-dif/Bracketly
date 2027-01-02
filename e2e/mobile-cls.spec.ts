@@ -4,6 +4,8 @@ import { signInFixture } from "./organizer-fixture";
 const measurements = [
   { path: "/organizer", title: "Area organizzatori", action: "Nuovo evento", organizer: true },
   { path: "/en/organizer", title: "Organizer dashboard", action: "New event", organizer: true },
+  { path: "/login", title: "Accedi", action: "Accedi con Discord", organizer: false },
+  { path: "/en/login", title: "Sign in", action: "Sign in with Discord", organizer: false },
   { path: "/events/00000000-0000-4000-8000-000000000001", title: "Torneo di prova a Roma", action: "Iscriviti", organizer: false },
   { path: "/en/events/00000000-0000-4000-8000-000000000001", title: "Torneo di prova a Roma", action: "Register", organizer: false },
 ];
@@ -27,11 +29,11 @@ for (const width of [320, 360, 390]) {
           });
           await page.goto(path, { waitUntil: "domcontentloaded" });
           const heading = page.getByRole("heading", { name: title, exact: true });
-          const link = page.getByRole("link", { name: action, exact: true });
+          const control = page.getByRole(path.endsWith("/login") ? "button" : "link", { name: action, exact: true });
           await expect(heading).toBeVisible();
-          await expect(link).toBeVisible();
+          await expect(control).toBeVisible();
           await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-          const before = (await link.boundingBox())!;
+          const before = (await control.boundingBox())!;
           const fallbackWidth = await page.evaluate(() => document.documentElement.scrollWidth);
           fontGate.resolve();
           const cls = await page.evaluate(async () => {
@@ -57,7 +59,7 @@ for (const width of [320, 360, 390]) {
             }
             return highest;
           });
-          const after = (await link.boundingBox())!;
+          const after = (await control.boundingBox())!;
           samples.push({
             cls: Number(cls.toFixed(4)),
             actionShift: Math.max(Math.abs(after.x - before.x), Math.abs(after.y - before.y)),

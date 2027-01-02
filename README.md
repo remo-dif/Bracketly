@@ -113,7 +113,11 @@ To exercise both tabs with the local OAuth and data fixtures, run `npm run build
 
 The browser suite covers guest access, callback rejection and the fixed failure destination without provider credentials. A live Discord account and OAuth configuration are required to verify consent, session creation and sign-out end to end. The app copies a bounded display name into its own tables. Review the data Supabase Auth receives from Discord and Discord's terms before launching. See [Supabase's Discord setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-discord).
 
-The login adapts the two-column layout and decorative VS poster from the Figma Make export using a page-scoped CSS Module and locally served fonts. The catalog reuses the poster on wide screens, and the catalog, login, and organizer routes share the exported wordmark and arcade palette. At desktop width, check the two-column layout. At 360 px, confirm that **Accedi con Discord** is visible without horizontal scrolling and that **Torna ai tornei** returns you to the public catalog. While signed out, open `/login?status=failed` to check the retry message, then use the regular login URL to verify the configured OAuth flow.
+The login uses a compact two-column layout, local fonts, and the decorative VS poster from Figma Make. The poster and its caption occupy separate rows. A container query switches to a single panel on mobile, where the full-width Discord button and recovery message take priority. CSS Modules and BEM scope the layout to the login page.
+
+After `npm run build`, run `npm run test:e2e -- e2e/auth.spec.ts e2e/auth-tabs.spec.ts e2e/catalog-language.spec.ts` with local fixtures. The tests cover the interrupted login and return-to-catalog link at 360 CSS pixels, artwork placement and OAuth request parameters at 1440 CSS pixels, and session recovery in Italian and English. To check layout stability during font loading, run `npm run test:e2e -- e2e/mobile-cls.spec.ts --grep login --workers=1`. Set `MOBILE_CLS_BENCHMARK=1` for seven fresh contexts per locale and width.
+
+In local Chromium 161.0.8219.4 at 360 CSS pixels, median login CLS changed from 0.0028 to 0.0015 in Italian and from 0.0027 to 0.0017 in English against base revision `251a16b`. Measurements at 320 and 390 CSS pixels also showed no regression. The Discord button moved 0 CSS pixels in every font-swap sample.
 
 ## Decisions
 

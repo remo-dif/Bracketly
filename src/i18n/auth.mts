@@ -23,7 +23,7 @@ const translations = {
   it: {
     organizer: "Area organizzatore",
     login: "Accedi",
-    loginPurpose: "Accedi per pubblicare e gestire i tuoi tornei.",
+    loginPurpose: "Accedi per pubblicare i tuoi tornei e misurare le iscrizioni generate da Bracketly.",
     nextRound: "Il prossimo",
     round: "round.",
     discord: "Accedi con Discord",
@@ -41,7 +41,7 @@ const translations = {
   en: {
     organizer: "Organizer area",
     login: "Sign in",
-    loginPurpose: "Sign in to publish and manage your tournaments.",
+    loginPurpose: "Sign in to publish tournaments and see how many registrations Bracketly brings.",
     nextRound: "The next",
     round: "round.",
     discord: "Sign in with Discord",

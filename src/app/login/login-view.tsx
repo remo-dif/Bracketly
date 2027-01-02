@@ -2,6 +2,7 @@ import type { CatalogLocale } from "@/i18n/routing";
 import { localizedCatalogPath } from "@/i18n/routing";
 import Link from "next/link";
 import { getAuthMessages } from "@/i18n/auth.mts";
+import { getSettingsCopy } from "@/i18n/settings";
 import { ArcadeHeader, VsPoster } from "../arcade-brand";
 import { SignInForm } from "./sign-in-form";
 import styles from "./login.module.css";
@@ -18,25 +19,27 @@ export function LoginView({ locale, status, signInWithDiscord }: {
           : organizerUnavailable ? authMessages.organizerUnavailable : null;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.login}>
       <ArcadeHeader area="login" locale={locale} alternateHref={localizedCatalogPath(locale === "it" ? "en" : "it", message ? `/login?status=${status}` : "/login")} />
-      <main className={styles.main} lang={locale}>
-        <Link className={styles.back} href={localizedCatalogPath(locale, "/")} prefetch={false}>
+      <main className={styles.login__main} lang={locale}>
+        <Link className={styles.login__back} href={localizedCatalogPath(locale, "/")} prefetch={false}>
           <span aria-hidden="true">←</span> {authMessages.back}
         </Link>
-        <div className={styles.frame}>
-          <div className={styles.art} aria-hidden="true">
-            <VsPoster className={styles.poster} />
-            <p className={styles.round}>{authMessages.nextRound}<br /><em>{authMessages.round}</em></p>
+        <div className={styles.login__frame}>
+          <div className={styles.login__art} aria-hidden="true">
+            <VsPoster className={styles.login__poster} />
+            <p className={styles.login__round}>{authMessages.nextRound}<br /><em>{authMessages.round}</em></p>
           </div>
-          <section className={styles.panel} aria-labelledby="login-title">
-            {!organizerUnavailable && <p className={styles.kicker}>{authMessages.organizer}</p>}
-            <h1 id="login-title">{organizerUnavailable ? authMessages.organizer : authMessages.login}</h1>
-            {!organizerUnavailable && <p className={styles.lead}>{authMessages.loginPurpose}</p>}
-            {message && <p id="login-error" className={styles.error} role="alert">{message}</p>}
+          <section className={styles.login__panel} aria-labelledby="login-title">
+            <p className={styles.login__kicker}>{getSettingsCopy(locale).area}</p>
+            <h1 id="login-title" className={styles.login__title}>{organizerUnavailable ? authMessages.organizer : authMessages.login}</h1>
+            {!organizerUnavailable && <p className={styles.login__lead}>{authMessages.loginPurpose}</p>}
+            {message && <p id="login-error" className={styles.login__error} role="alert">{message}</p>}
             {organizerUnavailable ? (
-              <Link className={styles.signIn} href={localizedCatalogPath(locale, "/organizer")}
-                prefetch={false} aria-describedby="login-error">{authMessages.retryOrganizer}</Link>
+              <Link className={`${styles.login__action} ${styles["login__action--retry"]}`}
+                href={localizedCatalogPath(locale, "/organizer")} prefetch={false} aria-describedby="login-error">
+                {authMessages.retryOrganizer}<span aria-hidden="true">→</span>
+              </Link>
             ) : (
               <SignInForm action={signInWithDiscord}
                 labels={{ discord: authMessages.discord, signingIn: authMessages.signingIn }}
@@ -45,6 +48,7 @@ export function LoginView({ locale, status, signInWithDiscord }: {
           </section>
         </div>
       </main>
+      <footer className={styles.login__footer}>BRACKETLY</footer>
     </div>
   );
 }
