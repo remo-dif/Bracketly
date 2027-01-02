@@ -10,7 +10,11 @@ const acceptedMetrics = z.array(z.object({ event_id: z.uuid(), src: z.enum(["cat
 export async function recordMetrics(kind: MetricKind, samples: MetricSample[]) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key || !samples.length) return;
+  if (!url || !key) {
+    console.warn("Event tracking unavailable: missing configuration.");
+    return;
+  }
+  if (!samples.length) return;
 
   const db = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -22,12 +26,15 @@ export async function recordMetrics(kind: MetricKind, samples: MetricSample[]) {
     metric_kind: kind, samples,
   });
   if (error) {
-    console.warn("Event tracking write failed.", error.code);
+    console.warn("Event tracking write failed.", kind, error.code);
     return;
   }
 
   const accepted = acceptedMetrics.safeParse(data);
-  if (!accepted.success) return;
+  if (!accepted.success) {
+    console.warn("Event tracking response malformed.", kind);
+    return;
+  }
   await captureProductEvents(accepted.data.map(({ event_id, src }) => ({
     event: kind === "view" ? "event_viewed" : "registration_link_clicked",
     properties: { event_id, src },

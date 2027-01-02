@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import { pageSize, type CatalogFilters } from "./filters.mts";
 
 export type CatalogGame = { id: string; slug: string; name: string };
@@ -29,7 +30,7 @@ function publicCatalogClient() {
 
 export async function readRegistrationDestination(id: string) {
   const { data, error } = await publicCatalogClient().from("events")
-    .select("registration_url").eq("id", id).maybeSingle();
+    .select("registration_url").eq("id", id).is("cancelled_at", null).maybeSingle();
   if (error) throw new Error("Registration lookup failed.");
   if (!data || !/^https:\/\/[^\s\\]+$/i.test(data.registration_url)) return null;
 
@@ -41,11 +42,19 @@ export async function readRegistrationDestination(id: string) {
   }
 }
 
+export const readCatalogGames = unstable_cache(async () => {
+  const { data, error } = await publicCatalogClient().from("games")
+    .select("id,slug,name").order("sort_order").order("name").returns<CatalogGame[]>();
+  if (error) throw new Error("Catalog games query failed.");
+  return data;
+}, ["catalog-games"], { revalidate: 300, tags: ["catalog-games"] });
+
 export async function readCatalog(filters: CatalogFilters) {
   const db = publicCatalogClient();
   const offset = (filters.page - 1) * pageSize;
   let query = db.from("events")
-    .select("id,title,game_id,starts_at,time_zone,country_code,format,capacity,description,games!inner(slug)")
+    .select("id,title,game_id,starts_at,time_zone,country_code,format,capacity,description,games!inner(slug,name)")
+    .is("cancelled_at", null)
     .order("starts_at", { ascending: true })
     .order("id", { ascending: true })
     .range(offset, offset + pageSize);
@@ -54,18 +63,21 @@ export async function readCatalog(filters: CatalogFilters) {
   if (filters.format) query = query.eq("format", filters.format);
   if (filters.date) query = query.eq("local_date", filters.date);
 
-  const [games, events] = await Promise.all([
-    db.from("games").select("id,slug,name").order("sort_order").order("name").returns<CatalogGame[]>(),
-    query.returns<CatalogEvent[]>(),
-  ]);
-  if (games.error || events.error) throw new Error("Catalog query failed.");
-  return { games: games.data, events: events.data.slice(0, pageSize), hasNext: events.data.length > pageSize };
+  const events = await query.returns<(CatalogEvent & { games: { slug: string; name: string } })[]>();
+  if (events.error) throw new Error("Catalog query failed.");
+  return { events: events.data.slice(0, pageSize), hasNext: events.data.length > pageSize };
 }
 
 export async function readPublicEvent(id: string) {
-  const { data, error } = await publicCatalogClient().from("events")
+  const db = publicCatalogClient();
+  const { data, error } = await db.from("events")
     .select("id,title,game_id,starts_at,time_zone,country_code,format,capacity,description,games!inner(name)")
-    .eq("id", id).maybeSingle().overrideTypes<(CatalogEvent & { games: { name: string } }) | null, { merge: false }>();
+    .eq("id", id).is("cancelled_at", null).maybeSingle().overrideTypes<(CatalogEvent & { games: { name: string } }) | null, { merge: false }>();
   if (error) throw new Error("Event lookup failed.");
-  return data;
+  if (data) return { ...data, status: "active" } as const;
+
+  const notice = await db.rpc("cancelled_event_notice", { target_event: id }).maybeSingle()
+    .overrideTypes<Pick<CatalogEvent, "id" | "title" | "starts_at" | "time_zone"> | null, { merge: false }>();
+  if (notice.error) throw new Error("Event notice lookup failed.");
+  return notice.data ? { ...notice.data, status: "cancelled" } as const : null;
 }

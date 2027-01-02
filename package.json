@@ -13,7 +13,13 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mts",
     "test:e2e": "playwright test",
-    "db:check": "node --env-file=.env.local --disable-warning=ExperimentalWarning scripts/check-db.mts"
+    "db:seed": "supabase db query --file supabase/seed.sql",
+    "db:seed:demo": "node scripts/seed-demo.mts",
+    "db:test:demo": "node scripts/check-demo-seed.mts",
+    "db:check": "node --env-file=.env.local --disable-warning=ExperimentalWarning scripts/check-db.mts",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test:storybook": "vitest --project storybook run"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -25,6 +31,7 @@
     "drizzle-orm": "^0.45.4",
     "i18n-iso-countries": "^7.14.0",
     "next": "^16.5.3",
+    "next-themes": "^0.4.6",
     "postgres": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -32,14 +39,26 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/addon-themes": "^11.1.2",
+    "@storybook/addon-vitest": "^11.1.2",
+    "@storybook/nextjs-vite": "^11.1.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "eslint-plugin-storybook": "^11.1.2",
+    "storybook": "^11.1.2",
     "supabase": "^3.8.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "latest",
+    "vitest": "latest",
+    "@vitest/browser-playwright": "latest",
+    "@vitest/coverage-v8": "latest",
+    "playwright": "latest"
   }
 }

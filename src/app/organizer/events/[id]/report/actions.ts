@@ -1,47 +1,63 @@
 "use server";
 
+import { localizedCatalogPath } from "@/i18n/routing";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
 import { captureProductEvents } from "@/events/posthog";
-import { reportSchema } from "@/events/report.mts";
-import { reportCopy } from "@/i18n/reports";
+import { submitRegistrationReport } from "@/events/submit-report.mts";
+import { supabaseReportWriter } from "@/events/supabase-report";
+import { getReportCopy } from "@/i18n/reports";
+import type { ReportSnapshot } from "@/events/report.mts";
+import { exceedsReportCapacity } from "@/events/report-count.mts";
 
-export type ReportState = { count: string; note: string; attempt: number; message?: string; countError?: string; noteError?: string };
+export type ReportState = {
+  count: string; note: string; attempt: number;
+  confirmed: ReportSnapshot | null; capacity: number | null;
+  conflict?: boolean; saved?: boolean;
+  message?: string; countError?: string; noteError?: string;
+};
 
 export async function saveReport(id: string, previous: ReportState, formData: FormData): Promise<ReportState> {
-  const { auth } = await requireOrganizer();
+  const { auth, locale } = await requireOrganizer();
+  const reportCopy = getReportCopy(locale);
   const count = formData.get("count");
   const note = formData.get("note");
   const state = {
     count: typeof count === "string" ? count.slice(0, 100) : "",
     note: typeof note === "string" ? note.slice(0, 501) : "",
     attempt: previous.attempt + 1,
+    confirmed: previous.confirmed,
+    capacity: previous.capacity,
+    conflict: previous.conflict && formData.get("resolution") === "review",
   };
-  if (!z.uuid().safeParse(id).success) return { ...state, message: reportCopy.failed };
-
-  const parsed = reportSchema.safeParse(state);
-  if (!parsed.success) {
+  const result = await submitRegistrationReport(id, state, previous.confirmed?.version ?? null, supabaseReportWriter(auth));
+  if (result.status === "invalid") {
     return {
       ...state,
       message: reportCopy.invalid,
-      countError: parsed.error.issues.some((issue) => issue.path[0] === "count") ? reportCopy.invalidCount : undefined,
-      noteError: parsed.error.issues.some((issue) => issue.path[0] === "note") ? reportCopy.invalidNote : undefined,
+      countError: result.invalidCount ? reportCopy.invalidCount : undefined,
+      noteError: result.invalidNote ? reportCopy.invalidNote : undefined,
     };
   }
-  const result = await auth.rpc("save_registration_report", {
-    target_event: id,
-    report_count: parsed.data.count,
-    report_note: parsed.data.note,
-  });
-  if (result.error) return { ...state, message: reportCopy.failed };
+  if (!("report" in result)) {
+    return { ...state, message: result.status === "unavailable" ? reportCopy.unavailable : reportCopy.failed };
+  }
+  if (result.status === "conflict") {
+    return { ...state, confirmed: result.report, capacity: result.capacity, conflict: true };
+  }
 
-  if (result.data === true) {
+  if (result.status === "created") {
     after(() => captureProductEvents([{
       event: "registration_report_submitted",
-      properties: { event_id: id, declared_count: parsed.data.count },
+      properties: { event_id: id, declared_count: result.report.count },
     }]));
   }
-  redirect("/organizer?status=report-saved");
+  if (result.capacity !== previous.capacity && exceedsReportCapacity(state.count, result.capacity)) {
+    return {
+      ...state, count: String(result.report.count), note: result.report.note ?? "",
+      confirmed: result.report, capacity: result.capacity, conflict: false, saved: true,
+    };
+  }
+  redirect(localizedCatalogPath(locale, "/organizer?status=report-saved"));
 }

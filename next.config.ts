@@ -11,7 +11,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
-  "form-action 'self' https://*.supabase.co https://discord.com",
+  `form-action 'self' https://*.supabase.co https://discord.com${isDevelopment ? " http://127.0.0.1:54321" : ""}`,
 ].join("; ");
 
 const config: NextConfig = {

@@ -47,7 +47,8 @@ export async function POST(request: Request) {
     return visitorHash ? [{ event_id: eventId, visitor_hash: visitorHash, src: source ?? "catalog" }] : [];
   });
   if (samples.length) {
-    after(() => recordMetrics("view", samples).catch(() => console.warn("View tracking unavailable.")));
+    after(() => recordMetrics("view", samples).catch(() =>
+      console.warn("View tracking write unavailable.")));
   }
   return new Response(null, { status: 204 });
 }

@@ -1,0 +1,134 @@
+.settings {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.settings__intro {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.settings__eyebrow {
+  color: var(--muted-foreground);
+  font: 600 0.8125rem / 1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings__title {
+  font: 900 clamp(2.5rem, 7vw, 4.5rem) / 0.98 var(--font-display);
+  text-wrap: balance;
+  text-transform: uppercase;
+}
+
+.settings__panel {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--arcade-edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--content);
+}
+
+.settings__panel h2 {
+  font: 800 1.75rem / 1.1 var(--font-display);
+}
+
+.settings__panel p {
+  color: var(--muted-foreground);
+}
+
+.settings__row {
+  display: grid;
+  gap: 1rem;
+  padding-block-start: 0.5rem;
+  font: 600 0.875rem / 1.5 system-ui, sans-serif;
+}
+
+.settings__language,
+.settings__theme label {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.settings__theme > div {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.settings__theme select {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  background: var(--signal-surface);
+}
+
+.settings__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--signal-surface);
+}
+
+.settings__options a,
+.settings__current {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(2.75rem - 2px);
+  padding-inline: 0.5rem;
+  text-align: center;
+}
+
+.settings__options a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.settings__current {
+  border-radius: 0.2rem;
+  background: var(--arcade-panel);
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.settings__back,
+.settings__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-block-size: 2.75rem;
+}
+
+.settings__back {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.settings__delete {
+  margin-block-start: 0.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 0.25rem;
+  background: var(--signal-surface);
+  font-weight: 700;
+}
+
+.settings__delete:hover {
+  border-color: var(--accent);
+}
+
+@media (min-width: 40rem) {
+  .settings__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

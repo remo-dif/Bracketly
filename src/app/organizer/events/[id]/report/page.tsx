@@ -1,46 +1,59 @@
-import Link from "next/link";
+import { localizedCatalogPath } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOrganizer } from "@/auth/organizer";
-import { dashboardRows } from "@/events/report.mts";
-import { eventCopy } from "@/i18n/events";
-import { defaultLocale } from "@/i18n/messages.mts";
-import { reportCopy } from "@/i18n/reports";
+import { readReportPage } from "@/events/supabase-report";
+import { getEventCopy } from "@/i18n/events";
+import { getReportCopy } from "@/i18n/reports";
+import { getCatalogCopy } from "@/i18n/catalog";
+import { getAuthMessages } from "@/i18n/auth.mts";
 import styles from "../../../reports.module.css";
 import { saveReport } from "./actions";
 import { ReportForm } from "./report-form";
 
-const date = new Intl.DateTimeFormat(defaultLocale, { dateStyle: "long", timeZone: "UTC" });
-
 export default async function ReportPage({ params }: PageProps<"/organizer/events/[id]/report">) {
-  const { auth } = await requireOrganizer();
+  const { auth, locale } = await requireOrganizer();
+  const reportCopy = getReportCopy(locale);
+  const catalogCopy = getCatalogCopy(locale);
+  const { declared, help, note, noteHelp, pending, saving, summary, confirmed,
+    capacityWarning, conflict, savedValue, draftValue, useSaved, saveMine, cancelEdit, saved, failed } = reportCopy;
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [result, report] = await Promise.all([
-    auth.rpc("organizer_dashboard", { target_event: id }),
-    auth.from("registration_reports").select("note").eq("event_id", id).maybeSingle(),
-  ]);
-  const parsed = dashboardRows.safeParse(result.data);
-  const event = parsed.success ? parsed.data[0] : undefined;
-  const failed = Boolean(result.error || report.error || !parsed.success);
-  if (!event && !failed) notFound();
+  const result = await readReportPage(auth, id);
+  if (result.status === "missing") notFound();
+  const event = result.status === "found" ? result.event : null;
+  const isEditing = event !== null && event.report !== null;
 
   return (
-    <main className={styles.page}>
-      <Link href="/organizer" className={styles.back}>{reportCopy.back}</Link>
-      <h1>{reportCopy.title}</h1>
-      {failed || !event ? <p role="alert">{eventCopy.loadError}</p> : (
-        <>
-          <h2>{event.title}</h2>
-          {event.report_open ? (
-            <ReportForm action={saveReport.bind(null, id)} initial={{
-              count: event.declared_count === null ? "" : String(event.declared_count),
-              note: report.data?.note ?? "",
-              attempt: 0,
-            }} />
-          ) : <p className={styles.muted}>{reportCopy.opens(date.format(new Date(event.opens_on)), event.time_zone)}</p>}
-        </>
+    <main className={styles.report} lang={locale}>
+      <a href={localizedCatalogPath(locale, "/organizer")} className={styles["report__back"]}><span aria-hidden="true">←</span> {reportCopy.back}</a>
+      <header className={styles["report__heading"]}>
+        <p className={styles["report__kicker"]}>{getAuthMessages(locale).organizer}</p>
+        <h1>{event?.reportOpen ? (isEditing ? reportCopy.edit : reportCopy.create) : reportCopy.title}</h1>
+        {event && <p className={styles["report__muted"]}>{event.title}</p>}
+      </header>
+      {!event ? (
+        <div className={styles["report__panel"]} role="alert">
+          <p>{getEventCopy(locale).loadError}</p>
+          <a href={localizedCatalogPath(locale, `/organizer/events/${id}/report`)}>{catalogCopy.retry}</a>
+        </div>
+      ) : event.reportOpen ? (
+        <ReportForm copy={{ declared, help, note, noteHelp, pending, saving, summary, confirmed,
+          capacityWarning, conflict, savedValue, draftValue, useSaved, saveMine, cancelEdit, saved, failed,
+          saveChanges: reportCopy.saveChanges }}
+          locale={locale}
+          submitLabel={isEditing ? reportCopy.saveChanges : reportCopy.submit}
+          action={saveReport.bind(null, id)} initial={{
+            count: event.report ? String(event.report.count) : "",
+            note: event.report?.note ?? "",
+            confirmed: event.report,
+            capacity: event.capacity,
+            attempt: 0,
+          }} />
+      ) : (
+        <p className={styles["report__panel"]}>{reportCopy.opens(date.format(new Date(event.opensOn)), event.timeZone)}</p>
       )}
     </main>
   );
