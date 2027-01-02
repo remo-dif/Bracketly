@@ -73,7 +73,10 @@ export const ItalianPopulated = meta.story({
     await expect(canvas.getByRole("link", { name: "Modifica report: Paris Roundhouse" })).toHaveAttribute(
       "href", `/organizer/events/${reportedEvent.id}/report`,
     );
-    await expect(canvas.getByRole("region", { name: "Risultati promozione" })).toHaveTextContent("134");
+    const summary = canvas.getByRole("region", { name: "Risultati promozione" });
+    await expect(summary).toHaveTextContent("134");
+    await expect(summary).toHaveTextContent("Report ricevuti: 1 su 2");
+    await expect(summary.querySelector("dd")).toHaveTextContent(/^0$/);
   },
 });
 
@@ -93,6 +96,9 @@ export const EnglishPopulated = meta.story({
     const declaredCount = reportLink.closest("article")?.querySelector("dl dd");
     await expect(declaredCount).toHaveTextContent(/^0$/);
     await expect(canvas.getByText("Awaiting report", { exact: true })).toBeVisible();
+    const summary = canvas.getByRole("region", { name: "Promotion results" });
+    await expect(summary).toHaveTextContent("Reports received: 1 of 2");
+    await expect(summary.querySelector("dd")).toHaveTextContent(/^0$/);
   },
 });
 
@@ -109,3 +115,21 @@ export const EnglishLoadFailed = meta.story({
 export const ItalianTrackingUnavailable = meta.story({ args: { locale: "it", events, trackingUnavailable: true } });
 
 export const EnglishTrackingUnavailable = meta.story({ args: { locale: "en", events, trackingUnavailable: true } });
+
+export const ItalianSummaryWithoutReports = meta.story({
+  args: { locale: "it", events: [pendingEvent] },
+  async play({ canvas }) {
+    const summary = canvas.getByRole("region", { name: "Risultati promozione" });
+    await expect(summary.querySelector("dd")).toHaveTextContent(/^Nessun report$/);
+    await expect(summary).toHaveTextContent("Report ricevuti: 0 su 1");
+  },
+});
+
+export const EnglishSummaryWithoutReports = meta.story({
+  args: { locale: "en", events: [pendingEvent] },
+  async play({ canvas }) {
+    const summary = canvas.getByRole("region", { name: "Promotion results" });
+    await expect(summary.querySelector("dd")).toHaveTextContent(/^No reports$/);
+    await expect(summary).toHaveTextContent("Reports received: 0 of 1");
+  },
+});

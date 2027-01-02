@@ -290,23 +290,35 @@ test("repeated report submissions save one report and emit the creation event on
   expect(await readState()).toEqual({ rows: [{ count, note }], writes: 2, captures: [capture] });
 });
 
-for (const { prefix, title, summaryName, queueName, declared, report } of [
+const dashboardLayouts = [
   { prefix: "", title: "Area organizzatori", summaryName: "Risultati promozione", queueName: "1 report da compilare",
     declared: "Iscritti dichiarati", report: "Compila report" },
   { prefix: "/en", title: "Organizer dashboard", summaryName: "Promotion results", queueName: "1 report to submit",
     declared: "Reported registrations", report: "Submit report" },
-]) {
-  test(`organizer metrics and report links align at 1440 px on ${prefix}/organizer`, async ({ page, context, baseURL }) => {
+];
+
+for (const { prefix, title, summaryName, queueName, declared, report, width } of
+  dashboardLayouts.flatMap((layout) => [360, 1440].map((width) => ({ ...layout, width })))) {
+  test(`organizer summary and report links align at ${width} px on ${prefix}/organizer`, async ({ page, context, baseURL }) => {
     await signInFixture(context, baseURL!, Buffer.from(`dashboard-layout-${prefix}`).toString("base64url"));
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width, height: 900 });
     await page.goto(`${prefix}/organizer`);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
 
     const metricCards = page.getByRole("region", { name: summaryName }).locator("dl > div");
     const featured = (await metricCards.nth(0).boundingBox())!;
     const supporting = (await metricCards.nth(1).boundingBox())!;
-    expect(featured.y).toBe(supporting.y);
+    await expect(metricCards).toHaveCount(3);
+    const clicks = (await metricCards.nth(2).boundingBox())!;
     expect(featured.width).toBeGreaterThan(supporting.width);
+    expect(supporting.y).toBe(clicks.y);
+    expect(clicks.x).toBeGreaterThan(supporting.x);
+    if (width === 360) {
+      expect(featured.y + featured.height).toBeLessThanOrEqual(supporting.y);
+    } else {
+      expect(featured.y).toBe(supporting.y);
+      expect(featured.x).toBeLessThan(supporting.x);
+    }
 
     const queue = page.getByRole("complementary", { name: queueName });
     const card = page.getByRole("article").filter({ hasText: "Evento concluso" });
@@ -314,7 +326,9 @@ for (const { prefix, title, summaryName, queueName, declared, report } of [
     await expect(queue.getByRole("link", { name: `Evento concluso ${report}` })).toHaveAttribute(
       "href", `${prefix}/organizer/events/00000000-0000-4000-8000-000000000421/report`,
     );
-    expect((await queue.boundingBox())!.x).toBeGreaterThan((await card.boundingBox())!.x);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+    if (width === 1440) {
+      expect((await queue.boundingBox())!.x).toBeGreaterThan((await card.boundingBox())!.x);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

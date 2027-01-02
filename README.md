@@ -567,6 +567,10 @@ Open **Dashboard View** for Italian and English empty and populated dashboards, 
 
 Run `npx storybook tools test run login-view.stories.tsx dashboard-view.stories.tsx` to exercise these component stories and their accessibility checks in local Chromium.
 
+The promotion summary highlights attributed registrations and shows report coverage for events on the current dashboard page. Views and clicks have separate cards. Submitted reports with zero registrations show a numeric zero, while a page with no submitted reports shows **No reports**. A container query switches from a full-width featured card above two supporting cards to three cards in one row.
+
+After `npm run build`, run `npm run test:e2e -- e2e/reports.spec.ts e2e/dashboard-contrast.spec.ts` to check the summary in Italian and English at 360 and 1440 CSS pixels with local fixtures and to verify contrast in the supported themes. Run the existing organizer CLS benchmark with `MOBILE_CLS_BENCHMARK=1` for seven fresh contexts per locale and width. Compared with `73a699d` in Chromium 161.0.8219.4, the dashboard median CLS at 360 px moved from 0.0029 to 0.0034 in both locales. The medians at 320 and 390 px matched the baseline. The primary action moved 0 CSS pixels during the font swap in all samples.
+
 ### Shared header accessibility
 
 The language picker includes the visible language code at the start of its accessible name (`IT Lingua` and `EN Language`). Header stories verify its accessible name and pointer interaction. Playwright verifies keyboard access on the landing. Run `npx --no-install storybook tools test run` to reproduce the Storybook step of the CI browser job locally.
