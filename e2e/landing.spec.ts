@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 const languages = [
   { locale: "it", path: "/welcome", catalog: "/", organizer: "/organizer", alternate: "/en/welcome",
     heading: "Il prossimo round è qui.", browse: "Trova un torneo", organize: "Area organizzatori",
-    language: "Lingua", other: "English", about: "Scopri Bracketly" },
+    language: "IT Lingua", other: "English", about: "Scopri Bracketly" },
   { locale: "en", path: "/en/welcome", catalog: "/en", organizer: "/en/organizer", alternate: "/welcome",
     heading: "Your next round starts here.", browse: "Find a tournament", organize: "Organizer area",
-    language: "Language", other: "Italiano", about: "About Bracketly" },
+    language: "EN Language", other: "Italiano", about: "About Bracketly" },
 ] as const;
 
 for (const copy of languages) {
@@ -41,7 +41,10 @@ for (const copy of languages) {
       await expect(page.getByRole("link", { name: copy.locale === "it" ? "Vai al contenuto" : "Skip to content" })).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(main).toBeFocused();
-      await page.getByLabel(copy.language, { exact: true }).click();
+      const language = page.getByLabel(copy.language, { exact: true });
+      await language.focus();
+      await expect(language).toBeFocused();
+      await language.press("Enter");
       await page.getByRole("link", { name: copy.other }).click();
       await expect(page).toHaveURL(new RegExp(`${copy.alternate}$`));
       const alternate = copy.locale === "it" ? languages[1] : languages[0];

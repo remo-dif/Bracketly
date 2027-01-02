@@ -13,6 +13,9 @@ export default defineMain({
   ],
   "framework": "@storybook/nextjs-vite",
   viteFinal(config) {
+    // Pre-bundle dependencies discovered by form and dashboard stories to avoid reloading the first test run.
+    config.optimizeDeps ??= {};
+    config.optimizeDeps.include = [...new Set([...(config.optimizeDeps.include ?? []), 'react-dom', 'zod'])];
     // The Next.js SWC plugin treats .mts modules as plain JavaScript.
     config.plugins ??= [];
     config.plugins.unshift({

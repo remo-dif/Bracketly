@@ -51,6 +51,10 @@ jobs:
         run: npm run build
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
+      - name: Run Storybook component and accessibility tests
+        env:
+          STORYBOOK_DISABLE_TELEMETRY: "1"
+        run: npx --no-install storybook tools test run
       - name: Run Playwright against the local fixture
         id: playwright
         run: npm run test:e2e -- --workers=3 --reporter=github,html
