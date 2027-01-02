@@ -78,29 +78,51 @@ export function DashboardView({ locale, status, currentPage, events, failed, has
       {status === "report-saved" && <p role="status">{reportCopy.saved}</p>}
       {trackingUnavailable && <p role="alert">{reportCopy.trackingUnavailable}</p>}
       {events.length > 0 && (
-        <section className={styles.impact} aria-labelledby="reach-summary">
-          <div className={styles.impactHeading}>
-            <h2 id="reach-summary">{reportCopy.reachSummary}</h2>
-            <p className={styles.muted}>{reportCopy.pageEventCount(events.length)}</p>
+        <section className={styles["dashboard-summary"]} aria-labelledby="reach-summary">
+          <div className={styles["dashboard-summary__heading"]}>
+            <h2 id="reach-summary" className={styles["dashboard-summary__title"]}>{reportCopy.reachSummary}</h2>
+            <p className={styles["dashboard-summary__scope"]}>{reportCopy.pageEventCount(events.length)}</p>
           </div>
-          <dl className={styles.impactMetrics}>
-            <div className={styles.impactReported}>
-              <dt>{reportCopy.attributed}</dt>
-              <dd className={totals.reports ? styles.metricValue : `${styles.metricValue} ${styles.noReport}`}>
+          <dl className={styles["dashboard-summary__metrics"]}>
+            <div className={`${styles["dashboard-summary__card"]} ${styles["dashboard-summary__card--featured"]}`}>
+              <dt className={styles["dashboard-summary__label"]}>
+                {reportCopy.attributed}
+                <svg className={styles["dashboard-summary__icon"]} aria-hidden="true" width="18" height="18"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+                  <circle cx="10" cy="7" r="3" />
+                  <path d="M4 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" />
+                </svg>
+              </dt>
+              <dd className={totals.reports ? styles["dashboard-summary__value"] : styles["dashboard-summary__empty"]}>
                 {totals.reports ? number.format(totals.declared) : reportCopy.noDeclarations}
               </dd>
-              <dd className={styles.coverage}>{reportCopy.reportedEvents(totals.reports, events.length)}</dd>
+              <dd className={styles["dashboard-summary__coverage"]}>
+                {reportCopy.reportedEvents(totals.reports, events.length)}
+              </dd>
             </div>
-            <div>
-              <dt>{reportCopy.views}</dt>
-              <dd className={styles.metricValue}>{number.format(totals.views)}</dd>
+            <div className={styles["dashboard-summary__card"]}>
+              <dt className={styles["dashboard-summary__label"]}>
+                {reportCopy.views}
+                <svg className={styles["dashboard-summary__icon"]} aria-hidden="true" width="18" height="18"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+                  <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </dt>
+              <dd className={styles["dashboard-summary__value"]}>{number.format(totals.views)}</dd>
             </div>
-            <div>
-              <dt>{reportCopy.clicks}</dt>
-              <dd className={styles.metricValue}>{number.format(totals.clicks)}</dd>
+            <div className={styles["dashboard-summary__card"]}>
+              <dt className={styles["dashboard-summary__label"]}>
+                {reportCopy.clicks}
+                <svg className={styles["dashboard-summary__icon"]} aria-hidden="true" width="18" height="18"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round">
+                  <path d="m5 3 14 9-6 1.5-2.5 6L5 3Z" />
+                </svg>
+              </dt>
+              <dd className={styles["dashboard-summary__value"]}>{number.format(totals.clicks)}</dd>
             </div>
           </dl>
-          <p className={styles.impactHelp}>{reportCopy.reachHelp}</p>
+          <p className={styles["dashboard-summary__help"]}>{reportCopy.reachHelp}</p>
         </section>
       )}
       <div className={styles.dashboardBody}>
