@@ -549,3 +549,9 @@ Storybook uses the repository's Next.js/Vite integration, CSS Modules, applicati
 - Use `npx storybook tools docs list` to find story and component IDs and `npx storybook tools docs show --id <id>` to inspect props and usage.
 
 The settings stories require no Supabase, Discord, or PostHog credentials. Storybook is a local component preview.
+
+### Account deletion stories
+
+In the Storybook sidebar, open **Deletion View** for Italian and English variants of verification, confirmation, failure, and unavailability. The confirmation stories verify that the checkbox is required and show the disabled submit button while the simulated request is pending. **Deleted View** shows the completion page in both languages and verifies that the catalog link preserves the locale.
+
+Run `npx storybook tools test run deletion-view.stories.tsx deleted-view.stories.tsx` to exercise these stories in local Chromium with accessibility checks enabled. The actions are Storybook callback spies. Use the application Playwright fixtures to test the separate route, session, and deletion integration.
