@@ -42,11 +42,12 @@ export function ArcadeHeader({ area, locale = "it", alternateHref, showTheme = t
 
 function LanguagePicker({ locale, alternateHref }: { locale: CatalogLocale; alternateHref: string }) {
   const languageLabel = locale === "it" ? "Lingua" : "Language";
+  const languageCode = locale.toUpperCase();
 
   return (
     <details className={styles.language}>
-      <summary className={styles.languageTrigger} aria-label={languageLabel}>
-        <span>{locale.toUpperCase()}</span>
+      <summary className={styles.languageTrigger} aria-label={`${languageCode} ${languageLabel}`}>
+        <span>{languageCode}</span>
         <span className={styles.languageChevron} aria-hidden="true" />
       </summary>
       <div className={styles.languagePanel}>

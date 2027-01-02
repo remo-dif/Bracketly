@@ -65,7 +65,8 @@ and pull requests targeting `dev` or `main`. On GitHub, open **Actions →
 Bracketly CI** or the pull request's **Checks** tab to see three jobs:
 
 - **validation** runs ESLint, TypeScript checks and unit tests on Node.js 24.
-- **browser** builds Next.js before running Chromium tests with three workers.
+- **browser** builds Next.js, installs Chromium, and runs Storybook component
+  and accessibility tests before Playwright runs with three workers.
   The Playwright configuration starts the app and its synthetic API fixture on
   loopback. Download the `playwright-report` artifact for results and diagnostics.
   The optional performance benchmark remains opt-in.
@@ -562,4 +563,8 @@ Open **Login View** for Italian and English sign-in variants, including pending,
 
 Open **Dashboard View** for Italian and English empty and populated dashboards, retry states, and a tracking warning. Synthetic events distinguish an outstanding report from a submitted report with zero registrations. Sign-out is simulated. Event cancellation, route navigation, and server behavior are exercised separately by the application Playwright fixtures.
 
-Run `npx storybook tools test run login-view.stories.tsx dashboard-view.stories.tsx` to exercise these component stories and their accessibility checks in local Chromium. The login stories also render the shared header and report its existing accessible-name warning.
+Run `npx storybook tools test run login-view.stories.tsx dashboard-view.stories.tsx` to exercise these component stories and their accessibility checks in local Chromium.
+
+### Shared header accessibility
+
+The language picker includes the visible language code at the start of its accessible name (`IT Lingua` and `EN Language`). Header stories verify its accessible name and pointer interaction. Playwright verifies keyboard access on the landing. Run `npx --no-install storybook tools test run` to reproduce the Storybook step of the CI browser job locally.
