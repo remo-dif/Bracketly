@@ -1,4 +1,5 @@
 import { requestLocale } from "@/i18n/request";
+import { localizedCatalogPath } from "@/i18n/routing";
 import { redirect } from "next/navigation";
 import { serverAuth } from "@/auth/server";
 import { signInWithDiscord } from "./actions";
